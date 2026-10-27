@@ -21,9 +21,21 @@
   .sum dt{font-weight:700;color:var(--navy);margin-top:8px;font-size:.85rem}
   .sum dd{margin:0}
   .box{border:1.5px dashed var(--line);border-radius:12px;padding:14px;margin:14px 0;background:#fbfcfe}
+  #jserr{display:none;background:#c0392b;color:#fff;padding:12px 14px;font-size:.9rem;word-break:break-word}
 </style>
 </head>
 <body data-page="register">
+
+<div id="jserr"></div>
+<script>
+  window.addEventListener("error", function (e) {
+    var b = document.getElementById("jserr");
+    if (!b) return;
+    b.style.display = "block";
+    b.textContent = "PAGE ERROR: " + (e.message || "unknown") + " (line " + (e.lineno || "?") + ")";
+  });
+</script>
+
 <header id="site-header"></header>
 
 <main class="section">
@@ -53,7 +65,14 @@
       <div class="field"><label>Gender <span class="req">*</span></label>
         <select id="i-gender"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
       <div class="field"><label>Age group <span class="req">*</span></label>
-        <select id="i-age"></select></div>
+        <select id="i-age">
+          <option value="">Select…</option>
+          <option>Below 13</option>
+          <option>13-17</option>
+          <option>18-25</option>
+          <option>26-35</option>
+          <option>Above 35</option>
+        </select></div>
     </div>
 
     <div class="stage hidden" data-s="2">
@@ -86,7 +105,7 @@
     <div class="stage hidden" data-s="4">
       <div class="field"><label>How will you pay? <span class="req">*</span></label>
         <select id="i-pay"><option value="">Select…</option><option>Mobile Money</option><option>Cash</option><option>Pay later</option></select>
-        <div class="hint" id="i-payhint">Payment is recorded by the conference team or your parish leader.</div></div>
+        <div class="hint">Payment is recorded by the conference team or your parish leader.</div></div>
       <h3>Check your details</h3>
       <dl class="sum" id="i-sum"></dl>
       <div class="field check" style="margin-top:14px">
@@ -139,9 +158,17 @@
         <div class="field"><label>Full name <span class="req">*</span></label><input id="m-name"></div>
         <div class="field"><label>Gender <span class="req">*</span></label>
           <select id="m-gender"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
-        <div class="field"><label>Age group <span class="req">*</span></label><select id="m-age"></select></div>
+        <div class="field"><label>Age group <span class="req">*</span></label>
+          <select id="m-age">
+            <option value="">Select…</option>
+            <option>Below 13</option>
+            <option>13-17</option>
+            <option>18-25</option>
+            <option>26-35</option>
+            <option>Above 35</option>
+          </select></div>
         <div class="field"><label>Phone (optional)</label><input id="m-phone" type="tel" inputmode="tel">
-          <div class="hint">Members without a phone use the leader’s phone to open their pass.</div></div>
+          <div class="hint">Members without a phone use the leader's phone to open their pass.</div></div>
         <div class="field"><label>Occupation (optional)</label><input id="m-occ"></div>
         <button class="btn btn-navy btn-block" type="button" id="m-add">Add member</button>
       </div>
@@ -174,16 +201,20 @@
 <script>
 (function () {
   "use strict";
+
+  function fail(text) {
+    var b = document.getElementById("jserr");
+    b.style.display = "block";
+    b.textContent = "PAGE ERROR: " + text;
+  }
+  if (!window.HDYC) { fail("assets/site.js did not load. Check that the file exists at /assets/site.js."); return; }
+  if (!window.supabase) { fail("The database library did not load. Check your internet connection and refresh."); }
+
   var AGES = ["Below 13", "13-17", "18-25", "26-35", "Above 35"];
   var $ = function (id) { return document.getElementById(id); };
   var v = function (id) { return $(id).value.trim(); };
   var nn = function (x) { x = (x == null ? "" : String(x)).trim(); return x === "" ? null : x; };
   var FEE = 10000;
-
-  function fillAges(sel) {
-    sel.innerHTML = '<option value="">Select…</option>' + AGES.map(function (a) { return "<option>" + a + "</option>"; }).join("");
-  }
-  fillAges($("i-age")); fillAges($("m-age"));
 
   function showMsg(text, type) {
     $("msg").innerHTML = text ? '<div class="alert ' + (type || "err") + '">' + HDYC.esc(text) + "</div>" : "";
@@ -191,7 +222,6 @@
   }
   function digits(p) { return String(p || "").replace(/[^0-9]/g, ""); }
   function goodPhone(p) { return digits(p).length >= 9; }
-
   function cleanError(e) {
     var m = (e && e.message) ? e.message : "Something went wrong. Please try again.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "No internet connection. Please check your data and try again.";
@@ -212,4 +242,244 @@
   function setTab(which) {
     $("tab-ind").classList.toggle("on", which === "ind");
     $("tab-grp").classList.toggle("on", which === "grp");
-    $("ind").classList.toggle("hidden", which !== "ind" || !$
+    $("ind").classList.toggle("hidden", which !== "ind" || !$("ind-done").classList.contains("hidden"));
+    $("grp").classList.toggle("hidden", which !== "grp" || !$("grp-done").classList.contains("hidden"));
+    showMsg("");
+  }
+  $("tab-ind").addEventListener("click", function () { setTab("ind"); });
+  $("tab-grp").addEventListener("click", function () { setTab("grp"); });
+  if (location.hash === "#group") setTab("grp");
+
+  /* =================== INDIVIDUAL =================== */
+  var iStep = 1;
+  function iShow() {
+    document.querySelectorAll(".stage").forEach(function (el) { el.classList.toggle("hidden", +el.dataset.s !== iStep); });
+    document.querySelectorAll("#ind-stepper div").forEach(function (el, i) {
+      el.className = (i + 1 === iStep) ? "on" : (i + 1 < iStep ? "done" : "");
+    });
+    $("i-back").classList.toggle("hidden", iStep === 1);
+    $("i-next").textContent = iStep === 4 ? "Submit registration" : "Next";
+    if (iStep === 4) buildSummary();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function iValidate() {
+    if (iStep === 1) {
+      if (!v("i-name") || v("i-name").split(/\s+/).length < 2) return "Please enter your full name (first name and surname).";
+      if (!goodPhone(v("i-phone"))) return "Please enter a valid phone number.";
+      if (!v("i-gender")) return "Please select your gender.";
+      if (!v("i-age")) return "Please select your age group.";
+    }
+    if (iStep === 2) {
+      if (v("i-email") && !/^\S+@\S+\.\S+$/.test(v("i-email"))) return "That email address does not look right.";
+      if (!v("i-occ")) return "Please enter your occupation.";
+      if (!v("i-ename")) return "Please enter an emergency contact name.";
+      if (!goodPhone(v("i-ephone"))) return "Please enter a valid emergency contact phone.";
+    }
+    if (iStep === 3) {
+      if (!v("i-parish")) return "Please enter your parish.";
+      if (!v("i-acc")) return "Please choose an accommodation option.";
+    }
+    if (iStep === 4) {
+      if (!v("i-pay")) return "Please choose how you will pay.";
+      if (!$("i-consent").checked) return "Please tick the agreement box to continue.";
+    }
+    return "";
+  }
+  function buildSummary() {
+    var rows = [["Name", v("i-name")], ["Phone", v("i-phone")], ["Gender", v("i-gender")], ["Age group", v("i-age")],
+      ["Email", v("i-email") || "-"], ["Occupation", v("i-occ")], ["Emergency contact", v("i-ename") + " · " + v("i-ephone")],
+      ["Parish", v("i-parish")], ["Accommodation", v("i-acc")], ["Special needs", v("i-needs") || "-"],
+      ["Volunteer", v("i-vol") || "No"], ["Fee", HDYC.fmtUGX(FEE)]];
+    $("i-sum").innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + HDYC.esc(r[1]) + "</dd>"; }).join("");
+  }
+  $("i-back").addEventListener("click", function () { showMsg(""); iStep--; iShow(); });
+  $("i-next").addEventListener("click", async function () {
+    showMsg("");
+    var err = iValidate();
+    if (err) return showMsg(err);
+    if (iStep < 4) { iStep++; return iShow(); }
+    if (!HDYC.sb) return showMsg("The site is not connected to the database yet.");
+    var btn = $("i-next"); btn.disabled = true; btn.textContent = "Submitting…";
+    var payload = {
+      full_name: v("i-name"), phone: v("i-phone"), gender: v("i-gender"), age_group: v("i-age"),
+      email: nn(v("i-email")), occupation: v("i-occ"), emergency_name: v("i-ename"), emergency_phone: v("i-ephone"),
+      parish: v("i-parish"), accommodation: v("i-acc"), special_needs: nn(v("i-needs")),
+      volunteer_interest: nn(v("i-vol")), payment_method: v("i-pay"), consent: true
+    };
+    var r = await HDYC.sb.rpc("register_individual", { p: payload });
+    btn.disabled = false; btn.textContent = "Submit registration";
+    if (r.error) return showMsg(cleanError(r.error));
+    showIndDone(r.data, payload);
+  });
+  function showIndDone(d, p) {
+    var ref = d.reg_number;
+    var share = "I have registered for the Hoima Diocesan Youth Conference 2027. My registration number is " + ref +
+      ". Use it with my phone number on the My Pass page.";
+    $("ind").classList.add("hidden"); $("tabs").classList.add("hidden");
+    var box = $("ind-done"); box.classList.remove("hidden");
+    box.innerHTML = '<h2 class="center">Registration received ✅</h2>'
+      + '<p class="center">Welcome, ' + HDYC.esc(p.full_name) + '. Keep your registration number safe:</p>'
+      + '<div class="refbox">' + HDYC.esc(ref) + '</div>'
+      + '<p class="center" style="margin-top:14px">Fee: <b>' + HDYC.fmtUGX(d.fee) + '</b>. Payment method: ' + HDYC.esc(p.payment_method) + '.</p>'
+      + '<div class="alert info">Your payment is recorded by the conference team or your parish leader. Your pass shows your payment status.</div>'
+      + '<div class="btn-row"><a class="btn btn-gold" href="/pass.html?ref=' + encodeURIComponent(ref) + '">Open My Pass</a>'
+      + '<a class="btn btn-navy" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">Save to WhatsApp</a></div>'
+      + '<p class="center small muted" style="margin-top:14px">Take a screenshot of this page as a backup.</p>';
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  iShow();
+
+  /* =================== GROUP =================== */
+  var gStep = 1, members = [];
+  function gShow() {
+    document.querySelectorAll(".gstage").forEach(function (el) { el.classList.toggle("hidden", +el.dataset.g !== gStep); });
+    document.querySelectorAll("#grp-stepper div").forEach(function (el, i) {
+      el.className = (i + 1 === gStep) ? "on" : (i + 1 < gStep ? "done" : "");
+    });
+    $("g-back").classList.toggle("hidden", gStep === 1);
+    $("g-next").textContent = gStep === 3 ? "Submit group" : "Next";
+    if (gStep === 3) renderReview();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function dupKey(m) { return m.phone ? "p" + digits(m.phone) : "n" + m.full_name.toLowerCase().replace(/\s+/g, " "); }
+  function addMember(m) {
+    var k = dupKey(m);
+    for (var i = 0; i < members.length; i++) if (dupKey(members[i]) === k) return false;
+    members.push(m); return true;
+  }
+  function renderCount() { $("m-count").textContent = members.length; }
+
+  $("m-add").addEventListener("click", function () {
+    showMsg("");
+    if (!v("m-name")) return showMsg("Please enter the member's name.");
+    if (!v("m-gender")) return showMsg("Please select the member's gender.");
+    if (!v("m-age")) return showMsg("Please select the member's age group.");
+    if (v("m-phone") && !goodPhone(v("m-phone"))) return showMsg("That phone number does not look right.");
+    var ok = addMember({ full_name: v("m-name"), gender: v("m-gender"), age_group: v("m-age"),
+      phone: nn(v("m-phone")), occupation: nn(v("m-occ")), email: null });
+    if (!ok) return showMsg("This member is already in the list (same phone or same name).");
+    ["m-name", "m-phone", "m-occ"].forEach(function (id) { $(id).value = ""; });
+    renderCount(); HDYC.toast("Member added", "ok");
+  });
+
+  $("g-tpl").addEventListener("click", function () {
+    if (!window.XLSX) return showMsg("The spreadsheet tool did not load. Refresh the page and try again.");
+    var ws = XLSX.utils.aoa_to_sheet([
+      ["Full Name", "Gender", "Age Group", "Phone", "Email", "Occupation"],
+      ["Example Name", "Male", "18-25", "0700000000", "", "Student"]
+    ]);
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Members");
+    XLSX.writeFile(wb, "HDYC2027-group-template.xlsx");
+  });
+
+  function normAge(x) {
+    var s = String(x || "").replace(/[\u2013\u2014]/g, "-").replace(/\s+/g, "").toLowerCase();
+    for (var i = 0; i < AGES.length; i++) if (AGES[i].replace(/\s+/g, "").toLowerCase() === s) return AGES[i];
+    return null;
+  }
+  function pick(row, names) {
+    for (var k in row) {
+      var key = k.toLowerCase().replace(/[^a-z]/g, "");
+      if (names.indexOf(key) > -1) return row[k];
+    }
+    return "";
+  }
+  $("g-file").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (!window.XLSX) return showMsg("The spreadsheet tool did not load. Refresh the page and try again.");
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      try {
+        var wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+        var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        var added = 0, dups = 0, skipped = 0, incomplete = 0;
+        rows.forEach(function (r) {
+          var name = String(pick(r, ["fullname", "name"])).trim();
+          if (!name || /^example name$/i.test(name)) { skipped++; return; }
+          var gd = String(pick(r, ["gender", "sex"])).trim().toLowerCase();
+          gd = gd.charAt(0) === "m" ? "Male" : (gd.charAt(0) === "f" ? "Female" : null);
+          var age = normAge(pick(r, ["agegroup", "age"]));
+          if (!gd || !age) incomplete++;
+          var ph = nn(pick(r, ["phone", "phonenumber", "contact"]));
+          if (ph && !goodPhone(ph)) ph = null;
+          var ok = addMember({ full_name: name, gender: gd, age_group: age, phone: ph,
+            email: nn(pick(r, ["email"])), occupation: nn(pick(r, ["occupation"])) });
+          if (ok) added++; else dups++;
+        });
+        renderCount();
+        showMsg(added + " member(s) added. " + dups + " duplicate(s) skipped. " + skipped + " empty row(s) skipped." +
+          (incomplete ? " " + incomplete + " row(s) have missing or unreadable gender/age group." : ""), "ok");
+      } catch (x) { showMsg("Could not read that file. Please use the template."); }
+      $("g-file").value = "";
+    };
+    rd.readAsArrayBuffer(f);
+  });
+
+  function renderReview() {
+    var total = members.length * FEE;
+    var html = '<div class="grid c2" style="margin-bottom:14px">'
+      + '<div class="card stat"><b>' + members.length + '</b><span>Members</span></div>'
+      + '<div class="card stat"><b>' + HDYC.fmtUGX(total) + '</b><span>Group total</span></div></div>'
+      + '<p class="small"><b>' + HDYC.esc(v("g-name")) + '</b> · ' + HDYC.esc(v("g-parish")) + ' · Leader: ' + HDYC.esc(v("g-lname")) + '</p>';
+    html += '<div class="card" style="padding:6px 14px">' + members.map(function (m, i) {
+      return '<div class="mrow"><div><b>' + HDYC.esc(m.full_name) + '</b><div class="small muted">'
+        + HDYC.esc([m.gender, m.age_group, m.phone].filter(Boolean).join(" · ") || "details missing") + '</div></div>'
+        + '<button type="button" data-i="' + i + '" aria-label="Remove">✕</button></div>';
+    }).join("") + "</div>";
+    $("g-review").innerHTML = html;
+    $("g-review").querySelectorAll("button[data-i]").forEach(function (b) {
+      b.addEventListener("click", function () { members.splice(+b.dataset.i, 1); renderCount(); renderReview(); });
+    });
+  }
+
+  $("g-back").addEventListener("click", function () { showMsg(""); gStep--; gShow(); });
+  $("g-next").addEventListener("click", async function () {
+    showMsg("");
+    if (gStep === 1) {
+      if (!v("g-name")) return showMsg("Please enter the group name.");
+      if (!v("g-parish")) return showMsg("Please enter the parish.");
+      if (!v("g-lname")) return showMsg("Please enter the leader's name.");
+      if (!goodPhone(v("g-lphone"))) return showMsg("Please enter a valid leader phone number.");
+      if (v("g-lemail") && !/^\S+@\S+\.\S+$/.test(v("g-lemail"))) return showMsg("That email address does not look right.");
+      if (!v("g-pay")) return showMsg("Please choose how the group will pay.");
+      gStep = 2; return gShow();
+    }
+    if (gStep === 2) {
+      if (!members.length) return showMsg("Add at least one member to continue.");
+      gStep = 3; return gShow();
+    }
+    if (!members.length) return showMsg("The group has no members.");
+    if (!$("g-consent").checked) return showMsg("Please tick the confirmation box to continue.");
+    if (!HDYC.sb) return showMsg("The site is not connected to the database yet.");
+    var btn = $("g-next"); btn.disabled = true; btn.textContent = "Submitting…";
+    var g = { name: v("g-name"), parish: v("g-parish"), leader_name: v("g-lname"), leader_phone: v("g-lphone"),
+      leader_email: nn(v("g-lemail")), payment_method: v("g-pay") };
+    var r = await HDYC.sb.rpc("register_group", { g: g, members: members });
+    btn.disabled = false; btn.textContent = "Submit group";
+    if (r.error) return showMsg(cleanError(r.error));
+    showGrpDone(r.data, g);
+  });
+
+  function showGrpDone(d, g) {
+    $("grp").classList.add("hidden"); $("tabs").classList.add("hidden");
+    var box = $("grp-done"); box.classList.remove("hidden");
+    var lines = d.members.map(function (m) { return m.reg_number + " - " + m.full_name; }).join("\n");
+    var share = g.name + " (" + g.parish + ") registered for HDYC 2027.\nGroup: " + d.group_ref + "\nMembers: " + d.count +
+      "\nTotal: " + HDYC.fmtUGX(d.total) + "\n\n" + lines;
+    box.innerHTML = '<h2 class="center">Group registered ✅</h2>'
+      + '<p class="center">Group reference:</p><div class="refbox">' + HDYC.esc(d.group_ref) + '</div>'
+      + '<p class="center" style="margin-top:14px"><b>' + d.count + '</b> members · Total <b>' + HDYC.fmtUGX(d.total) + '</b></p>'
+      + '<div class="alert info">Payment is recorded by the conference team or your parish leader. Members open their pass with their registration number and phone (or the leader\'s phone if they have none).</div>'
+      + '<div class="tbl-wrap"><table><tr><th>Reg. number</th><th>Name</th></tr>'
+      + d.members.map(function (m) { return "<tr><td>" + HDYC.esc(m.reg_number) + "</td><td>" + HDYC.esc(m.full_name) + "</td></tr>"; }).join("")
+      + "</table></div>"
+      + '<div class="btn-row" style="margin-top:16px"><button class="btn btn-gold" id="g-print" type="button">Print / save list</button>'
+      + '<a class="btn btn-navy" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">Share on WhatsApp</a></div>';
+    $("g-print").addEventListener("click", function () { window.print(); });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  gShow();
+})();
+</script>
+</body>
+</html>

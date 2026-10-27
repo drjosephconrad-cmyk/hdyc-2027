@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register · HDYC 2027</title>
+<meta name="theme-color" content="#0b1f3a">
+<style>
+  .tabs{display:flex;gap:8px;margin-bottom:18px}
+  .tabs button{flex:1;padding:12px;border-radius:10px;border:2px solid var(--navy);background:var(--white);
+    color:var(--navy);font-weight:700;font-size:1rem;cursor:pointer}
+  .tabs button.on{background:var(--navy);color:var(--white)}
+  .hidden{display:none!important}
+  .nav-btns{display:flex;gap:10px;margin-top:18px}
+  .nav-btns .btn{flex:1}
+  .refbox{font-size:1.6rem;font-weight:800;color:var(--navy);background:#fff7de;border:2px dashed var(--gold);
+    border-radius:12px;padding:14px;text-align:center;letter-spacing:.04em;word-break:break-all}
+  .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .mrow:last-child{border-bottom:0}
+  .mrow button{background:none;border:0;color:var(--bad);font-weight:700;font-size:1.2rem;cursor:pointer;padding:4px 10px}
+  .sum dt{font-weight:700;color:var(--navy);margin-top:8px;font-size:.85rem}
+  .sum dd{margin:0}
+  .box{border:1.5px dashed var(--line);border-radius:12px;padding:14px;margin:14px 0;background:#fbfcfe}
+</style>
+</head>
+<body data-page="register">
+<header id="site-header"></header>
+
+<main class="section">
+<div class="container" style="max-width:720px">
+  <h1 class="center">Register</h1>
+  <p class="center muted" id="r-sub">Hoima Diocesan Youth Conference 2027</p>
+
+  <div id="msg"></div>
+
+  <div class="tabs" id="tabs">
+    <button id="tab-ind" class="on" type="button">Individual</button>
+    <button id="tab-grp" type="button">Parish / Group</button>
+  </div>
+
+  <!-- ================= INDIVIDUAL ================= -->
+  <div id="ind" class="card">
+    <div class="stepper" id="ind-stepper">
+      <div class="on">1. About you</div><div>2. Contacts</div><div>3. Church</div><div>4. Confirm</div>
+    </div>
+
+    <div class="stage" data-s="1">
+      <div class="field"><label>Full name <span class="req">*</span></label>
+        <input id="i-name" autocomplete="name" placeholder="Christian name and surname"></div>
+      <div class="field"><label>Phone number <span class="req">*</span></label>
+        <input id="i-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXX">
+        <div class="hint">You will use this number to open your pass.</div></div>
+      <div class="field"><label>Gender <span class="req">*</span></label>
+        <select id="i-gender"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
+      <div class="field"><label>Age group <span class="req">*</span></label>
+        <select id="i-age"></select></div>
+    </div>
+
+    <div class="stage hidden" data-s="2">
+      <div class="field"><label>Email (optional)</label>
+        <input id="i-email" type="email" inputmode="email" autocomplete="email"></div>
+      <div class="field"><label>Occupation <span class="req">*</span></label>
+        <input id="i-occ" placeholder="Student, farmer, teacher, unemployed…"></div>
+      <div class="field"><label>Emergency contact name <span class="req">*</span></label>
+        <input id="i-ename"></div>
+      <div class="field"><label>Emergency contact phone <span class="req">*</span></label>
+        <input id="i-ephone" type="tel" inputmode="tel"></div>
+    </div>
+
+    <div class="stage hidden" data-s="3">
+      <div class="field"><label>Parish <span class="req">*</span></label>
+        <input id="i-parish" list="parish-list" placeholder="Start typing your parish">
+        <datalist id="parish-list"></datalist></div>
+      <div class="field"><label>Accommodation <span class="req">*</span></label>
+        <select id="i-acc"><option value="">Select…</option>
+          <option>Please arrange accommodation for me</option>
+          <option>I will arrange my own</option>
+          <option>Not decided yet</option></select></div>
+      <div class="field"><label>Special needs (optional)</label>
+        <textarea id="i-needs" rows="3" placeholder="Dietary, medical or accessibility needs"></textarea></div>
+      <div class="field"><label>Would you like to volunteer?</label>
+        <select id="i-vol"><option value="">No</option><option>Ushering</option><option>Choir / music</option>
+          <option>Media</option><option>Security</option><option>Catering</option><option>First aid</option><option>Other</option></select></div>
+    </div>
+
+    <div class="stage hidden" data-s="4">
+      <div class="field"><label>How will you pay? <span class="req">*</span></label>
+        <select id="i-pay"><option value="">Select…</option><option>Mobile Money</option><option>Cash</option><option>Pay later</option></select>
+        <div class="hint" id="i-payhint">Payment is recorded by the conference team or your parish leader.</div></div>
+      <h3>Check your details</h3>
+      <dl class="sum" id="i-sum"></dl>
+      <div class="field check" style="margin-top:14px">
+        <input type="checkbox" id="i-consent">
+        <label for="i-consent" style="font-weight:400">I agree to the conference guidelines and the
+          <a href="/privacy.html" target="_blank">privacy policy</a>. If I am under 18, my parent or guardian knows I am registering.</label></div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost dark hidden" id="i-back" type="button">Back</button>
+      <button class="btn btn-gold" id="i-next" type="button">Next</button>
+    </div>
+  </div>
+
+  <div id="ind-done" class="card hidden"></div>
+
+  <!-- ================= GROUP ================= -->
+  <div id="grp" class="card hidden">
+    <div class="stepper" id="grp-stepper">
+      <div class="on">1. Group</div><div>2. Members</div><div>3. Review</div>
+    </div>
+
+    <div class="gstage" data-g="1">
+      <div class="field"><label>Group name <span class="req">*</span></label>
+        <input id="g-name" placeholder="e.g. St. Peter Youth Choir"></div>
+      <div class="field"><label>Parish <span class="req">*</span></label>
+        <input id="g-parish" list="parish-list" placeholder="Start typing your parish"></div>
+      <div class="field"><label>Group leader name <span class="req">*</span></label>
+        <input id="g-lname"></div>
+      <div class="field"><label>Leader phone <span class="req">*</span></label>
+        <input id="g-lphone" type="tel" inputmode="tel"></div>
+      <div class="field"><label>Leader email (optional)</label>
+        <input id="g-lemail" type="email"></div>
+      <div class="field"><label>How will the group pay? <span class="req">*</span></label>
+        <select id="g-pay"><option value="">Select…</option><option>Mobile Money</option><option>Cash</option><option>Pay later</option></select></div>
+    </div>
+
+    <div class="gstage hidden" data-g="2">
+      <div class="box">
+        <h3>Upload a spreadsheet</h3>
+        <p class="small muted">Use the template, fill it in and upload it (.xlsx, .xls or .csv).</p>
+        <div class="btn-row" style="justify-content:flex-start">
+          <button class="btn btn-ghost dark" type="button" id="g-tpl">Download template</button>
+          <label class="btn btn-navy" style="margin:0">Upload file
+            <input type="file" id="g-file" accept=".xlsx,.xls,.csv" style="display:none"></label>
+        </div>
+      </div>
+      <div class="box">
+        <h3>Or add a member</h3>
+        <div class="field"><label>Full name <span class="req">*</span></label><input id="m-name"></div>
+        <div class="field"><label>Gender <span class="req">*</span></label>
+          <select id="m-gender"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
+        <div class="field"><label>Age group <span class="req">*</span></label><select id="m-age"></select></div>
+        <div class="field"><label>Phone (optional)</label><input id="m-phone" type="tel" inputmode="tel">
+          <div class="hint">Members without a phone use the leader’s phone to open their pass.</div></div>
+        <div class="field"><label>Occupation (optional)</label><input id="m-occ"></div>
+        <button class="btn btn-navy btn-block" type="button" id="m-add">Add member</button>
+      </div>
+      <p class="small"><b id="m-count">0</b> member(s) added so far.</p>
+    </div>
+
+    <div class="gstage hidden" data-g="3">
+      <div id="g-review"></div>
+      <div class="field check" style="margin-top:14px">
+        <input type="checkbox" id="g-consent">
+        <label for="g-consent" style="font-weight:400">I confirm every member agreed to register, and that parents or guardians
+          know about members under 18. I accept the <a href="/privacy.html" target="_blank">privacy policy</a>.</label></div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost dark hidden" id="g-back" type="button">Back</button>
+      <button class="btn btn-gold" id="g-next" type="button">Next</button>
+    </div>
+  </div>
+
+  <div id="grp-done" class="card hidden"></div>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  "use strict";
+  var AGES = ["Below 13", "13-17", "18-25", "26-35", "Above 35"];
+  var $ = function (id) { return document.getElementById(id); };
+  var v = function (id) { return $(id).value.trim(); };
+  var nn = function (x) { x = (x == null ? "" : String(x)).trim(); return x === "" ? null : x; };
+  var FEE = 10000;
+
+  function fillAges(sel) {
+    sel.innerHTML = '<option value="">Select…</option>' + AGES.map(function (a) { return "<option>" + a + "</option>"; }).join("");
+  }
+  fillAges($("i-age")); fillAges($("m-age"));
+
+  function showMsg(text, type) {
+    $("msg").innerHTML = text ? '<div class="alert ' + (type || "err") + '">' + HDYC.esc(text) + "</div>" : "";
+    if (text) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function digits(p) { return String(p || "").replace(/[^0-9]/g, ""); }
+  function goodPhone(p) { return digits(p).length >= 9; }
+
+  function cleanError(e) {
+    var m = (e && e.message) ? e.message : "Something went wrong. Please try again.";
+    if (/Failed to fetch|NetworkError/i.test(m)) return "No internet connection. Please check your data and try again.";
+    return m;
+  }
+
+  /* ---------- settings + parishes ---------- */
+  HDYC.getSettings().then(function (s) { FEE = s.fee || 10000; });
+  if (HDYC.sb) {
+    HDYC.sb.from("parishes").select("name").order("name").then(function (r) {
+      if (r.data) $("parish-list").innerHTML = r.data.map(function (p) { return '<option value="' + HDYC.esc(p.name) + '">'; }).join("");
+    });
+  } else {
+    showMsg("The site is not connected to the database yet. Please contact the conference team.");
+  }
+
+  /* ---------- tabs ---------- */
+  function setTab(which) {
+    $("tab-ind").classList.toggle("on", which === "ind");
+    $("tab-grp").classList.toggle("on", which === "grp");
+    $("ind").classList.toggle("hidden", which !== "ind" || !$

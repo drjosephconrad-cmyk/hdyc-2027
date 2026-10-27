@@ -5,9 +5,9 @@
 (function () {
   "use strict";
 
-  /* ---------- 1. CONFIG (edit these two lines only) ---------- */
-  var SUPABASE_URL = "PASTE-YOUR-PROJECT-URL-HERE";
-  var SUPABASE_KEY = "PASTE-YOUR-ANON-KEY-HERE";
+  /* ---------- 1. CONFIG ---------- */
+  var SUPABASE_URL = "https://llzykehvmyigfvyxezkl.supabase.co";
+  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsenlrZWh2bXlpZ2Z2eXhlemtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNDgzMjksImV4cCI6MjEwNzcyNDMyOX0.Icz93oMKn_ivhbqGZWwe3DrrtaxXu5Lre5NlflWf3lM";
 
   var EVENT_START = "2027-01-05T00:00:00+03:00";
 
@@ -155,9 +155,19 @@ details[open] summary{margin-bottom:8px}
   /* ---------- 3. SUPABASE + HELPERS ---------- */
   var HDYC = (window.HDYC = {});
   HDYC.sb = null;
-  if (window.supabase && SUPABASE_URL.indexOf("PASTE") === -1) {
-    HDYC.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  HDYC.dbReason = "";
+  if (!window.supabase) {
+    HDYC.dbReason = "Supabase library not loaded";
+  } else if (SUPABASE_URL.indexOf("PASTE") !== -1 || SUPABASE_KEY.indexOf("PASTE") !== -1) {
+    HDYC.dbReason = "Keys not filled in";
+  } else {
+    try {
+      HDYC.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch (e) {
+      HDYC.dbReason = "createClient failed: " + e.message;
+    }
   }
+  if (!HDYC.sb && window.console) console.warn("HDYC database not connected: " + HDYC.dbReason);
 
   var DEFAULTS = {
     event_name: "Hoima Diocesan Youth Conference 2027",

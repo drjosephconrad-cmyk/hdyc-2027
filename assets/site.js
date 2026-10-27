@@ -1,0 +1,275 @@
+/* =========================================================
+   HDYC 2027 — SHARED SITE FILE  (assets/site.js)
+   Provides: styles, header, footer, Supabase client, helpers
+   ========================================================= */
+(function () {
+  "use strict";
+
+  /* ---------- 1. CONFIG (edit these two lines only) ---------- */
+  var SUPABASE_URL = "PASTE-YOUR-PROJECT-URL-HERE";
+  var SUPABASE_KEY = "PASTE-YOUR-ANON-KEY-HERE";
+
+  var EVENT_START = "2027-01-05T00:00:00+03:00";
+
+  /* ---------- 2. STYLES ---------- */
+  var CSS = `
+:root{
+  --navy:#0b1f3a; --navy-2:#13305a; --gold:#c9a227; --gold-2:#e2bd4a;
+  --white:#ffffff; --bg:#f5f7fb; --ink:#1b2433; --muted:#5b667a;
+  --line:#dfe5ef; --ok:#1f8f4e; --warn:#c77700; --bad:#c0392b;
+  --radius:14px; --shadow:0 4px 18px rgba(11,31,58,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.55;-webkit-text-size-adjust:100%}
+img{max-width:100%;height:auto}
+a{color:var(--navy-2)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;color:var(--navy)}
+h1{font-size:1.9rem} h2{font-size:1.5rem} h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.container{width:100%;max-width:1080px;margin:0 auto;padding:0 16px}
+.section{padding:40px 0}
+.section.alt{background:var(--white)}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+/* Header */
+.hd{position:sticky;top:0;z-index:50;background:var(--navy);color:var(--white);
+  border-bottom:3px solid var(--gold)}
+.hd-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-weight:700}
+.brand svg{width:34px;height:34px;flex:none}
+.brand span{font-size:.95rem;line-height:1.1}
+.brand small{display:block;font-weight:500;color:var(--gold-2);font-size:.72rem}
+.burger{background:none;border:0;color:var(--white);font-size:1.8rem;padding:6px 10px;cursor:pointer}
+.nav{display:none;position:absolute;left:0;right:0;top:60px;background:var(--navy);
+  padding:8px 16px 16px;border-bottom:3px solid var(--gold)}
+.nav.open{display:block}
+.nav a{display:block;color:var(--white);text-decoration:none;padding:12px 4px;
+  border-bottom:1px solid rgba(255,255,255,.12);font-weight:500}
+.nav a.active{color:var(--gold-2)}
+.nav a.cta{margin-top:12px;background:var(--gold);color:var(--navy);text-align:center;
+  border-radius:10px;font-weight:700;border:0}
+@media(min-width:860px){
+  .burger{display:none}
+  .nav{display:flex!important;position:static;padding:0;border:0;background:none;align-items:center;gap:4px}
+  .nav a{border:0;padding:8px 10px;font-size:.93rem}
+  .nav a.cta{margin:0 0 0 8px;padding:9px 16px}
+}
+
+/* Hero */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);
+  color:var(--white);padding:48px 0 56px;text-align:center}
+.hero h1{color:var(--white);font-size:2rem}
+.hero .verse{color:var(--gold-2);font-style:italic;margin-bottom:1.2em}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 24px}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  padding:6px 12px;border-radius:999px;font-size:.88rem}
+.countdown{display:flex;gap:10px;justify-content:center;margin:20px 0}
+.countdown div{background:rgba(255,255,255,.1);border:1px solid var(--gold);
+  border-radius:12px;min-width:68px;padding:10px 6px}
+.countdown b{display:block;font-size:1.6rem;color:var(--gold-2)}
+.countdown span{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+@media(min-width:700px){.hero h1{font-size:2.8rem}.hero{padding:72px 0}}
+
+/* Buttons */
+.btn{display:inline-block;border:0;border-radius:10px;padding:13px 22px;font-size:1rem;
+  font-weight:700;text-decoration:none;cursor:pointer;text-align:center}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-gold:hover{background:var(--gold-2)}
+.btn-navy{background:var(--navy);color:var(--white)}
+.btn-ghost{background:transparent;color:var(--white);border:2px solid var(--white)}
+.btn-ghost.dark{color:var(--navy);border-color:var(--navy)}
+.btn-block{display:block;width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+/* Cards & grids */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border:1px solid var(--line)}
+.grid{display:grid;gap:16px}
+@media(min-width:700px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+.card .icon{font-size:1.7rem;margin-bottom:6px}
+
+/* Forms */
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;margin-bottom:5px;font-size:.93rem}
+.field .req{color:var(--bad)}
+input,select,textarea{width:100%;padding:12px;font-size:1rem;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--white);color:var(--ink);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{width:auto;margin-top:5px}
+.hint{font-size:.82rem;color:var(--muted);margin-top:4px}
+.stepper{display:flex;gap:6px;margin-bottom:20px}
+.stepper div{flex:1;text-align:center;font-size:.72rem;padding:8px 2px;border-radius:8px;
+  background:var(--line);color:var(--muted);font-weight:600}
+.stepper div.on{background:var(--navy);color:var(--white)}
+.stepper div.done{background:var(--gold);color:var(--navy)}
+
+/* Tables, badges */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line);background:var(--white)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--navy);color:var(--white);font-weight:600;position:sticky;top:0}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.badge.ok{background:#dff5e8;color:var(--ok)}
+.badge.warn{background:#fff0d6;color:var(--warn)}
+.badge.bad{background:#fde3e0;color:var(--bad)}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.8rem;color:var(--navy)}
+.stat span{font-size:.8rem;color:var(--muted)}
+
+/* Alerts & toast */
+.alert{padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:.93rem}
+.alert.err{background:#fde3e0;color:var(--bad)}
+.alert.ok{background:#dff5e8;color:var(--ok)}
+.alert.info{background:#e6eefb;color:var(--navy-2)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);
+  background:var(--navy);color:var(--white);padding:12px 20px;border-radius:10px;z-index:99;
+  transition:transform .3s;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--bad)} #toast.ok{background:var(--ok)}
+
+/* FAQ */
+details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer;color:var(--navy)}
+details[open] summary{margin-bottom:8px}
+
+/* Footer */
+.ft{background:var(--navy);color:#cfd8e8;padding:32px 0 20px;border-top:3px solid var(--gold);font-size:.92rem}
+.ft h4{color:var(--gold-2);margin:0 0 8px}
+.ft a{color:#cfd8e8;text-decoration:none;display:block;padding:3px 0}
+.ft a:hover{color:var(--gold-2)}
+.ft .cols{display:grid;gap:22px}
+@media(min-width:700px){.ft .cols{grid-template-columns:2fr 1fr 1fr}}
+.ft .copy{margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);font-size:.8rem;text-align:center}
+
+@media print{.hd,.ft,.btn,#toast{display:none!important}body{background:#fff}}
+`;
+  var st = document.createElement("style");
+  st.textContent = CSS;
+  document.head.appendChild(st);
+
+  /* ---------- 3. SUPABASE + HELPERS ---------- */
+  var HDYC = (window.HDYC = {});
+  HDYC.sb = null;
+  if (window.supabase && SUPABASE_URL.indexOf("PASTE") === -1) {
+    HDYC.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+
+  var DEFAULTS = {
+    event_name: "Hoima Diocesan Youth Conference 2027",
+    theme: "Take Courage, I Have Overcome the World",
+    bible_verse: "John 16:33",
+    start_date: "2027-01-05", end_date: "2027-01-09",
+    venue: "Mpasaana Parish", vicariate: "Kibaale Vicariate", fee: 10000,
+    contact_phone: null, contact_email: null
+  };
+
+  var settingsPromise = null;
+  HDYC.getSettings = function () {
+    if (settingsPromise) return settingsPromise;
+    settingsPromise = (async function () {
+      if (!HDYC.sb) return DEFAULTS;
+      try {
+        var r = await HDYC.sb.from("event_settings").select("*").eq("id", 1).single();
+        return r.data ? Object.assign({}, DEFAULTS, r.data) : DEFAULTS;
+      } catch (e) { return DEFAULTS; }
+    })();
+    return settingsPromise;
+  };
+
+  HDYC.esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  HDYC.fmtUGX = function (n) { return "UGX " + Number(n || 0).toLocaleString("en-UG"); };
+  HDYC.fmtDates = function (s) {
+    var a = new Date(s.start_date + "T00:00:00"), b = new Date(s.end_date + "T00:00:00");
+    var m = b.toLocaleString("en-GB", { month: "long" });
+    return a.getDate() + "–" + b.getDate() + " " + m + " " + b.getFullYear();
+  };
+  HDYC.toast = function (msg, type) {
+    var t = document.getElementById("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+    t.className = type || ""; t.textContent = msg;
+    requestAnimationFrame(function () { t.classList.add("show"); });
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 3500);
+  };
+  HDYC.countdown = function (el, iso) {
+    if (!el) return;
+    var target = new Date(iso || EVENT_START).getTime();
+    function tick() {
+      var d = target - Date.now();
+      if (d <= 0) { el.innerHTML = "<div><b>🎉</b><span>It has begun</span></div>"; return; }
+      var days = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5),
+          m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1e3);
+      el.innerHTML = [["Days", days], ["Hours", h], ["Mins", m], ["Secs", s]]
+        .map(function (x) { return "<div><b>" + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("");
+    }
+    tick(); setInterval(tick, 1000);
+  };
+
+  /* ---------- 4. HEADER + FOOTER ---------- */
+  var LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#c9a227"/>'
+    + '<path d="M17.5 7h5v10.5H33v5H22.5V33h-5V22.5H7v-5h10.5z" fill="#0b1f3a"/></svg>';
+
+  var NAV = [
+    ["home", "/index.html", "Home"],
+    ["about", "/about.html", "About"],
+    ["programme", "/programme.html", "Programme"],
+    ["venue", "/venue.html", "Venue"],
+    ["faqs", "/faqs.html", "FAQs"],
+    ["contact", "/contact.html", "Contact"]
+  ];
+
+  function build() {
+    var page = document.body.getAttribute("data-page") || "";
+    var h = document.getElementById("site-header");
+    if (h) {
+      h.className = "hd";
+      h.innerHTML = '<div class="container hd-in">'
+        + '<a class="brand" href="/index.html">' + LOGO
+        + '<span>HDYC 2027<small>Hoima Diocesan Youth Conference</small></span></a>'
+        + '<button class="burger" id="burger" aria-label="Menu">☰</button>'
+        + '<nav class="nav" id="nav">'
+        + NAV.map(function (n) {
+            return '<a href="' + n[1] + '"' + (n[0] === page ? ' class="active"' : "") + ">" + n[2] + "</a>";
+          }).join("")
+        + '<a class="cta" href="/register.html">Register Now</a></nav></div>';
+      document.getElementById("burger").onclick = function () {
+        document.getElementById("nav").classList.toggle("open");
+      };
+    }
+    var f = document.getElementById("site-footer");
+    if (f) {
+      f.className = "ft";
+      f.innerHTML = '<div class="container"><div class="cols">'
+        + '<div><h4>Hoima Diocesan Youth Conference 2027</h4>'
+        + '<p id="ft-theme"></p><p id="ft-when"></p></div>'
+        + '<div><h4>Quick links</h4>'
+        + '<a href="/register.html">Register</a><a href="/pass.html">My Pass</a>'
+        + '<a href="/programme.html">Programme</a><a href="/faqs.html">FAQs</a>'
+        + '<a href="/privacy.html">Privacy Policy</a></div>'
+        + '<div><h4>Contact</h4><div id="ft-contact">Contacts will be announced.</div>'
+        + '<a href="/parish-dashboard.html">Parish Dashboard</a>'
+        + '<a href="/dashboard.html">Team Login</a></div>'
+        + '</div><div class="copy">© 2027 Hoima Catholic Diocese Youth Office. All rights reserved.</div></div>';
+      HDYC.getSettings().then(function (s) {
+        document.getElementById("ft-theme").textContent = "“" + s.theme + "” — " + s.bible_verse;
+        document.getElementById("ft-when").textContent = HDYC.fmtDates(s) + " · " + s.venue + ", " + s.vicariate;
+        var c = [];
+        if (s.contact_phone) c.push('<a href="tel:' + HDYC.esc(s.contact_phone) + '">📞 ' + HDYC.esc(s.contact_phone) + "</a>");
+        if (s.contact_email) c.push('<a href="mailto:' + HDYC.esc(s.contact_email) + '">✉️ ' + HDYC.esc(s.contact_email) + "</a>");
+        if (c.length) document.getElementById("ft-contact").innerHTML = c.join("");
+      });
+    }
+    document.dispatchEvent(new Event("hdyc-ready"));
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();

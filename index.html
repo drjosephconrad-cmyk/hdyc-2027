@@ -4,83 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hoima Diocesan Youth Conference 2027</title>
-<meta name="description" content="Hoima Diocesan Youth Conference 2027. Register online, get your digital pass and join the youth of Hoima Diocese.">
+<meta name="description" content="Hoima Diocesan Youth Conference 2027. Register online, pay your parish contribution and get your digital pass.">
 <meta name="theme-color" content="#0b1f3a">
+<style>
+.hero .logo-tile{width:112px;height:112px;margin:0 auto 14px;display:block}
+.quick{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:18px auto 0}
+.quick a{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;padding:10px 14px;border-radius:12px;font-size:.92rem}
+.quick a b{color:var(--gold-2)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:1.9rem;color:var(--navy);line-height:1.1}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.vic{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.vic span{background:#fff7de;border:1px solid var(--gold);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.9rem;color:var(--navy)}
+.pillar{border-top:4px solid var(--gold)}
+.tag{display:inline-block;background:#fff7de;color:var(--navy);border:1px solid var(--gold);border-radius:999px;padding:2px 12px;font-size:.78rem;font-weight:700;margin-bottom:8px}
+.contrib{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;border-radius:var(--radius);padding:24px;text-align:center}
+.contrib h2{color:#fff}
+.contrib .amt{font-size:1.6rem;font-weight:800;color:var(--gold-2);display:block}
+.days{display:grid;gap:10px}
+.day{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.day b{background:var(--navy);color:var(--gold-2);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.sp{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:16px}
+.sp a,.sp div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:700;color:var(--navy);text-decoration:none;text-align:center}
+.sp img{max-height:56px;display:block;margin:0 auto 4px}
+.cts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cts a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--navy);text-decoration:none;font-weight:600}
+</style>
 </head>
 <body data-page="home">
-
 <header id="site-header"></header>
 
 <main>
-  <section class="hero">
-    <div class="container">
-      <p class="pill" style="display:inline-block;margin-bottom:14px">Hoima Catholic Diocese · Youth Office</p>
-      <h1>Hoima Diocesan Youth Conference 2027</h1>
-      <p style="font-size:1.25rem;margin:0 0 6px" id="h-theme">Take Courage, I Have Overcome the World</p>
-      <p class="verse" id="h-verse">John 16:33</p>
+<!-- HERO -->
+<section class="hero"><div class="container">
+  <img class="logo-tile" src="/assets/logo-dyc.jpg" alt="DYC logo" onerror="this.style.display='none'">
+  <span class="pill">Hoima Catholic Diocese · Youth Office</span>
+  <h1 style="margin-top:12px">Hoima Diocesan Youth Conference 2027</h1>
+  <p style="font-size:1.2rem;margin:0 0 4px" id="h-theme">Take Courage, I Have Overcome the World</p>
+  <p class="verse" id="h-verse">John 16:33</p>
+  <div class="meta">
+    <span class="pill" id="h-when">📅 5–9 January 2027</span>
+    <span class="pill" id="h-where">📍 Mpasaana Parish, Kibaale Vicariate</span>
+  </div>
+  <div class="countdown" id="countdown"></div>
+  <div class="btn-row">
+    <a class="btn btn-gold" href="/register.html">Register myself</a>
+    <a class="btn btn-ghost" href="/register.html#group">Register a group</a>
+  </div>
+  <div class="quick">
+    <a href="/contribute.html">Paying your parish contribution? <b>Parish contribution ›</b></a>
+    <a href="/pass.html">Already registered? <b>Open my pass ›</b></a>
+  </div>
+</div></section>
 
-      <div class="meta">
-        <span class="pill" id="h-when">📅 5–9 January 2027</span>
-        <span class="pill" id="h-where">📍 Mpasaana Parish, Kibaale Vicariate</span>
-        <span class="pill" id="h-fee">🎟️ UGX 10,000 per participant</span>
-      </div>
+<!-- AT A GLANCE -->
+<section class="section"><div class="container">
+  <h2 class="center">Conference at a glance</h2>
+  <div class="kpis" style="margin-top:16px">
+    <div class="kpi"><b id="k-exp">4,000+</b><span>Youth expected</span></div>
+    <div class="kpi"><b>4</b><span>Vicariates</span></div>
+    <div class="kpi"><b id="k-reg">—</b><span>Registered so far</span></div>
+    <div class="kpi"><b id="k-par">—</b><span>Parishes registered</span></div>
+  </div>
+  <div class="vic" id="vic"></div>
+  <p class="center small muted" style="margin-top:10px">One Diocese · Four Vicariates · One Youth Family</p>
+</div></section>
 
-      <div class="countdown" id="countdown" aria-label="Countdown to the conference"></div>
+<!-- WHAT TO EXPECT -->
+<section class="section alt" id="expect"><div class="container">
+  <h2 class="center">What to expect</h2>
+  <p class="center muted">Our four pillars of formation: Pray, Learn, Serve, Lead.</p>
+  <div class="grid c4" style="margin-top:18px" id="pillars"></div>
+  <p class="center small muted" style="margin-top:12px">“We strive for integral development.”</p>
+</div></section>
 
-      <div class="btn-row">
-        <a class="btn btn-gold" href="/register.html">Register Now</a>
-        <a class="btn btn-ghost" href="/pass.html">My Pass</a>
-      </div>
+<!-- PAST ATTENDANCE -->
+<section class="section"><div class="container center">
+  <h2>A growing movement</h2>
+  <div class="grid c2" style="margin-top:16px;max-width:640px;margin-left:auto;margin-right:auto" id="past"></div>
+</div></section>
+
+<!-- WEEK -->
+<section class="section alt"><div class="container">
+  <h2 class="center">What the week holds</h2>
+  <p class="center muted">Five days of prayer, learning, service and celebration. The final programme will be published once approved.</p>
+  <div class="days" style="margin-top:16px;max-width:680px;margin-left:auto;margin-right:auto" id="days"></div>
+  <div class="btn-row" style="margin-top:18px"><a class="btn btn-ghost dark" href="/programme.html">View the programme</a></div>
+</div></section>
+
+<!-- STORIES -->
+<section class="section"><div class="container">
+  <h2 class="center">Stories from the conference</h2>
+  <div class="card center" style="max-width:640px;margin:14px auto 0">
+    <div class="icon">📖</div>
+    <p>Testimonies, photos and videos from past conferences will be shared here. Want your story featured? Tell your parish youth leader or the conference team.</p>
+    <a class="btn btn-ghost dark" href="/contact.html">Share your story</a>
+  </div>
+  <div id="news" style="margin-top:16px"></div>
+</div></section>
+
+<!-- STAY AND SAFETY -->
+<section class="section alt"><div class="container">
+  <h2 class="center">Your stay, your safety</h2>
+  <div class="grid c3" style="margin-top:16px">
+    <div class="card"><div class="icon">🛏️</div><h3>Accommodation</h3><p>The organising committee is arranging accommodation and meals around Mpasaana Parish. Tell us your needs when you register so the team can plan.</p></div>
+    <div class="card"><div class="icon">🚑</div><h3>Care and support</h3><p>First aid, trained ushers and emergency contacts are being planned for the whole week. Details will be confirmed before the conference.</p></div>
+    <div class="card"><div class="icon">🛡️</div><h3>Safeguarding</h3><p>Every young person must be cared for and protected. Participants under 18 should come with their parent's or guardian's knowledge.</p></div>
+  </div>
+  <div class="btn-row" style="margin-top:18px"><a class="btn btn-ghost dark" href="/venue.html">Venue and travel</a></div>
+</div></section>
+
+<!-- PARISH CONTRIBUTION -->
+<section class="section"><div class="container">
+  <div class="contrib">
+    <h2>Parish contribution</h2>
+    <p>Each parish supports the conference with a contribution, worked out by vicariate.</p>
+    <div class="grid c2" style="margin:16px 0">
+      <div><span class="amt" id="c-host">UGX 1,000,000</span><span id="c-host-l">Parishes in Kibaale Vicariate (host)</span></div>
+      <div><span class="amt" id="c-oth">UGX 400,000</span><span>Parishes outside Kibaale Vicariate</span></div>
     </div>
-  </section>
+    <a class="btn btn-gold" href="/contribute.html">Find your parish</a>
+  </div>
+</div></section>
 
-  <section class="section">
-    <div class="container">
-      <h2 class="center">What to expect</h2>
-      <p class="center muted">Five days of faith, fellowship and formation for the young people of Hoima Diocese.</p>
-      <div class="grid c3" style="margin-top:20px">
-        <div class="card"><div class="icon">🙏</div><h3>Faith &amp; renewal</h3>
-          <p>Holy Mass, adoration, reconciliation and prayer together as one diocese.</p></div>
-        <div class="card"><div class="icon">🤝</div><h3>Unity &amp; fellowship</h3>
-          <p>Meet young people from every parish and vicariate of the diocese.</p></div>
-        <div class="card"><div class="icon">💡</div><h3>Workshops</h3>
-          <p>Practical sessions on the real challenges young people face today.</p></div>
-        <div class="card"><div class="icon">🌱</div><h3>Leadership &amp; mission</h3>
-          <p>Grow as a leader and take your faith back to your parish and community.</p></div>
-        <div class="card"><div class="icon">🎶</div><h3>Culture &amp; celebration</h3>
-          <p>Music, drama and cultural expression that celebrate our faith and heritage.</p></div>
-        <div class="card"><div class="icon">⛪</div><h3>Parish delegations</h3>
-          <p>Parish leaders can register a whole group at once, with one payment summary.</p></div>
-      </div>
-      <p class="center small muted" style="margin-top:14px">Full programme details will be published on the Programme page once confirmed.</p>
-    </div>
-  </section>
+<!-- SPONSORS -->
+<section class="section alt"><div class="container center">
+  <h2>Sponsors and partners</h2>
+  <div class="sp" id="sp"></div>
+  <div class="grid c3" style="text-align:left">
+    <div class="card"><h3>🥇 Gold</h3><p class="small">Main event branding, stage visibility and official acknowledgement.</p></div>
+    <div class="card"><h3>🥈 Silver</h3><p class="small">Banners, programme listing and social media recognition.</p></div>
+    <div class="card"><h3>🥉 Bronze / Supporter</h3><p class="small">Support a delegation, a workshop or pilgrim kits.</p></div>
+  </div>
+  <div class="btn-row" style="margin-top:18px">
+    <a class="btn btn-gold" href="/sponsors.html">Become a sponsor</a>
+    <a class="btn btn-ghost dark" href="/donate.html">Donate</a>
+  </div>
+</div></section>
 
-  <section class="section alt">
-    <div class="container">
-      <h2 class="center">How to join</h2>
-      <div class="grid c3" style="margin-top:20px">
-        <div class="card"><div class="icon">1️⃣</div><h3>Register</h3>
-          <p>Register yourself, or let your parish leader register your group.</p></div>
-        <div class="card"><div class="icon">2️⃣</div><h3>Pay the fee</h3>
-          <p id="h-pay">The participant fee is UGX 10,000. Your parish or the conference team records your payment.</p></div>
-        <div class="card"><div class="icon">3️⃣</div><h3>Get your pass</h3>
-          <p>Use your registration number and phone number on the My Pass page to open your QR pass.</p></div>
-      </div>
-      <div class="btn-row" style="margin-top:22px">
-        <a class="btn btn-navy" href="/register.html">Start registration</a>
-        <a class="btn btn-ghost dark" href="/faqs.html">Read the FAQs</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container center">
-      <h2>Venue</h2>
-      <p id="h-venue" class="muted">Mpasaana Parish, Kibaale Vicariate</p>
-      <a class="btn btn-ghost dark" href="/venue.html">Venue &amp; travel</a>
-    </div>
-  </section>
+<!-- STAY UPDATED -->
+<section class="section"><div class="container center">
+  <h2>Stay updated</h2>
+  <p class="muted">Join the WhatsApp group for announcements and reminders.</p>
+  <div class="btn-row"><a class="btn btn-navy" id="wa" href="#" target="_blank" rel="noopener">💬 Join the WhatsApp group</a></div>
+  <div class="cts" id="cts" style="margin-top:16px"></div>
+</div></section>
 </main>
 
 <footer id="site-footer"></footer>
@@ -88,17 +158,85 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  /* EDIT HERE: content shown on the page */
+  var PILLARS = [
+    ["🙏", "Pray", "Holy Mass, adoration, confession and the Rosary. A living relationship with Christ."],
+    ["📖", "Learn", "Workshops and talks on faith, relationships, work, mental health and everyday life."],
+    ["🤝", "Serve", "Outreach and volunteering. Taking the faith into parishes and communities."],
+    ["🌱", "Lead", "Leadership formation so young people serve with courage and integrity."]
+  ];
+  var PAST = [{ year: 2024, place: "Mugalike Parish", n: "5,000+" }];
+  var WEEK = [
+    ["Day 1", "Arrival, registration and opening Mass"],
+    ["Days 2–4", "Prayer, catechesis, workshops, sports, music and cultural activities"],
+    ["Day 5", "Fellowship, leadership commissioning and closing Mass"]
+  ];
+
+  $("pillars").innerHTML = PILLARS.map(function (p) {
+    return '<div class="card pillar"><div class="icon">' + p[0] + "</div><h3>" + p[1] + "</h3><p class=\"small\">" + p[2] + "</p></div>";
+  }).join("");
+  $("past").innerHTML = PAST.map(function (p) {
+    return '<div class="kpi"><span class="tag">' + p.year + "</span><b>" + p.n + "</b><span>DYC " + HDYC.esc(p.place) + "</span></div>";
+  }).join("") + '<div class="kpi"><span class="tag">2027</span><b id="k-exp2">4,000+</b><span>Expected at Mpasaana</span></div>';
+  $("days").innerHTML = WEEK.map(function (d) {
+    return '<div class="day"><b>' + d[0] + "</b><span>" + d[1] + "</span></div>";
+  }).join("");
+  $("wa").href = HDYC.whatsapp;
+  $("cts").innerHTML = HDYC.contacts.map(function (c) {
+    return '<a href="tel:' + c[1] + '">📞 ' + c[0] + ": " + c[1] + "</a>";
+  }).join("");
+  HDYC.countdown($("countdown"));
+
   HDYC.getSettings().then(function (s) {
-    document.getElementById("h-theme").textContent = s.theme;
-    document.getElementById("h-verse").textContent = s.bible_verse;
-    document.getElementById("h-when").textContent = "📅 " + HDYC.fmtDates(s);
-    document.getElementById("h-where").textContent = "📍 " + s.venue + ", " + s.vicariate;
-    document.getElementById("h-fee").textContent = "🎟️ " + HDYC.fmtUGX(s.fee) + " per participant";
-    document.getElementById("h-pay").textContent =
-      "The participant fee is " + HDYC.fmtUGX(s.fee) + ". Your parish or the conference team records your payment.";
-    document.getElementById("h-venue").textContent = s.venue + ", " + s.vicariate;
+    $("h-theme").textContent = s.theme;
+    $("h-verse").textContent = s.bible_verse;
+    $("h-when").textContent = "📅 " + HDYC.fmtDates(s);
+    $("h-where").textContent = "📍 " + s.venue + ", " + s.vicariate;
+    var ex = (s.expected_youth || 4000).toLocaleString("en-UG") + "+";
+    $("k-exp").textContent = ex; $("k-exp2").textContent = ex;
+    $("c-host").textContent = HDYC.fmtUGX(s.contribution_host);
+    $("c-oth").textContent = HDYC.fmtUGX(s.contribution_other);
+    $("c-host-l").textContent = "Parishes in " + s.host_vicariate + " Vicariate (host)";
   });
-  HDYC.countdown(document.getElementById("countdown"));
+
+  if (!HDYC.sb) return;
+
+  HDYC.sb.rpc("conference_stats").then(function (r) {
+    if (r.error || !r.data) return;
+    $("k-reg").textContent = Number(r.data.registrations || 0).toLocaleString("en-UG");
+    $("k-par").textContent = Number(r.data.parishes_registered || 0).toLocaleString("en-UG");
+  });
+
+  HDYC.sb.from("parishes").select("vicariate").then(function (r) {
+    if (r.error || !r.data) return;
+    var c = {};
+    r.data.forEach(function (p) { if (p.vicariate) c[p.vicariate] = (c[p.vicariate] || 0) + 1; });
+    var order = ["Hoima", "Masindi", "Kibaale", "Kagadi"];
+    $("vic").innerHTML = order.filter(function (k) { return c[k]; }).map(function (k) {
+      return "<span>" + k + " · " + c[k] + " parishes</span>";
+    }).join("");
+  });
+
+  HDYC.sb.from("sponsors").select("name,logo_url,website").eq("active", true).order("sort").then(function (r) {
+    if (r.error || !r.data || !r.data.length) return;
+    function safe(u) { return u && /^(https?:\/\/|\/)/.test(u) ? u : ""; }
+    $("sp").innerHTML = r.data.map(function (s) {
+      var inner = (safe(s.logo_url) ? '<img src="' + HDYC.esc(safe(s.logo_url)) + '" alt="">' : "") + HDYC.esc(s.name);
+      return safe(s.website) ? '<a href="' + HDYC.esc(safe(s.website)) + '" target="_blank" rel="noopener">' + inner + "</a>" : "<div>" + inner + "</div>";
+    }).join("");
+  });
+
+  HDYC.sb.from("announcements").select("title,body,created_at").eq("published", true)
+    .order("created_at", { ascending: false }).limit(3).then(function (r) {
+      if (r.error || !r.data || !r.data.length) return;
+      $("news").innerHTML = '<h3 class="center">Latest announcements</h3>' + r.data.map(function (a) {
+        return '<div class="card" style="margin-bottom:10px"><b>' + HDYC.esc(a.title) + "</b><p class=\"small\" style=\"margin:6px 0 0\">" + HDYC.esc(a.body || "") + "</p></div>";
+      }).join("");
+    });
+})();
 </script>
 </body>
 </html>

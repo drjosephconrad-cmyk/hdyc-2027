@@ -1,6 +1,6 @@
 /* =========================================================
-   HDYC 2027 — SHARED SITE FILE  (assets/site.js)
-   Provides: styles, header, footer, Supabase client, helpers
+   HDYC 2027 — SHARED SITE FILE  (assets/site.js)  v2
+   Styles, header, footer, Supabase client, helpers
    ========================================================= */
 (function () {
   "use strict";
@@ -10,6 +10,15 @@
   var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsenlrZWh2bXlpZ2Z2eXhlemtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNDgzMjksImV4cCI6MjEwNzcyNDMyOX0.Icz93oMKn_ivhbqGZWwe3DrrtaxXu5Lre5NlflWf3lM";
 
   var EVENT_START = "2027-01-05T00:00:00+03:00";
+  var WHATSAPP = "https://chat.whatsapp.com/1NvPlUWOOc50jV3ZUBkDWf";
+  var CONTACTS = [
+    ["Chaplain", "0774097086"],
+    ["Coordinator", "0778221371"],
+    ["Youth Leader", "0762235149"],
+    ["Chairperson", "0754365487"]
+  ];
+  var LOGO_DYC = "/assets/logo-dyc.jpg";
+  var LOGO_YOUTH = "/assets/logo-youth.jpg";
 
   /* ---------- 2. STYLES ---------- */
   var CSS = `
@@ -34,28 +43,29 @@ p{margin:0 0 1em}
 .center{text-align:center}
 .muted{color:var(--muted)}
 .small{font-size:.88rem}
+.logo-tile{background:#fff;border-radius:18px;padding:6px;object-fit:contain}
 
 /* Header */
 .hd{position:sticky;top:0;z-index:50;background:var(--navy);color:var(--white);
   border-bottom:3px solid var(--gold)}
-.hd-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+.hd-in{display:flex;align-items:center;justify-content:space-between;height:62px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-weight:700}
-.brand svg{width:34px;height:34px;flex:none}
+.brand img{width:42px;height:42px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex:none}
 .brand span{font-size:.95rem;line-height:1.1}
-.brand small{display:block;font-weight:500;color:var(--gold-2);font-size:.72rem}
+.brand small{display:block;font-weight:500;color:var(--gold-2);font-size:.7rem}
 .burger{background:none;border:0;color:var(--white);font-size:1.8rem;padding:6px 10px;cursor:pointer}
-.nav{display:none;position:absolute;left:0;right:0;top:60px;background:var(--navy);
-  padding:8px 16px 16px;border-bottom:3px solid var(--gold)}
+.nav{display:none;position:absolute;left:0;right:0;top:62px;background:var(--navy);
+  padding:8px 16px 16px;border-bottom:3px solid var(--gold);max-height:calc(100vh - 62px);overflow-y:auto}
 .nav.open{display:block}
 .nav a{display:block;color:var(--white);text-decoration:none;padding:12px 4px;
   border-bottom:1px solid rgba(255,255,255,.12);font-weight:500}
 .nav a.active{color:var(--gold-2)}
 .nav a.cta{margin-top:12px;background:var(--gold);color:var(--navy);text-align:center;
   border-radius:10px;font-weight:700;border:0}
-@media(min-width:860px){
+@media(min-width:1020px){
   .burger{display:none}
-  .nav{display:flex!important;position:static;padding:0;border:0;background:none;align-items:center;gap:4px}
-  .nav a{border:0;padding:8px 10px;font-size:.93rem}
+  .nav{display:flex!important;position:static;padding:0;border:0;background:none;align-items:center;gap:2px;max-height:none;overflow:visible}
+  .nav a{border:0;padding:8px 9px;font-size:.9rem;white-space:nowrap}
   .nav a.cta{margin:0 0 0 8px;padding:9px 16px}
 }
 
@@ -89,7 +99,7 @@ p{margin:0 0 1em}
 /* Cards & grids */
 .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border:1px solid var(--line)}
 .grid{display:grid;gap:16px}
-@media(min-width:700px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:700px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c3{grid-template-columns:repeat(3,1fr)}.grid.c4{grid-template-columns:repeat(4,1fr)}}
 .card .icon{font-size:1.7rem;margin-bottom:6px}
 
 /* Forms */
@@ -143,7 +153,10 @@ details[open] summary{margin-bottom:8px}
 .ft a{color:#cfd8e8;text-decoration:none;display:block;padding:3px 0}
 .ft a:hover{color:var(--gold-2)}
 .ft .cols{display:grid;gap:22px}
-@media(min-width:700px){.ft .cols{grid-template-columns:2fr 1fr 1fr}}
+@media(min-width:700px){.ft .cols{grid-template-columns:2fr 1fr 1.3fr}}
+.ft-logos{display:flex;gap:10px;margin-bottom:12px}
+.ft-logos img{width:58px;height:58px;border-radius:12px;background:#fff;padding:3px;object-fit:contain}
+.ft a.wa{display:inline-block;margin-top:8px;background:#25D366;color:#fff;padding:8px 14px;border-radius:999px;font-weight:700}
 .ft .copy{margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);font-size:.8rem;text-align:center}
 
 @media print{.hd,.ft,.btn,#toast{display:none!important}body{background:#fff}}
@@ -152,10 +165,16 @@ details[open] summary{margin-bottom:8px}
   st.textContent = CSS;
   document.head.appendChild(st);
 
+  var ic = document.createElement("link");
+  ic.rel = "icon"; ic.href = "/assets/favicon.png";
+  document.head.appendChild(ic);
+
   /* ---------- 3. SUPABASE + HELPERS ---------- */
   var HDYC = (window.HDYC = {});
   HDYC.sb = null;
   HDYC.dbReason = "";
+  HDYC.contacts = CONTACTS;
+  HDYC.whatsapp = WHATSAPP;
   if (!window.supabase) {
     HDYC.dbReason = "Supabase library not loaded";
   } else if (SUPABASE_URL.indexOf("PASTE") !== -1 || SUPABASE_KEY.indexOf("PASTE") !== -1) {
@@ -175,7 +194,8 @@ details[open] summary{margin-bottom:8px}
     bible_verse: "John 16:33",
     start_date: "2027-01-05", end_date: "2027-01-09",
     venue: "Mpasaana Parish", vicariate: "Kibaale Vicariate", fee: 10000,
-    contact_phone: null, contact_email: null
+    host_vicariate: "Kibaale", contribution_host: 1000000, contribution_other: 400000,
+    expected_youth: 4000, contact_phone: null, contact_email: null
   };
 
   var settingsPromise = null;
@@ -224,17 +244,16 @@ details[open] summary{margin-bottom:8px}
   };
 
   /* ---------- 4. HEADER + FOOTER ---------- */
-  var LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#c9a227"/>'
-    + '<path d="M17.5 7h5v10.5H33v5H22.5V33h-5V22.5H7v-5h10.5z" fill="#0b1f3a"/></svg>';
-
   var NAV = [
-    ["home", "/index.html", "Home"],
-    ["about", "/about.html", "About"],
-    ["programme", "/programme.html", "Programme"],
+    ["expect", "/index.html#expect", "What to Expect"],
+    ["events", "/events.html", "Events"],
     ["venue", "/venue.html", "Venue"],
-    ["faqs", "/faqs.html", "FAQs"],
-    ["contact", "/contact.html", "Contact"]
+    ["donate", "/donate.html", "Donate / Support"],
+    ["about", "/about.html", "About"],
+    ["contact", "/contact.html", "Contact"],
+    ["signin", "/signin.html", "Sign in"]
   ];
+  var IMGFIX = ' onerror="this.style.display=\'none\'"';
 
   function build() {
     var page = document.body.getAttribute("data-page") || "";
@@ -242,39 +261,43 @@ details[open] summary{margin-bottom:8px}
     if (h) {
       h.className = "hd";
       h.innerHTML = '<div class="container hd-in">'
-        + '<a class="brand" href="/index.html">' + LOGO
-        + '<span>HDYC 2027<small>Hoima Diocesan Youth Conference</small></span></a>'
+        + '<a class="brand" href="/index.html"><img src="' + LOGO_DYC + '" alt="DYC logo"' + IMGFIX + '>'
+        + '<span>DYC 2027<small>Hoima Diocesan Youth Conference</small></span></a>'
         + '<button class="burger" id="burger" aria-label="Menu">☰</button>'
         + '<nav class="nav" id="nav">'
         + NAV.map(function (n) {
             return '<a href="' + n[1] + '"' + (n[0] === page ? ' class="active"' : "") + ">" + n[2] + "</a>";
           }).join("")
-        + '<a class="cta" href="/register.html">Register Now</a></nav></div>';
-      document.getElementById("burger").onclick = function () {
-        document.getElementById("nav").classList.toggle("open");
-      };
+        + '<a class="cta" href="/register.html">Register</a></nav></div>';
+      var nav = document.getElementById("nav");
+      document.getElementById("burger").onclick = function () { nav.classList.toggle("open"); };
+      nav.addEventListener("click", function (e) { if (e.target.tagName === "A") nav.classList.remove("open"); });
     }
     var f = document.getElementById("site-footer");
     if (f) {
       f.className = "ft";
       f.innerHTML = '<div class="container"><div class="cols">'
-        + '<div><h4>Hoima Diocesan Youth Conference 2027</h4>'
+        + '<div><div class="ft-logos"><img src="' + LOGO_DYC + '" alt="DYC logo"' + IMGFIX + '>'
+        + '<img src="' + LOGO_YOUTH + '" alt="Hoima Catholic Diocese Youth logo"' + IMGFIX + '></div>'
+        + '<h4>Hoima Diocesan Youth Conference 2027</h4>'
         + '<p id="ft-theme"></p><p id="ft-when"></p></div>'
         + '<div><h4>Quick links</h4>'
         + '<a href="/register.html">Register</a><a href="/pass.html">My Pass</a>'
-        + '<a href="/programme.html">Programme</a><a href="/faqs.html">FAQs</a>'
-        + '<a href="/privacy.html">Privacy Policy</a></div>'
-        + '<div><h4>Contact</h4><div id="ft-contact">Contacts will be announced.</div>'
-        + '<a href="/parish-dashboard.html">Parish Dashboard</a>'
-        + '<a href="/dashboard.html">Team Login</a></div>'
+        + '<a href="/contribute.html">Parish contribution</a><a href="/donate.html">Donate / Support</a>'
+        + '<a href="/sponsors.html">Sponsors</a><a href="/programme.html">Programme</a>'
+        + '<a href="/faqs.html">FAQs</a><a href="/privacy.html">Privacy policy</a>'
+        + '<a href="/parish-dashboard.html">Parish Dashboard</a><a href="/dashboard.html">Team login</a></div>'
+        + '<div><h4>Contact</h4><div id="ft-contact">'
+        + CONTACTS.map(function (c) { return '<a href="tel:' + c[1] + '">📞 ' + c[0] + ": " + c[1] + "</a>"; }).join("")
+        + '</div><a class="wa" href="' + WHATSAPP + '" target="_blank" rel="noopener">💬 Join the WhatsApp group</a></div>'
         + '</div><div class="copy">© 2027 Hoima Catholic Diocese Youth Office. All rights reserved.</div></div>';
       HDYC.getSettings().then(function (s) {
         document.getElementById("ft-theme").textContent = "“" + s.theme + "” — " + s.bible_verse;
         document.getElementById("ft-when").textContent = HDYC.fmtDates(s) + " · " + s.venue + ", " + s.vicariate;
-        var c = [];
-        if (s.contact_phone) c.push('<a href="tel:' + HDYC.esc(s.contact_phone) + '">📞 ' + HDYC.esc(s.contact_phone) + "</a>");
-        if (s.contact_email) c.push('<a href="mailto:' + HDYC.esc(s.contact_email) + '">✉️ ' + HDYC.esc(s.contact_email) + "</a>");
-        if (c.length) document.getElementById("ft-contact").innerHTML = c.join("");
+        if (s.contact_email) {
+          document.getElementById("ft-contact").insertAdjacentHTML("beforeend",
+            '<a href="mailto:' + HDYC.esc(s.contact_email) + '">✉️ ' + HDYC.esc(s.contact_email) + "</a>");
+        }
       });
     }
     document.dispatchEvent(new Event("hdyc-ready"));

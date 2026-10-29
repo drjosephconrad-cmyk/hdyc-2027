@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · HDYC 2027</title>
+<meta name="theme-color" content="#0b1f3a">
+<style>
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:12px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:1rem;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+.hidden{display:none!important}
+</style>
+</head>
+<body data-page="signin">
+<header id="site-header"></header>
+<main class="section"><div class="container" style="max-width:480px">
+  <h1 class="center">Sign in</h1>
+  <p class="center muted">Hoima Diocesan Youth Conference 2027</p>
+  <div id="msg"></div>
+  <div class="tabs"><button id="t-p" class="on" type="button">Participant</button><button id="t-s" type="button">Parish / Team</button></div>
+
+  <form class="card" id="f-p" autocomplete="off">
+    <h3>Open my pass</h3>
+    <p class="small muted">Use the registration number you received and the phone number you registered with.</p>
+    <div class="field"><label>Registration number</label><input id="p-ref" placeholder="HDYC27-I-0001" autocapitalize="characters"></div>
+    <div class="field"><label>Phone number</label><input id="p-phone" type="tel" inputmode="tel" placeholder="07XXXXXXXX"></div>
+    <button class="btn btn-gold btn-block" type="submit">Open my pass</button>
+    <p class="small muted center" style="margin:12px 0 0">Not registered yet? <a href="/register.html">Register here</a>.</p>
+  </form>
+
+  <form class="card hidden" id="f-s">
+    <h3>Parish leaders and conference team</h3>
+    <p class="small muted">Use the email and password given to you by the conference team.</p>
+    <div class="field"><label>Email</label><input id="s-email" type="email" inputmode="email" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="s-pass" type="password" autocomplete="current-password"></div>
+    <button class="btn btn-gold btn-block" id="s-btn" type="submit">Sign in</button>
+    <p class="small muted center" style="margin:12px 0 0">Forgot your password? Ask the conference team to reset it for you.</p>
+  </form>
+</div></main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  function msg(t, type) { $("msg").innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + HDYC.esc(t) + "</div>" : ""; }
+  function tab(w) {
+    $("t-p").classList.toggle("on", w === "p"); $("t-s").classList.toggle("on", w === "s");
+    $("f-p").classList.toggle("hidden", w !== "p"); $("f-s").classList.toggle("hidden", w !== "s"); msg("");
+  }
+  $("t-p").addEventListener("click", function () { tab("p"); });
+  $("t-s").addEventListener("click", function () { tab("s"); });
+  if (location.hash === "#team" || location.hash === "#parish") tab("s");
+
+  $("f-p").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ref = $("p-ref").value.trim().toUpperCase(), ph = $("p-phone").value.trim();
+    if (!ref || ph.replace(/[^0-9]/g, "").length < 9) return msg("Please enter your registration number and phone number.");
+    try { sessionStorage.setItem("hdyc_phone", ph); } catch (x) {}
+    location.href = "/pass.html?ref=" + encodeURIComponent(ref);
+  });
+
+  async function route(quiet) {
+    var s = await HDYC.sb.auth.getSession();
+    if (!s.data.session) return;
+    var t = await HDYC.sb.from("team_members").select("user_id").limit(1);
+    if (t.data && t.data.length) { location.href = "/dashboard.html"; return; }
+    var p = await HDYC.sb.from("parish_accounts").select("parish_id").limit(1);
+    if (p.data && p.data.length) { location.href = "/parish-dashboard.html"; return; }
+    await HDYC.sb.auth.signOut();
+    tab("s");
+    msg("This account is not linked to a parish or to the conference team yet. Please contact the conference team.");
+  }
+
+  $("f-s").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!HDYC.sb) return msg("The site is not connected to the database yet.");
+    var em = $("s-email").value.trim(), pw = $("s-pass").value;
+    if (!em || !pw) return msg("Please enter your email and password.");
+    var b = $("s-btn"); b.disabled = true; b.textContent = "Signing in…";
+    var r = await HDYC.sb.auth.signInWithPassword({ email: em, password: pw });
+    b.disabled = false; b.textContent = "Sign in";
+    if (r.error) return msg("Wrong email or password. Please try again.");
+    await route();
+  });
+
+  if (HDYC.sb) route(true);
+})();
+</script>
+</body>
+</html>

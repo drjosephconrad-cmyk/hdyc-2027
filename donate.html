@@ -14,6 +14,11 @@
 .refbox{font-size:1.5rem;font-weight:800;color:var(--navy);background:#fff7de;border:2px dashed var(--gold);border-radius:12px;padding:12px;text-align:center;word-break:break-all}
 .wall div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .blk{margin-top:18px}
+.mo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mo b{font-size:1.2rem;color:var(--navy)}.mo .btn{padding:8px 14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.kpi b{display:block;font-size:1.4rem;color:var(--navy)}.kpi span{font-size:.8rem;color:var(--muted)}
+.prog{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0 6px}.prog div{height:100%;background:var(--gold)}
 </style>
 </head>
 <body data-page="donate">
@@ -25,8 +30,19 @@
   <div class="card blk">
     <h3>Registration fees, donations and support</h3>
     <p class="small muted">Use these Mobile Money numbers for <b>individual registration fees, donations and general support</b>. Parish contributions go to the bank account on the <a href="/contribute.html">Parish Contribution page</a>.</p>
-    <div id="momo"></div>
+    <div id="momo">
+      <div class="mo"><div><div class="small muted">Airtel Money</div><b>0700 990 520</b></div><button class="btn btn-navy" type="button" data-copy="0700990520">Copy</button></div>
+      <div class="mo"><div><div class="small muted">MTN Mobile Money</div><b>0774 120 957</b></div><button class="btn btn-navy" type="button" data-copy="0774120957">Copy</button></div>
+      <p class="small" style="margin:10px 0 0">Registered recipient: <b>Atuhairwe Harriet — Treasurer</b></p>
+    </div>
     <div class="alert info" style="margin-top:12px"><b>How it works:</b> 1) Send the money and confirm the recipient name is <b>Atuhairwe Harriet</b>. 2) Keep the transaction ID from your payment message. 3) Submit the transaction ID: registration fees on <a href="/signin.html">My Portal</a>, donations in the form below. The treasurer confirms it against the real payment record. <b>We never ask for your PIN.</b></div>
+  </div>
+
+  <div class="card blk center" id="prog">
+    <h3>Our fundraising progress</h3>
+    <div class="grid c2"><div class="kpi"><b id="f-tot">UGX 0</b><span>Verified donations received</span></div><div class="kpi"><b id="f-n">0</b><span>Donors</span></div></div>
+    <div id="f-bar" class="hidden"></div>
+    <p class="small muted" style="margin:8px 0 0">Only donations confirmed by the treasurer are counted.</p>
   </div>
 
   <div class="grid c2 blk">
@@ -36,7 +52,7 @@
       <div class="btn-row"><a class="btn btn-navy" id="sh" target="_blank" rel="noopener" href="#">Share on WhatsApp</a><button class="btn btn-ghost dark" id="cl" type="button">Copy link</button></div>
     </div>
     <div class="card"><h3>Where your gift goes</h3>
-      <p class="small">🎟️ Bursaries for young people who cannot afford to attend<br>🍽️ Meals and accommodation<br>🚌 Youth transport assistance<br>📖 Formation, materials and evangelisation</p></div>
+      <p class="small">🍽️ Meals and refreshments<br>🛏️ Accommodation, sanitation and welfare<br>🙏 Prayer, liturgy and formation materials<br>🎟️ Badges, stationery, workshops, sports and culture<br>🚌 Transport and participation support for those in need<br>🛠️ Venue preparation, communication and organisation</p></div>
   </div>
 
   <div class="card blk" id="give">
@@ -86,7 +102,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
-<script src="/assets/payments.js"></script>
 <script>
 (function () {
   "use strict";
@@ -96,10 +111,15 @@
   function nn(x) { return x === "" ? null : x; }
   function msg(id, t, type) { $(id).innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; if (t) $(id).scrollIntoView({ behavior: "smooth", block: "center" }); }
 
-  $("momo").innerHTML = HDYC_PAY.mobileHTML();
+  function copy(t) {
+    function ok() { HDYC.toast("Copied: " + t, "ok"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, ok);
+    else { var x = document.createElement("textarea"); x.value = t; x.style.position = "fixed"; x.style.opacity = "0"; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(x); ok(); }
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (b) copy(b.getAttribute("data-copy")); });
   var link = location.origin + "/";
   $("sh").href = "https://wa.me/?text=" + encodeURIComponent("Join the Hoima Diocesan Youth Conference 2027 (5–9 January, Mpasaana Parish). Register here: " + link);
-  $("cl").onclick = function () { HDYC_PAY.copy(link); };
+  $("cl").onclick = function () { copy(link); };
 
   var AM = [20000, 50000, 100000, 200000, 500000, 1000000];
   $("amts").innerHTML = AM.map(function (a) { return '<button type="button" data-a="' + a + '">' + a.toLocaleString("en-UG") + "</button>"; }).join("");
@@ -138,6 +158,16 @@
     if (r.error) return msg("smsg", r.error.message);
     $("sform").classList.add("hidden"); msg("smsg", "Thank you. The conference team will contact you soon.", "ok");
   };
+
+  if (sb) sb.rpc("conference_stats").then(function (r) {
+    if (r.error || !r.data) return;
+    var s = r.data, tot = Number(s.donations_ugx || 0), t = Number(s.fundraising_target || 0);
+    $("f-tot").textContent = HDYC.fmtUGX(tot); $("f-n").textContent = Number(s.donors || 0).toLocaleString("en-UG");
+    if (t > 0) {
+      var pct = Math.min(100, Math.round(tot / t * 100)); $("f-bar").classList.remove("hidden");
+      $("f-bar").innerHTML = '<div class="prog"><div style="width:' + pct + '%"></div></div><p class="small">' + pct + "% of the UGX " + t.toLocaleString("en-UG") + " target · remaining UGX " + Math.max(0, t - tot).toLocaleString("en-UG") + "</p>";
+    }
+  });
 
   if (sb) sb.rpc("donor_wall").then(function (r) {
     if (r.error || !r.data || !r.data.length) return;

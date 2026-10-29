@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Dashboard · HDYC 2027</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f3a">
+<style>
+.hidden{display:none!important}
+.kps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:800px){.kps{grid-template-columns:repeat(4,1fr)}}
+.kp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kp b{display:block;font-size:1.3rem;color:var(--navy);line-height:1.2}
+.kp span{font-size:.76rem;color:var(--muted);display:block}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 8px}
+.tabs button{flex:0 0 auto;padding:10px 14px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer;font-size:.9rem}
+.tabs button.on{background:var(--navy);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.bar input,.bar select{flex:1 1 140px;width:auto;padding:10px}
+.sbtn{padding:6px 10px;border:0;border-radius:8px;font-weight:700;font-size:.76rem;cursor:pointer;background:var(--navy);color:#fff;margin:1px;text-decoration:none;display:inline-block}
+.sbtn.g{background:var(--gold);color:var(--navy)}.sbtn.w{background:#25D366}.sbtn.r{background:var(--bad)}
+.sbtn[disabled]{opacity:.5;cursor:not-allowed}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.tot{font-size:.88rem;margin:6px 0}
+</style>
+</head>
+<body data-page="dashboard">
+<header id="site-header"></header>
+<main class="section"><div class="container" style="max-width:1100px">
+  <div class="top">
+    <div><h1 style="margin:0">Team Dashboard</h1><div class="small muted"><span id="who">Loading…</span> · <span id="upd"></span></div></div>
+    <div><button class="sbtn g" id="refresh" type="button">Refresh</button> <button class="sbtn" id="out" type="button">Sign out</button></div>
+  </div>
+
+  <div class="kps" id="kps" style="margin-top:14px"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-t="reg">Registrations</button><button data-t="par">Parish contributions</button>
+    <button data-t="don">Donations</button><button data-t="ci">Check-in</button>
+  </div>
+
+  <!-- REGISTRATIONS -->
+  <div id="p-reg">
+    <div class="bar">
+      <input id="q" placeholder="Search name, reg no., phone, parish">
+      <select id="fv"><option value="">All vicariates</option><option>Hoima</option><option>Masindi</option><option>Kibaale</option><option>Kagadi</option></select>
+      <select id="fp"><option value="">All parishes</option></select>
+      <select id="fs"><option value="">Any payment</option><option>Paid</option><option>Partial</option><option>Unpaid</option></select>
+      <select id="fc"><option value="">Any check-in</option><option value="y">Checked in</option><option value="n">Not checked in</option></select>
+      <select id="ft"><option value="">Individual + group</option><option value="individual">Individual</option><option value="group">Group</option></select>
+    </div>
+    <div class="top"><div class="tot" id="rcount"></div>
+      <div><button class="sbtn g" id="bulk" type="button" disabled>Pay selected in full (0)</button> <button class="sbtn" id="csv" type="button">Download CSV</button></div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th><input type="checkbox" id="all" style="width:auto"></th><th>Reg. no.</th><th>Name</th><th>Parish</th><th>Type</th><th>Paid / Fee</th><th>Payment</th><th>In</th><th>Actions</th></tr></thead>
+      <tbody id="rt"></tbody></table></div>
+    <div class="center" style="margin-top:10px"><button class="sbtn" id="more" type="button">Show more</button></div>
+  </div>
+
+  <!-- PARISH CONTRIBUTIONS -->
+  <div id="p-par" class="hidden">
+    <div class="bar">
+      <input id="pq" placeholder="Search parish">
+      <select id="pv"><option value="">All vicariates</option><option>Hoima</option><option>Masindi</option><option>Kibaale</option><option>Kagadi</option></select>
+      <select id="ps"><option value="">Any status</option><option>Paid</option><option>Partial</option><option>Unpaid</option></select>
+    </div>
+    <div class="tot" id="ptot"></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Parish</th><th>Vicariate</th><th>Registered</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+      <tbody id="pt"></tbody></table></div>
+  </div>
+
+  <!-- DONATIONS -->
+  <div id="p-don" class="hidden">
+    <div class="bar"><select id="ds"><option value="">All donations</option><option>Pending</option><option>Verified</option><option>Rejected</option></select></div>
+    <div class="tot" id="dtot"></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Date</th><th>Ref.</th><th>Donor</th><th>Type</th><th>Amount</th><th>Purpose</th><th>Method</th><th>Status</th><th></th></tr></thead>
+      <tbody id="dt"></tbody></table></div>
+  </div>
+
+  <!-- CHECK-IN -->
+  <div id="p-ci" class="hidden">
+    <div class="card" style="max-width:480px">
+      <h3>Quick check-in</h3>
+      <div class="field"><label>Registration number</label><input id="ci-reg" placeholder="HDYC27-I-0001" autocapitalize="characters"></div>
+      <button class="btn btn-gold btn-block" id="ci-go" type="button">Check in</button>
+      <div id="ci-res" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div></main>
+
+<div class="modal hidden" id="modal"><div class="mbox">
+  <h3 id="m-title"></h3><p class="small muted" id="m-sub"></p>
+  <div class="field" id="m-amt-box"><label>Amount (UGX)</label><input id="m-amt" type="number" inputmode="numeric" min="1"></div>
+  <div class="field"><label>Method</label><select id="m-method"><option>Cash</option><option>Mobile Money</option><option>Bank transfer</option><option>Parish remittance</option></select></div>
+  <div class="field"><label>Reference (receipt or transaction no.)</label><input id="m-ref"></div>
+  <div class="field"><label>Note (optional)</label><input id="m-note"></div>
+  <div class="btn-row"><button class="btn btn-gold" id="m-ok" type="button">Save</button><button class="btn btn-ghost dark" id="m-cancel" type="button">Cancel</button></div>
+</div></div>
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(async function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  var E = HDYC.esc, sb = HDYC.sb;
+  function go(u) { location.href = u; }
+  if (!sb) { go("/signin.html#team"); return; }
+  var ss = await sb.auth.getSession();
+  if (!ss.data.session) { go("/signin.html#team"); return; }
+  var tm = await sb.from("team_members").select("full_name,role").limit(1);
+  if (tm.error || !tm.data || !tm.data.length) { go("/signin.html#team"); return; }
+  $("who").textContent = (tm.data[0].full_name || ss.data.session.user.email) + " · " + (tm.data[0].role || "team");
+  $("out").onclick = async function () { await sb.auth.signOut(); go("/signin.html"); };
+
+  var P = [], PC = [], DN = [], SEL = new Set(), shown = 100;
+  var COLS = "reg_number,full_name,phone,parish,vicariate,reg_type,age,gender,fee,paid,balance,payment_status,checked_in";
+  function sum(a, k) { return a.reduce(function (s, x) { return s + (Number(x[k]) || 0); }, 0); }
+  function n(v) { return Number(v || 0).toLocaleString("en-UG"); }
+  function bc(s) { return s === "Paid" || s === "Verified" ? "ok" : (s === "Partial" || s === "Pending" ? "warn" : "bad"); }
+  function waLink(x) {
+    var d = String(x.phone || "").replace(/[^0-9]/g, "");
+    if (!d) return "";
+    if (d.charAt(0) === "0") d = "256" + d.slice(1);
+    var t = "Hello " + x.full_name + ", this is the HDYC 2027 team. Your registration " + x.reg_number + " has an outstanding balance of UGX " + n(x.balance) + ". Please pay through your parish or the conference team. Thank you.";
+    return "https://wa.me/" + d + "?text=" + encodeURIComponent(t);
+  }
+  async function fetchAll(t, cols, order, asc) {
+    var all = [], from = 0, step = 1000;
+    for (;;) {
+      var r = await sb.from(t).select(cols).order(order, { ascending: asc !== false }).range(from, from + step - 1);
+      if (r.error) throw r.error;
+      all = all.concat(r.data);
+      if (r.data.length < step) break;
+      from += step;
+    }
+    return all;
+  }
+
+  async function load() {
+    try {
+      var r = await Promise.all([
+        fetchAll("participant_status", COLS, "reg_number"),
+        fetchAll("parish_contribution_status", "*", "parish"),
+        fetchAll("donations", "*", "reference", false)]);
+      P = r[0]; PC = r[1]; DN = r[2];
+      fillParishes(); renderAll();
+      $("upd").textContent = "Updated " + new Date().toLocaleTimeString();
+    } catch (e) { HDYC.toast((e && e.message) || "Could not load data", "err"); }
+  }
+  function fillParishes() {
+    var set = {}; PC.forEach(function (x) { set[x.parish] = 1; }); P.forEach(function (x) { if (x.parish) set[x.parish] = 1; });
+    var cur = $("fp").value;
+    $("fp").innerHTML = '<option value="">All parishes</option>' + Object.keys(set).sort().map(function (p) { return "<option>" + E(p) + "</option>"; }).join("");
+    $("fp").value = cur;
+  }
+
+  function kpis() {
+    var fee = sum(P, "fee"), paid = sum(P, "paid"), full = P.filter(function (x) { return x.payment_status === "Paid"; }).length;
+    var ci = P.filter(function (x) { return x.checked_in; }).length;
+    var due = sum(PC, "due"), cp = sum(PC, "paid"), pf = PC.filter(function (x) { return x.status === "Paid"; }).length;
+    var dv = DN.filter(function (d) { return d.status === "Verified" && d.currency === "UGX"; }), dp = DN.filter(function (d) { return d.status === "Pending"; }).length;
+    var k = [
+      [n(P.length), "Registered", P.filter(function (x) { return x.reg_type === "group"; }).length + " in groups"],
+      [n(ci), "Checked in", (P.length ? Math.round(ci / P.length * 100) : 0) + "% of registered"],
+      ["UGX " + n(paid), "Fees collected", "of UGX " + n(fee)],
+      ["UGX " + n(fee - paid), "Fees outstanding", full + " paid in full"],
+      ["UGX " + n(cp), "Parish contributions", "of UGX " + n(due) + " due"],
+      ["UGX " + n(due - cp), "Contributions outstanding", pf + " of " + PC.length + " parishes paid"],
+      ["UGX " + n(sum(dv, "amount")), "Donations verified", dv.length + " donations"],
+      [n(dp), "Donations awaiting verification", ""]];
+    $("kps").innerHTML = k.map(function (x) { return '<div class="kp"><b>' + E(x[0]) + "</b><span>" + E(x[1]) + "</span><span>" + E(x[2]) + "</span></div>"; }).join("");
+  }
+
+  function filt() {
+    var q = $("q").value.trim().toLowerCase(), v = $("fv").value, pa = $("fp").value, st = $("fs").value, ci = $("fc").value, ty = $("ft").value;
+    return P.filter(function (x) {
+      if (v && x.vicariate !== v) return false;
+      if (pa && x.parish !== pa) return false;
+      if (st && x.payment_status !== st) return false;
+      if (ci === "y" && !x.checked_in) return false;
+      if (ci === "n" && x.checked_in) return false;
+      if (ty && x.reg_type !== ty) return false;
+      if (q && (x.reg_number + " " + x.full_name + " " + (x.phone || "") + " " + (x.parish || "")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function updBulk() { $("bulk").textContent = "Pay selected in full (" + SEL.size + ")"; $("bulk").disabled = !SEL.size; }
+  function renderReg() {
+    var rows = filt(), vis = rows.slice(0, shown);
+    $("rcount").textContent = n(rows.length) + " registrations · collected UGX " + n(sum(rows, "paid")) + " · outstanding UGX " + n(sum(rows, "balance"));
+    $("rt").innerHTML = vis.map(function (x) {
+      var w = x.balance > 0 ? waLink(x) : "";
+      return '<tr><td><input type="checkbox" style="width:auto" data-sel="' + E(x.reg_number) + '"' + (SEL.has(x.reg_number) ? " checked" : "") + "></td><td><b>" + E(x.reg_number) + "</b></td><td>" + E(x.full_name)
+        + "</td><td>" + E(x.parish || "") + "</td><td>" + E(x.reg_type) + "</td><td>" + n(x.paid) + " / " + n(x.fee) + '</td><td><span class="badge ' + bc(x.payment_status) + '">' + E(x.payment_status) + "</span></td><td>" + (x.checked_in ? "✅" : "—")
+        + '</td><td>' + (x.balance > 0 ? '<button class="sbtn g" data-act="pay" data-reg="' + E(x.reg_number) + '">Pay</button>' : "")
+        + (x.checked_in ? "" : '<button class="sbtn" data-act="in" data-reg="' + E(x.reg_number) + '">Check in</button>')
+        + (w ? '<a class="sbtn w" target="_blank" rel="noopener" href="' + w + '">WhatsApp</a>' : "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="9" class="muted">No registrations match.</td></tr>';
+    $("more").classList.toggle("hidden", rows.length <= shown);
+    updBulk();
+  }
+  function renderPar() {
+    var q = $("pq").value.trim().toLowerCase(), v = $("pv").value, s = $("ps").value, cnt = {};
+    P.forEach(function (x) { cnt[x.parish] = (cnt[x.parish] || 0) + 1; });
+    var rows = PC.filter(function (x) { return (!v || x.vicariate === v) && (!s || x.status === s) && (!q || x.parish.toLowerCase().indexOf(q) > -1); });
+    $("ptot").textContent = rows.length + " parishes · due UGX " + n(sum(rows, "due")) + " · paid UGX " + n(sum(rows, "paid")) + " · balance UGX " + n(sum(rows, "balance"));
+    $("pt").innerHTML = rows.map(function (x) {
+      return "<tr><td><b>" + E(x.parish) + "</b></td><td>" + E(x.vicariate) + "</td><td>" + n(cnt[x.parish]) + "</td><td>" + n(x.due) + "</td><td>" + n(x.paid) + "</td><td>" + n(x.balance)
+        + '</td><td><span class="badge ' + bc(x.status) + '">' + E(x.status) + '</span></td><td><button class="sbtn g" data-p="' + E(x.parish) + '">Record</button></td></tr>';
+    }).join("");
+  }
+  function renderDon() {
+    var s = $("ds").value, rows = DN.filter(function (d) { return !s || d.status === s; });
+    var v = rows.filter(function (d) { return d.status === "Verified" && d.currency === "UGX"; });
+    $("dtot").textContent = rows.length + " donations · verified UGX " + n(sum(v, "amount"));
+    $("dt").innerHTML = rows.map(function (d) {
+      return "<tr><td>" + E(new Date(d.created_at).toLocaleDateString("en-GB")) + "</td><td>" + E(d.reference) + "</td><td>" + E(d.donor_name || "Anonymous") + (d.anonymous ? " (anonymous)" : "") + "</td><td>" + E(d.donor_type || "")
+        + "</td><td>" + E(d.currency) + " " + n(d.amount) + "</td><td>" + E(d.purpose || "") + "</td><td>" + E(d.method || "") + '</td><td><span class="badge ' + bc(d.status) + '">' + E(d.status) + "</span></td><td>"
+        + (d.status === "Pending" ? '<button class="sbtn g" data-v="' + E(d.id) + '">Verify</button><button class="sbtn r" data-x="' + E(d.id) + '">Reject</button>' : "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="9" class="muted">No donations yet.</td></tr>';
+  }
+  function renderAll() { kpis(); renderReg(); renderPar(); renderDon(); }
+
+  /* ---- filters ---- */
+  ["q", "fv", "fp", "fs", "fc", "ft"].forEach(function (id) { $(id).addEventListener("input", function () { shown = 100; renderReg(); }); });
+  ["pq", "pv", "ps"].forEach(function (id) { $(id).addEventListener("input", renderPar); });
+  $("ds").addEventListener("input", renderDon);
+  $("more").onclick = function () { shown += 200; renderReg(); };
+  $("refresh").onclick = load;
+  $("tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    Array.prototype.forEach.call($("tabs").children, function (x) { x.classList.toggle("on", x === b); });
+    ["reg", "par", "don", "ci"].forEach(function (t) { $("p-" + t).classList.toggle("hidden", t !== b.dataset.t); });
+  });
+
+  /* ---- selection ---- */
+  $("all").addEventListener("change", function () {
+    var c = $("all").checked;
+    filt().slice(0, shown).forEach(function (x) { if (c) SEL.add(x.reg_number); else SEL.delete(x.reg_number); });
+    renderReg();
+  });
+  $("rt").addEventListener("change", function (e) {
+    var c = e.target.closest("[data-sel]"); if (!c) return;
+    if (c.checked) SEL.add(c.dataset.sel); else SEL.delete(c.dataset.sel);
+    updBulk();
+  });
+  $("rt").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "pay") openM("pay", b.dataset.reg); else checkin(b.dataset.reg);
+  });
+  $("bulk").onclick = function () { openM("bulk", ""); };
+  $("pt").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) openM("contrib", b.dataset.p); });
+  $("dt").addEventListener("click", async function (e) {
+    var v = e.target.closest("[data-v]"), x = e.target.closest("[data-x]"), id, st;
+    if (v) { id = v.dataset.v; st = "Verified"; } else if (x) { id = x.dataset.x; st = "Rejected"; } else return;
+    var ref = "";
+    if (st === "Verified") { ref = window.prompt("Payment reference (mobile money or bank transaction number)", ""); if (ref === null) return; }
+    var r = await sb.rpc("verify_donation", { p_id: id, p_status: st, p_payment_ref: ref });
+    if (r.error) return HDYC.toast(r.error.message, "err");
+    HDYC.toast("Donation " + st.toLowerCase(), "ok"); load();
+  });
+
+  /* ---- check-in ---- */
+  async function checkin(reg) {
+    var r = await sb.rpc("check_in", { p_reg: reg });
+    if (r.error) { HDYC.toast(r.error.message, "err"); return null; }
+    var d = r.data || {};
+    if (d.result === "OK") {
+      HDYC.toast("Checked in: " + d.full_name, "ok");
+      P.forEach(function (x) { if (x.reg_number === reg.toUpperCase()) x.checked_in = true; });
+      renderAll();
+    } else if (d.result === "ALREADY") HDYC.toast(d.full_name + " is already checked in", "err");
+    else HDYC.toast("Registration not found", "err");
+    return d;
+  }
+  $("ci-go").onclick = async function () {
+    var reg = $("ci-reg").value.trim().toUpperCase(); if (!reg) return;
+    var d = await checkin(reg); if (!d) return;
+    $("ci-res").innerHTML = d.result === "OK"
+      ? '<div class="alert ok"><b>' + E(d.full_name) + "</b><br>" + E(d.parish || "") + (d.balance > 0 ? "<br>Outstanding balance: UGX " + n(d.balance) : "<br>Fully paid") + "</div>"
+      : '<div class="alert err">' + (d.result === "ALREADY" ? E(d.full_name) + " was already checked in." : "Registration not found.") + "</div>";
+    $("ci-reg").value = "";
+  };
+
+  /* ---- modal ---- */
+  var M = { mode: "", key: "" };
+  function openM(mode, key) {
+    M.mode = mode; M.key = key;
+    var t, s, amt = "";
+    if (mode === "pay") { var x = P.find(function (r) { return r.reg_number === key; }); t = "Record payment"; s = x.full_name + " · " + key + " · balance UGX " + n(x.balance); amt = x.balance; }
+    else if (mode === "bulk") { t = "Pay selected in full"; s = SEL.size + " registrations selected. Each one is paid its full outstanding balance."; }
+    else { var c = PC.find(function (r) { return r.parish === key; }); t = "Record parish contribution"; s = key + " · balance UGX " + n(c.balance); amt = c.balance; }
+    $("m-title").textContent = t; $("m-sub").textContent = s; $("m-amt").value = amt;
+    $("m-amt-box").classList.toggle("hidden", mode === "bulk");
+    $("m-ref").value = ""; $("m-note").value = "";
+    $("modal").classList.remove("hidden");
+  }
+  function closeM() { $("modal").classList.add("hidden"); }
+  $("m-cancel").onclick = closeM;
+  $("m-ok").onclick = async function () {
+    var amt = parseInt($("m-amt").value, 10), method = $("m-method").value, ref = $("m-ref").value.trim(), note = $("m-note").value.trim();
+    if (M.mode !== "bulk" && !(amt > 0)) return HDYC.toast("Enter an amount above zero", "err");
+    var b = $("m-ok"); b.disabled = true; var r;
+    if (M.mode === "pay") r = await sb.rpc("record_payment", { p_reg: M.key, p_amount: amt, p_method: method, p_reference: ref, p_note: note });
+    else if (M.mode === "bulk") r = await sb.rpc("record_bulk_payment", { p_regs: Array.from(SEL), p_method: method, p_reference: ref, p_note: note });
+    else r = await sb.rpc("record_parish_contribution", { p_parish: M.key, p_amount: amt, p_method: method, p_reference: ref, p_note: note });
+    b.disabled = false;
+    if (r.error) return HDYC.toast(r.error.message, "err");
+    if (M.mode === "bulk") { HDYC.toast(r.data.paid + " registrations paid · UGX " + n(r.data.total), "ok"); SEL.clear(); }
+    else HDYC.toast("Payment recorded", "ok");
+    closeM(); load();
+  };
+
+  /* ---- CSV ---- */
+  $("csv").onclick = function () {
+    var cols = ["reg_number", "full_name", "phone", "parish", "vicariate", "reg_type", "age", "gender", "fee", "paid", "balance", "payment_status", "checked_in"];
+    function c(v) { v = v == null ? "" : String(v); return '"' + v.replace(/"/g, '""') + '"'; }
+    var out = [cols.join(",")].concat(filt().map(function (x) { return cols.map(function (k) { return c(x[k]); }).join(","); }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([out.join("\n")], { type: "text/csv" }));
+    a.download = "hdyc2027-registrations.csv"; document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  await load();
+  setInterval(function () { if ($("modal").classList.contains("hidden")) load(); }, 60000);
+})();
+</script>
+</body>
+</html>

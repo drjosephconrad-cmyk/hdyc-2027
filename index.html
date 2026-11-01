@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoima Diocesan Youth Conference 2027</title>
+<meta name="description" content="Hoima Diocesan Youth Conference 2027. Register online, get your digital pass and join the youth of Hoima Diocese.">
+<meta name="theme-color" content="#0b1f3a">
+</head>
+<body data-page="home">
+
+<header id="site-header"></header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <p class="pill" style="display:inline-block;margin-bottom:14px">Hoima Catholic Diocese · Youth Office</p>
+      <h1>Hoima Diocesan Youth Conference 2027</h1>
+      <p style="font-size:1.25rem;margin:0 0 6px" id="h-theme">Take Courage, I Have Overcome the World</p>
+      <p class="verse" id="h-verse">John 16:33</p>
+
+      <div class="meta">
+        <span class="pill" id="h-when">📅 5–9 January 2027</span>
+        <span class="pill" id="h-where">📍 Mpasaana Parish, Kibaale Vicariate</span>
+        <span class="pill" id="h-fee">🎟️ UGX 10,000 per participant</span>
+      </div>
+
+      <div class="countdown" id="countdown" aria-label="Countdown to the conference"></div>
+
+      <div class="btn-row">
+        <a class="btn btn-gold" href="/register.html">Register Now</a>
+        <a class="btn btn-ghost" href="/pass.html">My Pass</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="center">What to expect</h2>
+      <p class="center muted">Five days of faith, fellowship and formation for the young people of Hoima Diocese.</p>
+      <div class="grid c3" style="margin-top:20px">
+        <div class="card"><div class="icon">🙏</div><h3>Faith &amp; renewal</h3>
+          <p>Holy Mass, adoration, reconciliation and prayer together as one diocese.</p></div>
+        <div class="card"><div class="icon">🤝</div><h3>Unity &amp; fellowship</h3>
+          <p>Meet young people from every parish and vicariate of the diocese.</p></div>
+        <div class="card"><div class="icon">💡</div><h3>Workshops</h3>
+          <p>Practical sessions on the real challenges young people face today.</p></div>
+        <div class="card"><div class="icon">🌱</div><h3>Leadership &amp; mission</h3>
+          <p>Grow as a leader and take your faith back to your parish and community.</p></div>
+        <div class="card"><div class="icon">🎶</div><h3>Culture &amp; celebration</h3>
+          <p>Music, drama and cultural expression that celebrate our faith and heritage.</p></div>
+        <div class="card"><div class="icon">⛪</div><h3>Parish delegations</h3>
+          <p>Parish leaders can register a whole group at once, with one payment summary.</p></div>
+      </div>
+      <p class="center small muted" style="margin-top:14px">Full programme details will be published on the Programme page once confirmed.</p>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <h2 class="center">How to join</h2>
+      <div class="grid c3" style="margin-top:20px">
+        <div class="card"><div class="icon">1️⃣</div><h3>Register</h3>
+          <p>Register yourself, or let your parish leader register your group.</p></div>
+        <div class="card"><div class="icon">2️⃣</div><h3>Pay the fee</h3>
+          <p id="h-pay">The participant fee is UGX 10,000. Your parish or the conference team records your payment.</p></div>
+        <div class="card"><div class="icon">3️⃣</div><h3>Get your pass</h3>
+          <p>Use your registration number and phone number on the My Pass page to open your QR pass.</p></div>
+      </div>
+      <div class="btn-row" style="margin-top:22px">
+        <a class="btn btn-navy" href="/register.html">Start registration</a>
+        <a class="btn btn-ghost dark" href="/faqs.html">Read the FAQs</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container center">
+      <h2>Venue</h2>
+      <p id="h-venue" class="muted">Mpasaana Parish, Kibaale Vicariate</p>
+      <a class="btn btn-ghost dark" href="/venue.html">Venue &amp; travel</a>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+  HDYC.getSettings().then(function (s) {
+    document.getElementById("h-theme").textContent = s.theme;
+    document.getElementById("h-verse").textContent = s.bible_verse;
+    document.getElementById("h-when").textContent = "📅 " + HDYC.fmtDates(s);
+    document.getElementById("h-where").textContent = "📍 " + s.venue + ", " + s.vicariate;
+    document.getElementById("h-fee").textContent = "🎟️ " + HDYC.fmtUGX(s.fee) + " per participant";
+    document.getElementById("h-pay").textContent =
+      "The participant fee is " + HDYC.fmtUGX(s.fee) + ". Your parish or the conference team records your payment.";
+    document.getElementById("h-venue").textContent = s.venue + ", " + s.vicariate;
+  });
+  HDYC.countdown(document.getElementById("countdown"));
+</script>
+</body>
+</html>

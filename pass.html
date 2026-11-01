@@ -16,8 +16,6 @@
 dl.det{margin:0}dl.det dt{font-size:.78rem;color:var(--muted);margin-top:8px}dl.det dd{margin:0;font-weight:600}
 .blk{margin-top:14px}
 @media print{.noprint{display:none!important}}
-.sbtn{padding:6px 10px;border:0;border-radius:8px;font-weight:700;font-size:.76rem;cursor:pointer;background:var(--navy);color:#fff}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 </style>
 </head>
 <body data-page="pass">
@@ -43,7 +41,6 @@ dl.det{margin:0}dl.det dt{font-size:.78rem;color:var(--muted);margin-top:8px}dl.
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="/assets/site.js"></script>
-<script src="/assets/payments.js"></script>
 <script>
 (function () {
   "use strict";
@@ -132,16 +129,6 @@ dl.det{margin:0}dl.det dt{font-size:.78rem;color:var(--muted);margin-top:8px}dl.
     }).join("");
     var rows = [["Registration type", d.reg_type === "group" ? "Group member" + (d.group_name ? " · " + d.group_name : "") : "Individual"],
       ["Role", d.role || "Participant"], ["Age group", d.age_group || "—"], ["Accommodation", d.accommodation || "—"]];
-    var claims = (d.claims || []).map(function (c) {
-      return "<tr><td>" + E(new Date(c.at).toLocaleDateString("en-GB")) + "</td><td>UGX " + n(c.amount) + "</td><td>" + E(c.method || "") + "</td><td>" + E(c.txn || "") + '</td><td><span class="badge ' + (c.status === "Confirmed" ? "ok" : (c.status === "Rejected" ? "bad" : "warn")) + '">' + E(c.status) + "</span></td></tr>";
-    }).join("");
-    var payCard = bal > 0 ? '<div class="card blk noprint"><h3>How to pay</h3><p class="small">Send <b>UGX ' + n(bal) + "</b> by Mobile Money to the Treasurer, then submit the transaction ID below. Never share your PIN with anyone.</p>" + HDYC_PAY.mobileHTML()
-      + '<div class="field" style="margin-top:12px"><label>Amount paid (UGX)</label><input id="c-amt" type="number" inputmode="numeric" value="' + bal + '"></div>'
-      + '<div class="field"><label>Paid with</label><select id="c-m"><option>Airtel Money</option><option>MTN Mobile Money</option></select></div>'
-      + '<div class="field"><label>Transaction ID</label><input id="c-t" placeholder="From your payment confirmation message"></div>'
-      + '<div class="field"><label>Note (optional)</label><input id="c-n" placeholder="e.g. paid for 12 group members"></div>'
-      + '<button class="btn btn-gold btn-block" id="c-go" type="button">Submit transaction ID</button></div>' : "";
-    var clmCard = claims ? '<div class="card blk"><h3>My payment submissions</h3><div class="tbl-wrap"><table><tr><th>Date</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th></tr>' + claims + "</table></div></div>" : "";
     $("portal").classList.remove("hidden");
     $("portal").innerHTML =
       '<div class="card center"><canvas id="qr" style="max-width:100%;width:240px;height:240px;image-rendering:pixelated"></canvas>'
@@ -154,21 +141,12 @@ dl.det{margin:0}dl.det dt{font-size:.78rem;color:var(--muted);margin-top:8px}dl.
       + (bal > 0 ? '<div class="alert info" style="margin-top:12px"><b>Payment reminder:</b> your fee is not fully paid. Pay through your parish or the conference team and quote <b>' + E(d.reg_number) + "</b>. Your balance updates here once the team records your payment.</div>"
         : '<div class="alert ok" style="margin-top:12px">Your fee is fully paid. Thank you!</div>')
       + (pays ? '<div class="tbl-wrap" style="margin-top:10px"><table><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr>' + pays + "</table></div>" : "") + "</div>"
-      + payCard + clmCard
       + '<div class="card blk"><h3>My details</h3><dl class="det">' + rows.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + E(x[1]) + "</dd>"; }).join("") + "</dl></div>"
       + '<div class="card blk" id="ann"><h3>Announcements</h3><p class="muted small">No announcements yet.</p></div>'
       + '<div class="btn-row blk noprint"><a class="btn btn-navy" href="/programme.html">Programme</a><a class="btn btn-navy" href="/venue.html">Venue</a><a class="btn btn-navy" href="' + HDYC.whatsapp + '" target="_blank" rel="noopener">WhatsApp group</a>'
       + '<button class="btn btn-ghost dark" id="so" type="button">Close portal</button></div>';
     drawQR($("qr"), d.reg_number, 240, 1);
     $("pr").onclick = function () { window.print(); };
-    if ($("c-go")) $("c-go").onclick = async function () {
-      var amt = parseInt($("c-amt").value, 10), txn = $("c-t").value.trim();
-      if (!(amt > 0)) return msg("Please enter the amount you paid.");
-      if (txn.length < 6) return msg("Please enter the full transaction ID from your payment message.");
-      var r = await sb.rpc("submit_payment_claim", { p_reg: ref, p_phone: phone, p_amount: amt, p_method: $("c-m").value, p_txn: txn, p_note: $("c-n").value.trim() });
-      if (r.error) return msg(r.error.message);
-      msg("Thank you. The treasurer will confirm your payment and your balance will update here.", "ok"); window.scrollTo({ top: 0, behavior: "smooth" }); load();
-    };
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch (x) {} location.href = "/signin.html"; };
     $("dl").onclick = async function () {
       var cv = await makeCard(d, s), a = document.createElement("a");

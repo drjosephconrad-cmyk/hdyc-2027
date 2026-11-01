@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catholic USL</title>
+<meta name="theme-color" content="#02205A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#02205A; --navy2:#0A3280; --gold:#FDC53E; --green:#1FA84F;
+  --bg:#F4F6FB; --card:#FFFFFF; --ink:#0E1B3D; --muted:#53607E; --line:#D9DFEE;
+  --fs:17px;
+}
+:root[data-contrast="high"]{ --bg:#fff; --ink:#000; --muted:#222; --line:#000; --card:#fff; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--fs);color:var(--ink);background:var(--bg);
+  padding-top:env(safe-area-inset-top,0px)}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.screen{flex:1;padding:16px 16px 96px}
+.splash{background:var(--navy);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:18px}
+.splash img{width:min(78%,320px);height:auto}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-weight:700;font-size:1.05em;background:var(--navy2);color:#fff;text-align:center}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:transparent;color:var(--navy2);border:2px solid var(--navy2)}
+.btn.small{width:auto;display:inline-block;padding:10px 16px}
+h1{font-size:1.5em;margin:4px 0 6px;color:var(--navy)}
+h2{font-size:1.15em;margin:20px 0 8px;color:var(--navy)}
+p{line-height:1.5;margin:0 0 10px}
+.muted{color:var(--muted)}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{border:0;background:var(--card);border:2px solid var(--line);border-radius:12px;width:44px;height:44px;font-size:1.3em;color:var(--navy)}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:18px;margin:6px 0 16px;position:relative;overflow:hidden}
+.hero h1{color:#fff;margin:0 0 6px}
+.hero .sun{position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;border:10px solid var(--gold);opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center;font-weight:700;color:var(--navy);min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tile svg{width:30px;height:30px;stroke:var(--navy2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;width:100%;text-align:left;color:var(--ink);display:block}
+.row{display:flex;gap:12px;align-items:center}
+.thumb{width:64px;height:64px;border-radius:12px;background:var(--navy);display:flex;align-items:center;justify-content:center;flex:none}
+.thumb svg{width:26px;height:26px;fill:var(--gold)}
+.badge{display:inline-block;font-size:.78em;font-weight:700;padding:3px 9px;border-radius:999px;background:#FFF1CC;color:#6B4B00;border:1px solid #E9C45A}
+.badge.ok{background:#DDF3E5;color:#0E5A2A;border-color:#8AD0A3}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;color:var(--navy);font-weight:700}
+.chip.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+input[type=search],input[type=text],textarea{width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)}
+.player{background:var(--navy);border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:14px;margin-bottom:12px}
+.player video{width:100%;height:100%;background:#000}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:2px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{flex:1;border:0;background:none;padding:10px 4px;color:var(--muted);font-weight:700;font-size:.8em;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--navy2)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:2px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:10px;text-align:left;font-weight:700;color:var(--ink)}
+.opt.sel{border-color:var(--navy2);background:#E8EEFB}
+.opt.good{border-color:var(--green);background:#DDF3E5}
+.opt.bad{border-color:#C0392B;background:#FBE3E0}
+.opt[disabled]{opacity:.55}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.notice{background:#FFF8E1;border:2px solid #E9C45A;border-radius:14px;padding:12px;font-size:.92em;margin:12px 0}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.sign{aspect-ratio:1;background:var(--navy);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8em;text-align:center;padding:8px}
+@media (prefers-reduced-motion:no-preference){ .fade{animation:f .25s ease-out} @keyframes f{from{opacity:0}to{opacity:1}} }
+.btn,.opt,.chip,.card{min-height:48px}.chip{display:inline-flex;align-items:center}textarea{min-height:110px;resize:vertical;font-family:inherit}
+.tile{min-height:110px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>/* built-in default content; content.js (if present) overrides it */
+// CATHOLIC USL - CONTENT FILE
+// To add a real sign video: upload the MP4 into the "videos" folder on GitHub,
+// then change   video: null   to   video: "videos/our-father.mp4"
+// For a YouTube video use   youtube: "VIDEO_ID"   (the part after youtu.be/ and before ?si=)
+// Words for readers: add   translations: { Luganda: "...", Kiswahili: "..." }   to any item (English uses "text").
+// Status values: "placeholder" (no real review yet) | "usl-reviewed" | "approved"
+// Nothing here is approved doctrine until the review team signs it off.
+
+window.CONTENT = {
+  items: [
+    { id: "sign-of-cross", cat: "Prayers", title: "The Sign of the Cross", status: "placeholder", video: null,
+      desc: "The prayer that begins and ends our prayer.",
+      text: "In the name of the Father, and of the Son, and of the Holy Spirit. Amen.",
+      points: ["We begin and end prayer with the Sign of the Cross.", "We name the Father, the Son and the Holy Spirit.", "Amen means \"so be it\"."],
+      quiz: [
+        { q: "Which three Persons do we name in the Sign of the Cross?", a: ["Father, Son and Holy Spirit", "Mary, Joseph and Jesus", "Peter, Paul and John"], c: 0, e: "We name the Father, the Son and the Holy Spirit: one God in three Persons." },
+        { q: "Which word ends the prayer?", a: ["Amen", "Glory", "Alleluia"], c: 0, e: "Amen means \"so be it\"." } ] },
+    { id: "our-father", cat: "Prayers", title: "The Lord's Prayer (Our Father)", status: "placeholder", video: null,
+      desc: "The prayer Jesus taught His disciples.",
+      text: "Our Father, who art in heaven, hallowed be thy name; thy kingdom come; thy will be done on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen.",
+      points: ["Jesus taught this prayer to His disciples.", "We call God our Father.", "We ask for daily bread, forgiveness and protection."],
+      quiz: [
+        { q: "Who taught the Lord's Prayer?", a: ["Jesus", "Moses", "Peter"], c: 0, e: "Jesus taught it when His disciples asked Him how to pray." },
+        { q: "What do we ask for in the Lord's Prayer?", a: ["Daily bread and forgiveness", "Money and fame", "Nothing at all"], c: 0, e: "We ask for what we need each day, for forgiveness, and for protection from evil." } ] },
+    { id: "hail-mary", cat: "Prayers", title: "Hail Mary", status: "placeholder", video: null,
+      desc: "A prayer to Mary, mother of Jesus.",
+      text: "Hail Mary, full of grace, the Lord is with thee. Blessed art thou amongst women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen.",
+      points: ["We greet Mary, the mother of Jesus.", "We ask Mary to pray for us.", "The prayer ends with Amen."],
+      quiz: [
+        { q: "Who do we speak to in the Hail Mary?", a: ["Mary", "Moses", "An angel"], c: 0, e: "The Hail Mary greets Mary, the mother of Jesus." },
+        { q: "What do we ask Mary to do?", a: ["Pray for us", "Give us gifts", "Sing for us"], c: 0, e: "Catholics ask Mary to pray with us and for us." } ] },
+    { id: "glory-be", cat: "Prayers", title: "Glory Be", status: "placeholder", video: null,
+      desc: "A short prayer of praise to the Trinity.",
+      text: "Glory be to the Father, and to the Son, and to the Holy Spirit, as it was in the beginning, is now, and ever shall be, world without end. Amen.",
+      points: ["A short prayer of praise.", "It praises the Father, the Son and the Holy Spirit."],
+      quiz: [ { q: "The Glory Be is a prayer of...", a: ["Praise", "Complaint", "Announcement"], c: 0, e: "It gives glory to God: Father, Son and Holy Spirit." } ] },
+    { id: "gospel-sample", cat: "Scripture", title: "Sunday Gospel (sample)", status: "placeholder", video: null,
+      desc: "Matthew 22:1-14, the wedding feast (reference to be checked against the lectionary).",
+      text: "Sample entry only. Jesus tells a parable about a king who prepares a wedding feast for his son and invites many guests. The approved Bible translation text, the USL video and a short explanation will be added once the licence and the review team are confirmed.",
+      points: ["Jesus teaches in parables.", "This parable is about a wedding feast.", "God invites everyone to share in His life."],
+      quiz: [ { q: "What kind of celebration is in the parable?", a: ["A wedding feast", "A harvest market", "A funeral"], c: 0, e: "In the parable, a king gives a wedding feast for his son." } ] },
+    { id: "deaf-man-1", cat: "Scripture", title: "Jesus and the deaf man (part 1)", status: "placeholder", video: null, youtube: "wBSqKKqNKO4",
+      credit: "Ugandan Sign Language Bible © 2013 DOOR International, licensed CC BY-SA 4.0. Embedded from YouTube, unchanged.",
+      desc: "Jesus heals a man who could not hear (see Mark 7:31-37, reference to be confirmed).",
+      text: "Sample summary for the prototype: people bring a deaf man to Jesus and ask Him to help. Jesus heals him. The signed video shows the story in Ugandan Sign Language.",
+      points: ["Jesus cares for people who cannot hear.", "The story is told here in Ugandan Sign Language."] },
+    { id: "deaf-man-2", cat: "Scripture", title: "Jesus and the deaf man (part 2)", status: "placeholder", video: null, youtube: "HnK7EPL_ppg",
+      credit: "Ugandan Sign Language Bible © 2013 DOOR International, licensed CC BY-SA 4.0. Embedded from YouTube, unchanged.",
+      desc: "The second video on the same story.",
+      text: "Sample summary for the prototype: this video continues the story of Jesus and the deaf man. Text to be replaced by the approved Bible translation once the review team confirms it.",
+      points: ["This video continues the story from part 1."] },
+    { id: "ten-commandments", cat: "Scripture", title: "The Ten Commandments", status: "placeholder", video: null, youtube: "Ow3-NVYBifY",
+      credit: "Ugandan Sign Language Bible © 2013 DOOR International, licensed CC BY-SA 4.0. Embedded from YouTube, unchanged.",
+      desc: "God gives the Ten Commandments to Moses (see Exodus 20, reference to be confirmed).",
+      text: "Sample summary for the prototype: God gave the Ten Commandments to Moses to teach His people how to love God and love one another. Catholic catechesis numbers and words the commandments in a specific way, so a reviewer must check this lesson before publication.",
+      points: ["God gave the Ten Commandments to Moses.", "They teach us how to love God and one another."] },
+    { id: "mass-intro", cat: "Mass", title: "The Holy Mass", status: "placeholder", video: null,
+      desc: "The four main parts of the Mass.",
+      text: "The Mass has four main parts: the Introductory Rites, the Liturgy of the Word, the Liturgy of the Eucharist, and the Concluding Rites. Each lesson in this guide will be reviewed by a catechetical reviewer before publication.",
+      points: ["Introductory Rites: we gather, greet one another and ask for mercy.", "Liturgy of the Word: we hear Scripture and the Gospel.", "Liturgy of the Eucharist: we offer bread and wine and receive Communion.", "Concluding Rites: we receive a blessing and are sent out."],
+      quiz: [
+        { q: "In which part of the Mass do we hear the Gospel?", a: ["Liturgy of the Word", "Concluding Rites", "Introductory Rites"], c: 0, e: "The readings and the Gospel are in the Liturgy of the Word." },
+        { q: "How does the Mass end?", a: ["With a blessing and being sent out", "With the readings", "With the Creed"], c: 0, e: "The Concluding Rites include the blessing and the dismissal." } ] },
+    { id: "catechesis-basics", cat: "Catechesis", title: "Basic Catholic teaching", status: "placeholder", video: null,
+      desc: "What Catholics believe: a first overview.",
+      text: "Catholics believe in one God in three Persons: Father, Son and Holy Spirit. Jesus is God's Son who became man, died and rose again. The Church is the family of believers. The Bible is God's word, and the Sacraments are signs of God's love.",
+      points: ["One God in three Persons: Father, Son and Holy Spirit.", "Jesus is God's Son. He became man, died and rose again.", "The Church is the family of believers.", "The Bible is God's word to us.", "The Sacraments are signs of God's love."],
+      quiz: [
+        { q: "How many Persons are in the Holy Trinity?", a: ["Three", "Two", "Seven"], c: 0, e: "Father, Son and Holy Spirit: three Persons, one God." },
+        { q: "Who is Jesus?", a: ["God's Son who became man", "A prophet only", "An angel"], c: 0, e: "Catholics believe Jesus is true God and true man." } ] },
+    { id: "sacrament-intro", cat: "Sacraments", title: "The seven Sacraments", status: "placeholder", video: null,
+      desc: "A first overview for learners and families.",
+      text: "Baptism, Confirmation, Eucharist, Reconciliation, Anointing of the Sick, Holy Orders and Matrimony. Detailed preparation lessons will follow after review.",
+      points: ["Baptism, Confirmation and Eucharist begin Christian life.", "Reconciliation and Anointing of the Sick bring healing.", "Holy Orders and Matrimony serve communion and mission."],
+      quiz: [
+        { q: "How many Sacraments are there?", a: ["Seven", "Five", "Nine"], c: 0, e: "The Catholic Church teaches seven Sacraments." },
+        { q: "Which Sacrament brings us into the Church?", a: ["Baptism", "Matrimony", "Holy Orders"], c: 0, e: "Baptism is the first Sacrament and the door to the others." } ] }
+  ],
+  dictionary: [
+    { word: "God", note: "Sign pending Deaf and USL review" },
+    { word: "Jesus", note: "Sign pending Deaf and USL review" },
+    { word: "Church", note: "Sign pending Deaf and USL review" },
+    { word: "Prayer", note: "Sign pending Deaf and USL review" },
+    { word: "Peace", note: "Sign pending Deaf and USL review" },
+    { word: "Love", note: "Sign pending Deaf and USL review" },
+    { word: "Mass", note: "Sign pending Deaf and USL review" },
+    { word: "Bible", note: "Sign pending Deaf and USL review" },
+    { word: "Sin", note: "Terminology that needs careful review, not a literal translation" },
+    { word: "Forgiveness", note: "Terminology that needs careful review, not a literal translation" }
+  ],
+  quiz: [
+    { q: "How many Sacraments are there in the Catholic Church?", a: ["Five", "Seven", "Nine"], c: 1 },
+    { q: "Which prayer did Jesus teach His disciples?", a: ["Hail Mary", "Glory Be", "Our Father"], c: 2 },
+    { q: "Which part of the Mass includes the Gospel reading?", a: ["Liturgy of the Word", "Concluding Rites", "Introductory Rites"], c: 0 }
+  ],
+  // DEMONSTRATION ONLY. All names, figures and comments below are SAMPLES.
+  // No real money is ever handled. Replace with real, approved data before any real campaign.
+  campaigns: [
+    { id: "c1", title: "USL video production",
+      by: "Catholic USL project team (sample)",
+      need: "Record and review signed prayers and Gospel readings",
+      problem: "Many Deaf Catholics in Uganda cannot follow prayers and teaching in a language they understand. Real figures will be added from UNAD or national data once confirmed. We will not invent numbers.",
+      builds: ["10 signed prayers recorded by Deaf Catholics", "Review by Deaf USL users and a Catholic reviewer", "Free videos for parishes and families"],
+      who: ["Deaf Catholics and Deaf youth", "Catechists and parishes", "Families of Deaf people"],
+      responsible: "To be agreed before launch: the legal recipient of funds, the account owner and the reporting plan.",
+      target: 5000000, raised: 1200000, count: 7,
+      supporters: [
+        { name: "Sample supporter", amt: 10000, ago: "2 days ago" },
+        { name: "Anonymous", amt: 5000, ago: "3 days ago" },
+        { name: "Sample parish group", amt: 50000, ago: "5 days ago" }
+      ],
+      comments: [ { name: "Sample supporter", text: "Every Deaf Catholic should be able to pray in their own language." } ] },
+    { id: "c2", title: "Catechist training",
+      by: "Catholic USL project team (sample)",
+      need: "Train catechists to teach with Deaf learners",
+      problem: "Few catechists know Ugandan Sign Language. Real figures will be added once confirmed.",
+      builds: ["A short training for catechists", "Basic USL for the Mass and prayers", "Teaching materials for classes"],
+      who: ["Catechists", "Deaf learners in parishes"],
+      responsible: "To be agreed before launch: the legal recipient of funds, the account owner and the reporting plan.",
+      target: 3000000, raised: 450000, count: 3,
+      supporters: [ { name: "Anonymous", amt: 20000, ago: "1 week ago" } ],
+      comments: [] }
+  ]
+};
+
+// ROLES (demo). In the live app an administrator assigns roles after sign-in; users never choose their own.
+// Content approval stays separate from money: no role below can approve donations or finance.
+window.CONTENT.permLabels = {
+  browse:"Browse and watch content", save:"Save favourites", progress:"Track progress", feedback:"Send feedback",
+  teach:"Prepare lessons and class packs", submit:"Submit videos, translations and dictionary entries",
+  review_usl:"Confirm sign-language accuracy", review_doctrine:"Confirm doctrine and prayers",
+  reports:"View and log pilot activity reports", distribute:"Share and distribute resources",
+  tech_check:"Run technical checks", publish:"Publish approved content",
+  feedback_view:"Read feedback and correction requests", manage_users:"Manage users and roles", audit:"View the audit log"
+};
+window.CONTENT.roles = [
+  { id:"deaf_catholic", name:"Deaf Catholic", level:"User", group:"Primary beneficiaries",
+    desc:"Learn, pray and follow the Mass in USL, with words alongside.",
+    perms:["browse","save","progress","feedback"] },
+  { id:"learner", name:"Catholic school or Deaf learner", level:"User", group:"Faith education",
+    desc:"Use lessons and quizzes set by teachers and catechists.",
+    perms:["browse","save","progress","feedback"] },
+  { id:"clergy", name:"Priest or catechist", level:"Moderate admin", group:"Parish teaching",
+    desc:"Teach with approved materials and confirm that doctrine and prayers are correct.",
+    perms:["browse","save","progress","feedback","teach","review_doctrine","reports","feedback_view"] },
+  { id:"usl_specialist", name:"USL interpreter or Deaf instructor", level:"Moderate admin", group:"Content creation",
+    desc:"Create signed content and written translations, and confirm sign accuracy.",
+    perms:["browse","save","progress","feedback","submit","review_usl","feedback_view"] },
+  { id:"partner", name:"Diocesan leader or Deaf association", level:"Partner", group:"Partnerships",
+    desc:"See aggregated reach and share the app through dioceses and associations.",
+    perms:["browse","save","feedback","reports","distribute"] },
+  { id:"dev", name:"Development team", level:"Super admin", group:"Platform",
+    desc:"Runs the platform, users, roles and technical checks. Cannot confirm doctrine or signs.",
+    perms:["browse","feedback","tech_check","publish","manage_users","audit","reports","feedback_view"] }
+];
+// SAMPLE review queue
+window.CONTENT.queue = [
+  { id:"q1", title:"Our Father (USL video)", type:"Prayer video", by:"Sample contributor", usl:false, doctrine:false, tech:false, published:false },
+  { id:"q2", title:"Hail Mary (USL video)", type:"Prayer video", by:"Sample contributor", usl:true, doctrine:false, tech:true, published:false },
+  { id:"q3", title:"Dictionary: Church, Prayer, Peace", type:"Dictionary entries", by:"Sample contributor", usl:true, doctrine:true, tech:true, published:false }
+];
+// SITE SETTINGS
+window.CONTENT.config = {
+  demoMode: true,                  // true = anyone can switch demo roles. Set false for a public launch.
+  deafCommunityConfirmed: false,   // set true only after Deaf Catholics have agreed to co-design the app
+  contactEmail: "catholicusl.platform@gmail.com",
+  coordinator: "Joseph Alibankoha, Project Coordinator",
+  pilotTarget: "UGX 5,000,000 to 10,000,000"
+};
+</script>
+<script src="content.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="void 0"></script>
+<script>
+const C = window.CONTENT;
+const S = { screen:"welcome", lang:"English", cat:"All", q:"", item:null, fav:[], quizI:0, quizScore:0, picked:null, quizDone:false,
+            scores:{}, fb:[], acts:[], lowData:false, loaded:{}, qz:null, qFor:null, fbType:"Correction", fbWho:"Deaf learner", fbLesson:"General", fbMsg:"", fbSaved:null, nAct:"Training", nParish:"", nCount:"", role:"deaf_catholic", tlang:"English", atab:"queue", audit:[], queue:null, pack:[], msg:"", nTitle:"", nCat:"Prayers", nEn:"", nLg:"", camp:null, step:1, amount:null, other:"", phone:"", network:"MTN Mobile Money", name:"", consent:false, err:"", comment:"", posted:false, camps:null, textSize:"normal", contrast:"normal", progress:[], dq:"" };
+try{ const sv=JSON.parse(localStorage.getItem("cusl")||"{}"); ["fav","progress","scores","fb","acts"].forEach(k=>{ if(sv[k]) S[k]=sv[k]; }); ["textSize","contrast","lowData"].forEach(k=>{ if(sv[k]!==undefined) S[k]=sv[k]; }); }catch(e){}
+function save(){ try{ localStorage.setItem("cusl",JSON.stringify({fav:S.fav,progress:S.progress,scores:S.scores,fb:S.fb,acts:S.acts,textSize:S.textSize,contrast:S.contrast,lowData:S.lowData})); }catch(e){} }
+function applyPrefs(){ document.documentElement.style.setProperty("--fs",S.textSize==="large"?"20px":"17px"); document.documentElement.dataset.contrast=S.contrast; }
+applyPrefs();
+S.camps = JSON.parse(JSON.stringify(C.campaigns));
+S.queue = JSON.parse(JSON.stringify(C.queue));
+const SITE = "https://catholicuslplatform.netlify.app/";
+{ const hh=location.hash.slice(1); if(S.camps.find(x=>x.id===hh)){ S.screen="campaignDetail"; S.camp=hh; } }
+
+const I = {
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>',
+  lib:'<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  hands:'<svg viewBox="0 0 24 24"><path d="M8 21v-8l-3-4M8 13V5M12 13V3M16 13V5M16 21v-8l3-3"/></svg>',
+  cross:'<svg viewBox="0 0 24 24"><path d="M12 3v18M6 9h12"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/></svg>',
+  cup:'<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM12 14v6M8 20h8"/></svg>',
+  water:'<svg viewBox="0 0 24 24"><path d="M12 3s6 6 6 11a6 6 0 01-12 0c0-5 6-11 6-11z"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+};
+const $app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const go = (screen, extra={}) => { Object.assign(S,{screen},extra); window.scrollTo(0,0); render(); };
+const fmt = n => "UGX " + n.toLocaleString("en-UG");
+const statusBadge = s => s==="approved" ? '<span class="badge ok">Approved</span>' : s==="usl-reviewed" ? '<span class="badge ok">USL reviewed</span>' : '<span class="badge">Sample, pending review</span>';
+
+function nav(){
+  const t=[["home","Home",I.home],["library","Library",I.lib],["dictionary","Dictionary",I.search],["profile","Profile",I.user]];
+  const cur = {item:"library",quiz:"home",mass:"home",donate:"profile",progress:"profile",privacy:"profile",project:"home",roles:"profile",admin:"profile",campaign:"profile",campaignDetail:"profile",accessibility:"profile",about:"profile"}[S.screen]||S.screen;
+  return '<nav class="nav" aria-label="Main">'+t.map(([k,l,ic])=>`<button class="${cur===k?"on":""}" data-go="${k}" aria-label="${l}">${ic}<span>${l}</span></button>`).join("")+'</nav>';
+}
+const hdr = (title, back="home") => `<div class="topbar"><button class="back" data-go="${back}" aria-label="Back">&#8592;</button><h1 style="margin:0">${esc(title)}</h1></div>`;
+
+function videoBox(it){
+  if(it.youtube && S.lowData && !S.loaded[it.youtube]) return `<div class="player"><div><p style="margin:0 0 10px"><b>Low-data mode</b><br><span style="opacity:.85;font-size:.9em">The video loads only when you tap.</span></p><button class="btn gold small" data-loadv="${esc(it.youtube)}">Load video</button></div></div>`;
+  if(it.youtube) return `<div class="player" style="padding:0"><iframe src="https://www.youtube-nocookie.com/embed/${esc(it.youtube)}" title="${esc(it.title)}" style="width:100%;height:100%;border:0" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    <p style="font-size:.9em"><a href="https://www.youtube.com/watch?v=${esc(it.youtube)}" target="_blank" rel="noopener" style="color:var(--navy2);font-weight:700">Watch on YouTube</a></p>`;
+  if(it.video) return `<div class="player"><video controls playsinline preload="metadata" src="${esc(it.video)}" onerror="this.parentNode.innerHTML='<div>Video file not found.<br>Check the file name in content.js and the videos folder.</div>'"></video></div>`;
+  return `<div class="player"><div><div style="font-size:2.2em;line-height:1">&#9654;</div><p style="margin:8px 0 0"><b>Sign video placeholder</b><br><span style="opacity:.8;font-size:.9em">A reviewed USL video will appear here.</span></p></div></div>`;
+}
+const creditLine = it => it.credit ? `<p class="muted" style="font-size:.85em">${esc(it.credit)} <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:var(--navy2)">Licence</a></p>` : "";
+
+const screens = {
+  welcome(){ return `<div class="splash fade"><img src="logo.png" alt="Catholic USL logo: hands signing around a cross above an open Bible">
+    <div class="muted" style="color:#C9D5F2;font-size:.95em">Prototype with sample content</div>
+    <button class="btn gold" data-go="language">Get started</button></div>`; },
+
+  language(){ const L=[["English",1],["Luganda",0],["Runyoro-Rutooro",0],["Kiswahili",0]];
+    return `<div class="screen fade">${hdr("Choose language","welcome")}<p class="muted">Text language for the app. Signing is always in Ugandan Sign Language.</p>`+
+    L.map(([n,ok])=>`<button class="opt ${S.lang===n?"sel":""}" ${ok?`data-lang="${n}"`:"disabled"}>${n}${ok?"":' <span class="badge" style="margin-left:auto">Coming soon</span>'}</button>`).join("")+
+    `<button class="btn" data-go="home" style="margin-top:12px">Continue</button></div>`; },
+
+  home(){ const cf=C.config; const next=C.items.find(i=>!S.progress.includes(i.id));
+    const T=[["Scripture","Scripture",I.cross,"library"],["Prayers","Prayers",I.hands,"library"],["Mass","The Holy Mass",I.cup,"library"],["Dictionary","Learn USL",I.search,"dictionary"],["Catechesis","Catechesis",I.book,"library"],["Sacraments","Sacraments",I.water,"library"]];
+    return `<div class="screen fade"><div class="hero"><div class="sun"></div><div class="row" style="margin-bottom:10px"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:14px"><div><b style="font-size:1.3em">Catholic USL</b><br><span style="opacity:.9;font-size:.9em">Catholic Faith, Clearly Communicated.</span></div></div>
+    <p style="margin:0">Catholic prayers, Scripture and teaching in Ugandan Sign Language, with words alongside, for Deaf Catholics and their communities.</p></div>
+    <div class="grid">`+T.map(([k,l,ic,to])=>`<button class="tile" data-tile="${k}" data-to="${to}">${ic}<span>${l}</span></button>`).join("")+`</div>
+    ${cf.deafCommunityConfirmed?'<div class="notice" style="background:#E8F5EC;border-color:#8AD0A3"><b>Designed with the Deaf community.</b></div>':'<div class="notice">We are inviting Deaf Catholics to help design this app. All lessons are demonstrations until reviewed.</div>'}
+    ${next?`<h2>Continue learning</h2><button class="card" data-item="${next.id}"><b>${esc(next.title)}</b><br><span class="muted">${esc(next.desc)}</span></button>`:'<h2>Well done</h2><p>You have completed every lesson.</p>'}
+    <button class="card" data-go="progress"><b>My progress</b><br><span class="muted">${S.progress.length} of ${C.items.length} lessons completed</span></button>
+    <button class="card" data-quiz="general"><b>Short quiz</b><br><span class="muted">${C.quiz.length} questions on prayers, Mass and Sacraments</span></button>
+    <button class="card" data-go="project"><b>The project and how to partner</b><br><span class="muted">Problem, pilot plan and funding goal</span></button></div>`+nav(); },
+
+  library(){ const cats=["All",...new Set(C.items.map(i=>i.cat))]; const q=S.q.toLowerCase();
+    const list=C.items.filter(i=>(S.cat==="All"||i.cat===S.cat)&&(!q||(i.title+i.desc).toLowerCase().includes(q)));
+    return `<div class="screen fade"><h1>Library</h1><input type="search" id="q" placeholder="Search prayers, Gospel, Mass" value="${esc(S.q)}" aria-label="Search library">
+    <div class="chips" role="tablist">`+cats.map(c=>`<button class="chip ${S.cat===c?"on":""}" data-cat="${c}">${c}</button>`).join("")+`</div>`+
+    (list.length?list.map(i=>`<button class="card" data-item="${i.id}"><div class="row"><div class="thumb">${I.play}</div><div><b>${esc(i.title)}</b><br><span class="muted" style="font-size:.9em">${esc(i.desc)}</span><br>${statusBadge(i.status)}</div></div></button>`).join(""):'<p class="muted">Nothing found. Try a different word or choose All.</p>')+`</div>`+nav(); },
+
+  item(){ const i=C.items.find(x=>x.id===S.item); const f=S.fav.includes(i.id), d=S.progress.includes(i.id); const sc=S.scores[i.id];
+    return `<div class="screen fade">${hdr(i.title,"library")}<div class="notice" style="margin-top:0">Demonstration lesson. Not yet verified by Catholic reviewers or Deaf USL users.</div>${videoBox(i)}${creditLine(i)}${statusBadge(i.status)}
+    ${i.points?`<h2>Key points</h2><ul>${i.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}
+    <h2>Words for readers</h2><div class="chips">${LANGS.map(l=>`<button class="chip ${S.tlang===l?"on":""}" data-tl="${l}">${l}</button>`).join("")}</div>${getTrans(i,S.tlang)?`<p>${esc(getTrans(i,S.tlang))}</p>`:`<div class="notice">${S.tlang} words are not added yet. Showing English.</div><p>${esc(i.text)}</p>`}
+    ${i.quiz?`<button class="btn gold" style="margin-top:12px" data-quiz="${i.id}">Practise: ${i.quiz.length}-question quiz</button>${sc?`<p class="muted" style="margin-top:6px">Best score: ${sc.best} of ${sc.total}</p>`:""}`:""}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" data-fav="${i.id}">${f?"Saved":"Save lesson"}</button><button class="btn ${d?"ghost":""}" data-done="${i.id}">${d?"Completed":"Mark as learned"}</button></div>
+    <div class="notice">Something wrong in the sign or the words? <button class="btn small ghost" data-fbfor="${i.id}" style="margin-top:8px">Suggest a correction</button></div></div>`+nav(); },
+
+  dictionary(){ const q=S.dq.toLowerCase(); const L=C.dictionary.filter(d=>!q||d.word.toLowerCase().includes(q));
+    return `<div class="screen fade"><h1>USL dictionary</h1><input type="search" id="dq" placeholder="Search a word" value="${esc(S.dq)}" aria-label="Search dictionary">
+    <p class="muted" style="margin-top:10px">Signs appear after review by Deaf USL users and qualified specialists.</p><div class="grid">`+
+    L.map(d=>`<div><div class="sign"><span><b style="font-size:1.2em">${esc(d.word)}</b><br>Sign pending</span></div><p class="muted" style="font-size:.8em;margin-top:6px">${esc(d.note)}</p></div>`).join("")+`</div></div>`+nav(); },
+
+  quiz(){ const Q=S.qz||C.quiz; const back=S.qFor?"item":"home";
+    if(S.quizDone){ const pass=S.quizScore/Q.length>=0.6;
+      return `<div class="screen fade">${hdr("Quiz result",back)}<div class="hero"><h1>${S.quizScore} of ${Q.length}</h1><p style="margin:0">${S.qFor?(pass?"Lesson completed. Well done.":"Read the key points again and try once more."):"Good effort. Keep learning."}</p></div>
+      <button class="btn" data-quiz="${S.qFor||"general"}">Try again</button>${S.qFor?`<button class="btn ghost" style="margin-top:10px" data-go="item">Back to the lesson</button>`:`<button class="btn ghost" style="margin-top:10px" data-go="progress">See my progress</button>`}</div>`+nav(); }
+    const q=Q[S.quizI];
+    return `<div class="screen fade">${hdr(S.qFor?"Lesson quiz":"Quiz",back)}<div class="bar" aria-hidden="true"><i style="width:${(S.quizI/Q.length)*100}%"></i></div>
+    <p class="muted" style="margin-top:8px">Question ${S.quizI+1} of ${Q.length}</p><h2 style="margin-top:0">${esc(q.q)}</h2>`+
+    q.a.map((a,k)=>{ let cl=""; if(S.picked!==null){ if(k===q.c)cl="good"; else if(k===S.picked)cl="bad"; }
+      return `<button class="opt ${cl}" data-pick="${k}" ${S.picked!==null?"disabled":""}>${esc(a)}</button>`; }).join("")+
+    (S.picked!==null?`<div class="notice" role="status"><b>${S.picked===q.c?"Correct.":"Not quite."}</b> ${esc(q.e||"")}</div><button class="btn" data-next="1">${S.quizI+1<Q.length?"Next question":"See result"}</button>`:"")+`</div>`+nav(); },
+
+  profile(){ const dm=C.config.demoMode;
+    return `<div class="screen fade"><h1>Profile</h1><p class="muted">Guest learner. No account is needed and no personal data is sent anywhere.</p>
+    <button class="card" data-go="progress"><b>My progress</b><div class="bar" style="margin:8px 0"><i style="width:${Math.round(S.progress.length/C.items.length*100)}%"></i></div><span class="muted">${S.progress.length} of ${C.items.length} lessons completed</span></button>
+    ${dm?`<button class="card" data-go="roles"><b>Role (demo): ${esc(role().name)}</b><br><span class="muted">${esc(role().level)}. Tap to switch.</span></button>`:""}${tabsFor().length?'<button class="card" data-go="admin"><b>Open dashboard</b></button>':""}
+    <button class="card" data-go="favorites"><b>Saved lessons</b> (${S.fav.length})</button>
+    <button class="card" data-go="accessibility"><b>Accessibility and settings</b></button>
+    <button class="card" data-go="feedback"><b>Feedback, corrections and requests</b></button>
+    <button class="card" data-go="project"><b>The project and partnership</b></button>
+    <button class="card" data-go="campaign"><b>Support Deaf ministry</b><br><span class="muted">Demonstration only</span></button>
+    <button class="card" data-go="privacy"><b>Privacy and my data</b></button>
+    <button class="card" data-go="about"><b>About</b></button></div>`+nav(); },
+
+  favorites(){ const L=C.items.filter(i=>S.fav.includes(i.id));
+    return `<div class="screen fade">${hdr("Saved lessons","profile")}`+(L.length?L.map(i=>`<button class="card" data-item="${i.id}"><b>${esc(i.title)}</b></button>`).join(""):'<p class="muted">Nothing saved yet. Open a lesson and choose Save.</p>')+`</div>`+nav(); },
+
+  accessibility(){ return `<div class="screen fade">${hdr("Accessibility","profile")}
+    <div class="toggle"><span>Large text</span><button class="chip ${S.textSize==="large"?"on":""}" data-pref="text">${S.textSize==="large"?"On":"Off"}</button></div>
+    <div class="toggle"><span>High contrast</span><button class="chip ${S.contrast==="high"?"on":""}" data-pref="contrast">${S.contrast==="high"?"On":"Off"}</button></div>
+    <div class="toggle"><span>Low-data mode<br><span class="muted" style="font-size:.85em">Videos load only when you tap</span></span><button class="chip ${S.lowData?"on":""}" data-pref="low">${S.lowData?"On":"Off"}</button></div>
+    <p class="muted" style="margin-top:14px">Every video has words for readers beside it. After your first visit, lesson text works without internet. Videos need a connection. Full offline lessons come in a later stage.</p></div>`+nav(); },
+
+  feedback(){ const types=["Correction","Request content","Comment"];
+    if(S.fbSaved){ const f=S.fbSaved; const body=encodeURIComponent(f.type+" ("+f.who+")\nLesson: "+f.lessonTitle+"\n\n"+f.msg);
+      return `<div class="screen fade">${hdr("Thank you","profile")}<div class="hero"><h1>Saved</h1><p style="margin:0">Your ${esc(f.type.toLowerCase())} is saved on this device and visible to reviewers in the demo dashboard.</p></div>
+      <p>To send it to the project team now, use email:</p><a class="btn gold" href="mailto:${esc(C.config.contactEmail)}?subject=${encodeURIComponent("Catholic USL feedback: "+f.type)}&body=${body}">Send by email</a>
+      <button class="btn ghost" style="margin-top:10px" data-fbnew="1">Send another</button></div>`+nav(); }
+    return `<div class="screen fade">${hdr("Feedback","profile")}<p class="muted">Deaf learners, priests and catechists: tell us what to correct or what to add.</p>
+    <div class="chips">`+types.map(t=>`<button class="chip ${S.fbType===t?"on":""}" data-fbt="${t}">${t}</button>`).join("")+`</div>
+    <h2 style="margin-top:4px">I am a</h2><select data-f="fbWho" aria-label="I am a" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)">`+["Deaf learner","Priest or catechist","USL interpreter or Deaf instructor","Parent or family member","Other"].map(x=>`<option ${S.fbWho===x?"selected":""}>${x}</option>`).join("")+`</select>
+    <h2>About which lesson?</h2><select data-f="fbLesson" aria-label="Lesson" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)"><option value="General">General or new content</option>`+C.items.map(i=>`<option value="${i.id}" ${S.fbLesson===i.id?"selected":""}>${esc(i.title)}</option>`).join("")+`</select>
+    <h2>Your message</h2><textarea data-f="fbMsg" aria-label="Your message" placeholder="What should change, or what would you like to learn?">${esc(S.fbMsg)}</textarea>${S.err?`<p style="color:#B3261E;font-weight:700" role="alert">${esc(S.err)}</p>`:""}
+    <button class="btn" style="margin-top:12px" data-fbsave="1">Save feedback</button>
+    <p class="muted" style="font-size:.9em;margin-top:10px">Please do not include private details. Contact: ${esc(C.config.contactEmail)}</p></div>`+nav(); },
+
+  about(){ return `<div class="screen fade">${hdr("About","profile")}<img src="logo.png" alt="" style="width:60%;display:block;margin:0 auto 12px;border-radius:16px">
+    <p>Catholic USL helps Deaf Catholics in Uganda take part in the life of the Church through Ugandan Sign Language, readable text and learning tools.</p>
+    <p>This is a concept prototype. Sample content is not approved teaching. Deaf community representatives, USL specialists and Church reviewers will validate all content before publication.</p>
+    <button class="btn ghost" data-go="project">The project and partnership</button><button class="btn ghost" style="margin-top:10px" data-go="privacy">Privacy and my data</button></div>`+nav(); },
+
+  progress(){ const cats=[...new Set(C.items.map(i=>i.cat))]; const total=C.items.length, done=S.progress.filter(id=>C.items.find(i=>i.id===id)).length; const next=C.items.find(i=>!S.progress.includes(i.id));
+    const sc=C.items.filter(i=>S.scores[i.id]);
+    return `<div class="screen fade">${hdr("My progress","profile")}
+    <div class="hero"><h1>${done} of ${total}</h1><p style="margin:0">lessons completed</p><div class="bar" style="margin-top:10px;background:rgba(255,255,255,.3)"><i style="width:${Math.round(done/total*100)}%;background:var(--gold)"></i></div></div>
+    <h2>By topic</h2>`+cats.map(k=>{ const L=C.items.filter(i=>i.cat===k), d=L.filter(i=>S.progress.includes(i.id)).length; return `<div class="card"><div class="row" style="justify-content:space-between"><b>${k}</b><span class="muted">${d} of ${L.length}</span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.round(d/L.length*100)}%"></i></div></div>`; }).join("")+
+    `<h2>Quiz scores</h2>`+(sc.length?sc.map(i=>`<div class="toggle"><span>${esc(i.title)}</span><b>${S.scores[i.id].best} of ${S.scores[i.id].total}</b></div>`).join(""):'<p class="muted">No quizzes taken yet. Open a lesson and tap Practise.</p>')+
+    (next?`<button class="btn gold" style="margin-top:16px" data-item="${next.id}">Continue: ${esc(next.title)}</button>`:"")+
+    `<p class="muted" style="font-size:.85em;margin-top:12px">Your progress is saved on this phone only.</p></div>`+nav(); },
+
+  project(){ const cf=C.config; const mail="mailto:"+cf.contactEmail+"?subject="+encodeURIComponent("Catholic USL partnership");
+    return `<div class="screen fade">${hdr("The project","home")}
+    <div class="hero"><h1>Catholic Faith, Clearly Communicated.</h1><p style="margin:0">A mobile platform that brings Catholic prayer, Scripture and teaching to Deaf Catholics in Uganda through Ugandan Sign Language.</p></div>
+    <h2>The problem</h2><p>Deaf Catholics and other Deaf people face barriers when taking part in Mass, learning the faith, praying and understanding Scripture. Few materials exist in Ugandan Sign Language. Figures will be added from UNAD and national data once confirmed.</p>
+    <h2>Who it serves</h2><ul><li>Deaf Catholics and Deaf youth</li><li>Catechists, priests and religious</li><li>Parishes, dioceses and Catholic schools</li><li>USL interpreters and families of Deaf people</li></ul>
+    <h2>Proposed six-month pilot</h2>
+    <div class="card"><b>Month 1: Listen.</b> Meet Deaf Catholics, agree needs and the review team.</div>
+    <div class="card"><b>Months 2 to 3: Create.</b> Record and review the first signed lessons with Deaf instructors and Catholic reviewers.</div>
+    <div class="card"><b>Months 3 to 4: Build and test.</b> Finish the app, test on real phones and low data.</div>
+    <div class="card"><b>Month 5: Pilot.</b> Use it in selected parishes with catechists and Deaf learners.</div>
+    <div class="card"><b>Month 6: Learn and report.</b> Gather feedback, report results and plan the next phase.</div>
+    <h2>Funding goal</h2><div class="notice" style="margin-top:0"><b>Proposed target: ${esc(cf.pilotTarget)}.</b> This is a proposed figure for the pilot, not a confirmed cost. Technical quotations are needed first. No donations are collected in this app yet.</div>
+    <h2>How partners can help</h2><ul><li>Deaf Catholics: help design and test</li><li>USL interpreters and Deaf instructors: create and check signs</li><li>Priests and catechists: review doctrine and use it in parishes</li><li>Dioceses and Deaf associations: share and host the pilot</li><li>Funders and technology partners: support costs and tools</li></ul>
+    <h2>Contact</h2><p>${esc(cf.coordinator)}<br>${esc(cf.contactEmail)}</p>
+    <a class="btn gold" href="${mail}">Email the project team</a>
+    <a class="btn ghost" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Catholic USL: Catholic prayers and teaching in Ugandan Sign Language. "+SITE)}">Share on WhatsApp</a></div>`+nav(); },
+
+  privacy(){ return `<div class="screen fade">${hdr("Privacy and my data","profile")}
+    <h2>What this app stores</h2><p>Only on your phone: saved lessons, progress, quiz scores, text settings and any feedback you saved. No account is needed. Nothing is sent to a server by this prototype.</p>
+    <h2>Videos</h2><p>Some videos are shown through YouTube using its privacy-enhanced player. YouTube may collect data when you play them. Low-data mode loads videos only when you tap.</p>
+    <h2>Admin access</h2><p>In the live app, only people given a role by an administrator can review, publish or see reports. The role switcher you may see is a demo. The live version will require sign-in and database rules that block everyone else.</p>
+    <h2>Reports</h2><p>Reports show totals only. Information about Deaf learners is not shown to the public.</p>
+    <button class="btn ghost" data-wipe="1">Delete my data on this phone</button></div>`+nav(); },
+
+  roles(){ return `<div class="screen fade">${hdr("Choose a role (demo)","profile")}
+    <div class="notice">Demo only, so you can see what each role can do. In the live app an administrator assigns roles after sign-in. Nobody picks their own.</div>`+
+    C.roles.map(r=>`<button class="opt ${S.role===r.id?"sel":""}" style="display:block" data-role="${r.id}"><b>${esc(r.name)}</b> <span class="badge ${r.level==="Super admin"?"":"ok"}">${esc(r.level)}</span><br><span class="muted" style="font-weight:400;font-size:.9em">${esc(r.desc)}</span></button>`).join("")+`<button class="btn" data-go="profile">Done</button></div>`+nav(); },
+
+  admin(){ const tabs=tabsFor();
+    if(!tabs.length) return `<div class="screen fade">${hdr("Dashboard","profile")}<p>Your role has no admin tools.</p></div>`+nav();
+    if(!tabs.find(t=>t[0]===S.atab)) S.atab=tabs[0][0];
+    return `<div class="screen fade">${hdr("Dashboard","profile")}<p class="muted">Demo role: <b>${esc(role().name)}</b> (${esc(role().level)})</p>
+    <div class="chips">`+tabs.map(t=>`<button class="chip ${S.atab===t[0]?"on":""}" data-atab="${t[0]}">${t[1]}</button>`).join("")+`</div>`+adminTab()+`</div>`+nav(); },
+
+  campaign(){ return `<div class="screen fade">${hdr("Support Deaf ministry","profile")}
+    <div class="notice"><b>Demonstration only.</b> No real money is taken. Real giving needs an agreed fund holder, financial controls and approval first.</div>`+
+    S.camps.map(c=>`<button class="card" data-camp="${c.id}"><b>${esc(c.title)}</b><p class="muted" style="margin:4px 0 8px">${esc(c.need)}</p><div class="bar"><i style="width:${pct(c)}%"></i></div><p style="margin:6px 0 0;font-size:.9em">${fmt(c.raised)} of ${fmt(c.target)} &middot; ${c.count} donations</p></button>`).join("")+`</div>`+nav(); },
+
+  campaignDetail(){ const c=cur(); const list=c.supporters.slice(0,5);
+    return `<div class="screen fade">${hdr(c.title,"campaign")}
+    <div class="notice"><b>Demonstration only.</b> Sample story, names and figures. No real money is taken.</div>
+    <p class="muted">Campaign by ${esc(c.by)}</p>
+    <div class="card"><div class="bar"><i style="width:${pct(c)}%"></i></div><p style="margin:8px 0 0"><b>${fmt(c.raised)}</b> raised of ${fmt(c.target)}<br><span class="muted">${c.count} donations</span></p></div>
+    <button class="btn gold" data-donate="1">Donate (demo)</button>
+    <div class="row" style="margin-top:10px"><a class="btn ghost" style="flex:1" target="_blank" rel="noopener" href="${waLink(c)}">Share on WhatsApp</a><button class="btn ghost" style="flex:1" data-copy="1">Copy link</button></div>
+    <h2>The need</h2><p>${esc(c.problem)}</p>
+    <h2>What the money builds</h2><ul>${c.builds.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <h2>Who benefits</h2><ul>${c.who.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <h2>Who is responsible</h2><p>${esc(c.responsible)}</p>
+    <h2>Supporters (${c.count})</h2>`+
+    list.map(x=>`<div class="toggle"><span><b>${esc(x.name)}</b><br><span class="muted" style="font-size:.85em">${esc(x.ago)}</span></span><b>+${fmt(x.amt)}</b></div>`).join("")+
+    `<p class="muted" style="font-size:.85em">Names are shown only when the supporter agrees. Everyone else appears as Anonymous.</p>
+    <h2>Comments</h2>`+(c.comments.length?c.comments.map(x=>`<div class="card"><b>${esc(x.name)}</b><p style="margin:4px 0 0">${esc(x.text)}</p></div>`).join(""):'<p class="muted">No comments yet.</p>')+
+    `<h2>QR code</h2><p class="muted">For parish notice boards and flyers. Scan to open this campaign.</p><div id="qr" style="background:#fff;display:inline-block;padding:10px;border-radius:12px;border:2px solid var(--line)"></div></div>`+nav(); },
+
+  donate(){ const c=cur(); const amt=getAmt();
+    const demo='<div class="notice"><b>Demonstration only.</b> No money is taken. Nothing you type here is saved or sent.</div>';
+    const err=S.err?`<p style="color:#B3261E;font-weight:700" role="alert">${esc(S.err)}</p>`:"";
+    if(S.step===1) return `<div class="screen fade">${hdr("Choose an amount","campaignDetail")}${demo}<p><b>${esc(c.title)}</b></p>
+      <div class="grid">`+[2000,5000,10000,20000,50000,100000].map(a=>`<button class="opt ${S.amount===a&&!S.other?"sel":""}" style="justify-content:center;margin:0" data-amt="${a}">${fmt(a)}</button>`).join("")+`</div>
+      <h2>Other amount</h2><input type="text" inputmode="numeric" data-f="other" placeholder="Minimum UGX 1,000" value="${esc(S.other)}" aria-label="Other amount in UGX">${err}
+      <button class="btn gold" style="margin-top:14px" data-step="2">Continue to payment</button></div>`+nav();
+    if(S.step===2) return `<div class="screen fade">${hdr("Payment details","donate")}${demo}
+      <div class="card"><b>${fmt(amt)}</b> to ${esc(c.title)}</div>
+      <h2>Phone number</h2><input type="text" inputmode="tel" data-f="phone" placeholder="07XX XXX XXX" value="${esc(S.phone)}" aria-label="Phone number">
+      <h2>Network</h2><select data-f="network" aria-label="Mobile Money network" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink)">`+["MTN Mobile Money","Airtel Money"].map(n=>`<option ${S.network===n?"selected":""}>${n}</option>`).join("")+`</select>
+      <h2>Your name (optional)</h2><input type="text" data-f="name" placeholder="Name" value="${esc(S.name)}" aria-label="Your name">
+      <button class="opt ${S.consent?"sel":""}" style="margin-top:12px" data-consent="1">Show my name on the supporters list: ${S.consent?"Yes":"No (stay anonymous)"}</button>${err}
+      <button class="btn gold" data-step="3">Donate ${fmt(amt)} (demo)</button><button class="btn ghost" style="margin-top:10px" data-step="1">Back</button></div>`+nav();
+    if(S.step===3) return `<div class="screen fade">${hdr("Check your phone","donate")}${demo}
+      <div class="hero"><h1>Waiting for approval</h1><p style="margin:0">In a real donation, a Mobile Money prompt would be sent to ${esc(S.phone)}. You would enter your PIN there.</p></div>
+      <button class="btn gold" data-finish="1">Simulate: PIN entered</button><button class="btn ghost" style="margin-top:10px" data-camp="${c.id}">Cancel</button></div>`+nav();
+    return `<div class="screen fade">${hdr("Thank you","campaignDetail")}${demo}
+      <div class="hero"><h1>Thank you${S.consent&&S.name?", "+esc(S.name):""}</h1><p style="margin:0">Your simulated gift of ${fmt(S.lastAmt)} to ${esc(c.title)} was recorded in this demo.</p></div>
+      <h2>Leave a comment (optional)</h2><input type="text" data-f="comment" placeholder="Write a short message" value="${esc(S.comment)}" aria-label="Comment">
+      ${S.posted?'<p class="muted">Comment added.</p>':'<button class="btn ghost" style="margin-top:10px" data-postc="1">Post comment</button>'}
+      <a class="btn gold" style="margin-top:14px" target="_blank" rel="noopener" href="${waLink(c)}">Share on WhatsApp</a>
+      <button class="btn" style="margin-top:10px" data-camp="${c.id}">Back to campaign</button><p class="muted" style="font-size:.85em;margin-top:10px">Demo totals reset when you reload the page.</p></div>`+nav(); }
+};
+
+
+
+const LANGS=["English","Luganda","Runyoro-Rutooro","Kiswahili"];
+const role = () => C.roles.find(r=>r.id===S.role)||C.roles[0];
+const can = p => role().perms.includes(p);
+const TABS=[["queue","Review queue",["review_doctrine","review_usl","tech_check","publish"]],["submit","Submit content",["submit"]],["teach","Teaching",["teach"]],["feedback","Feedback",["feedback_view"]],["reports","Reports",["reports"]],["share","Share",["distribute"]],["users","Users and roles",["manage_users"]],["audit","Audit log",["audit"]]];
+const tabsFor = () => TABS.filter(t=>t[2].some(can));
+const logA = m => S.audit.unshift({t:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}), who:role().name, m});
+const getTrans = (it,l) => (it.translations&&it.translations[l]) || (l==="English"?it.text:null);
+const chk = (ok,l) => `<span class="badge ${ok?"ok":""}">${l}: ${ok?"done":"pending"}</span> `;
+function adminTab(){
+  const t=S.atab;
+  if(t==="queue") return '<p class="muted">Each item needs signs, doctrine and a technical check before it can be published. Different people do each check.</p>'+
+    S.queue.map(q=>{ const done=q.usl&&q.doctrine&&q.tech; const b=(k,l)=>`<button class="btn ghost small" style="margin:8px 8px 0 0" data-qa="${q.id}:${k}">${l}</button>`;
+      return `<div class="card"><b>${esc(q.title)}</b><br><span class="muted" style="font-size:.9em">${esc(q.type)} &middot; by ${esc(q.by)}</span><br>${chk(q.usl,"Signs")}${chk(q.doctrine,"Doctrine")}${chk(q.tech,"Technical")}${q.published?'<span class="badge ok">Published (demo)</span>':""}${q.flag?`<br><span class="badge">${esc(q.flag)}</span>`:""}<div>`+
+      (can("review_usl")&&!q.usl?b("usl","Confirm signs are accurate"):"")+(can("review_doctrine")&&!q.doctrine?b("doctrine","Confirm doctrine is correct"):"")+(can("tech_check")&&!q.tech?b("tech","Technical check passed"):"")+((can("review_usl")||can("review_doctrine"))&&!q.published?b("changes","Request changes"):"")+(can("publish")&&done&&!q.published?b("publish","Publish"):"")+`</div></div>`; }).join("");
+  if(t==="submit") return `<p class="muted">Add a signed video link and the words for readers. It goes to the review queue.</p>
+    <input type="text" data-f="nTitle" placeholder="Title" value="${esc(S.nTitle)}" aria-label="Title" style="margin-bottom:10px">
+    <select data-f="nCat" aria-label="Category" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink);margin-bottom:10px">`+["Prayers","Scripture","Mass","Sacraments","Catechesis","Dictionary"].map(x=>`<option ${S.nCat===x?"selected":""}>${x}</option>`).join("")+`</select>
+    <input type="text" data-f="nEn" placeholder="Words for readers: English" value="${esc(S.nEn)}" aria-label="English words" style="margin-bottom:10px">
+    <input type="text" data-f="nLg" placeholder="Words for readers: Luganda (optional)" value="${esc(S.nLg)}" aria-label="Luganda words" style="margin-bottom:10px">
+    <button class="btn" data-submit="1">Send for review</button>`+(S.msg?`<p class="muted" role="status" style="margin-top:10px">${esc(S.msg)}</p>`:"");
+  if(t==="teach") return '<p class="muted">Pick lessons for a class. Use only approved content in class once review is complete.</p>'+
+    C.items.map(i=>`<button class="opt ${S.pack.includes(i.id)?"sel":""}" data-pack="${i.id}">${esc(i.title)} ${S.pack.includes(i.id)?"(in pack)":""}</button>`).join("")+`<p><b>${S.pack.length}</b> lessons in your class pack.</p>`+
+    (S.pack.length?`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Class pack from Catholic USL: "+S.pack.map(id=>C.items.find(x=>x.id===id).title).join(", ")+". "+SITE)}">Share pack on WhatsApp</a>`:"");
+  if(t==="feedback") return S.fb.length?'<p class="muted">Corrections and requests saved on this device (demo). In the live app these arrive in a shared inbox.</p>'+S.fb.map(f=>`<div class="card"><span class="badge ${f.type==="Correction"?"":"ok"}">${esc(f.type)}</span> <span class="muted" style="font-size:.85em">${esc(f.who)} &middot; ${esc(f.date)}</span><br><b>${esc(f.lessonTitle)}</b><p style="margin:4px 0 0">${esc(f.msg)}</p></div>`).join(""):'<p class="muted">No feedback yet. Send some from Profile, then Feedback.</p>';
+  if(t==="reports"){ const parishes=new Set(S.acts.map(a=>a.parish.toLowerCase())).size; const people=S.acts.reduce((s,a)=>s+a.n,0);
+    const reviewed=C.items.filter(i=>i.status==="approved"||i.status==="usl-reviewed").length+S.queue.filter(q=>q.published).length;
+    const m=(n,l)=>`<div class="card"><b style="font-size:1.6em">${n}</b><br>${l}</div>`;
+    return '<div class="notice">Totals only. Figures come from what is logged on this device in the demo. The live app will use a shared, access-controlled database.</div><div class="grid">'+m(S.acts.length,"Pilot activities")+m(people,"Participants")+m(parishes,"Participating parishes")+m(reviewed,"Reviewed lessons")+m(S.fb.length,"Feedback received")+m(S.progress.length,"Lessons completed here")+'</div>'+
+    `<h2>Log a pilot activity</h2><select data-f="nAct" aria-label="Activity type" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink);margin-bottom:10px">`+["Training","Parish visit","Feedback session","Content review","Other"].map(x=>`<option ${S.nAct===x?"selected":""}>${x}</option>`).join("")+`</select>
+    <input type="text" data-f="nParish" placeholder="Parish or group" value="${esc(S.nParish)}" aria-label="Parish or group" style="margin-bottom:10px"><input type="text" inputmode="numeric" data-f="nCount" placeholder="Number of participants" value="${esc(S.nCount)}" aria-label="Participants" style="margin-bottom:10px">
+    <button class="btn" data-addact="1">Log activity</button>`+(S.msg?`<p class="muted" role="status" style="margin-top:10px">${esc(S.msg)}</p>`:"")+
+    (S.acts.length?'<h2>Recent activities</h2>'+S.acts.slice(0,8).map(a=>`<div class="toggle"><span><b>${esc(a.type)}</b><br><span class="muted" style="font-size:.9em">${esc(a.parish)} &middot; ${a.n} people</span></span><span class="muted">${esc(a.date)}</span></div>`).join(""):""); }
+  if(t==="share") return `<p>Help your parishes and members find Catholic USL.</p><a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Catholic USL: Catholic prayers and teaching in Ugandan Sign Language. "+SITE)}">Share on WhatsApp</a><button class="btn ghost" style="margin-top:10px" data-copy="1">Copy link</button>`;
+  if(t==="users") return '<p class="muted">Roles are assigned by an administrator. Every change is written to the audit log.</p>'+C.roles.map(r=>`<div class="card"><b>${esc(r.name)}</b> <span class="badge ${r.level==="Super admin"?"":"ok"}">${esc(r.level)}</span><p class="muted" style="margin:6px 0">${esc(r.desc)}</p><span style="font-size:.85em">${r.perms.map(p=>C.permLabels[p]).join("; ")}</span></div>`).join("")+'<button class="btn ghost" data-invite="1">Invite a user (demo)</button>';
+  if(t==="audit") return S.audit.length?S.audit.map(a=>`<div class="toggle"><span><b>${esc(a.who)}</b><br><span class="muted" style="font-size:.9em">${esc(a.m)}</span></span><span class="muted">${esc(a.t)}</span></div>`).join(""):'<p class="muted">No actions yet. Actions you take in this demo appear here.</p>';
+  return "";
+}
+const cur = () => S.camps.find(x=>x.id===S.camp) || S.camps[0];
+const pct = c => Math.min(100, Math.round(c.raised/c.target*100));
+const shareUrl = c => SITE + "#" + c.id;
+const waLink = c => "https://wa.me/?text=" + encodeURIComponent("\u{1F64F} " + c.title + "\n\n" + c.need + "\n\nGoal: " + fmt(c.target) + "\nSee it here: " + shareUrl(c) + "\n\n#CatholicUSL");
+const getAmt = () => S.other ? (parseInt(String(S.other).replace(/\D/g,""),10)||0) : (S.amount||0);
+function drawQR(){ const el=document.getElementById("qr"); if(!el) return; try{ if(window.QRCode){ el.innerHTML=""; new QRCode(el,{text:shareUrl(cur()),width:176,height:176,colorDark:"#02205A",colorLight:"#ffffff"}); } else { el.textContent=shareUrl(cur()); } }catch(e){ el.textContent=shareUrl(cur()); } }
+function render(){ $app.innerHTML = (navigator.onLine===false?'<div class="notice" style="margin:0;border-radius:0;text-align:center" role="status">You are offline. Saved lesson text still works. Videos need internet.</div>':"") + screens[S.screen](); if(S.screen==="campaignDetail") drawQR(); }
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return; const d=t.dataset;
+  if(d.go){ if(d.go==="library"){S.q="";} return go(d.go); }
+  if(d.lang){ S.lang=d.lang; return render(); }
+  if(d.tile){ if(d.to==="library"){ S.cat={Prayers:"Prayers",Scripture:"Scripture",Mass:"Mass",Sacraments:"Sacraments",Catechesis:"Catechesis"}[d.tile]||"All"; S.q=""; } return go(d.to); }
+  if(d.cat){ S.cat=d.cat; return render(); }
+  if(d.item) return go("item",{item:d.item});
+  if(d.fav){ S.fav=S.fav.includes(d.fav)?S.fav.filter(x=>x!==d.fav):[...S.fav,d.fav]; save(); return render(); }
+  if(d.done){ S.progress=S.progress.includes(d.done)?S.progress.filter(x=>x!==d.done):[...S.progress,d.done]; save(); return render(); }
+  if(d.pref){ if(d.pref==="text") S.textSize=S.textSize==="large"?"normal":"large"; else if(d.pref==="low") S.lowData=!S.lowData; else S.contrast=S.contrast==="high"?"normal":"high"; save(); applyPrefs(); return render(); }
+  if(d.role){ S.role=d.role; S.atab=""; return render(); }
+  if(d.tl){ S.tlang=d.tl; return render(); }
+  if(d.atab){ S.atab=d.atab; S.msg=""; return render(); }
+  if(d.qa){ const [id,k]=d.qa.split(":"); const q=S.queue.find(x=>x.id===id); if(!q) return;
+    if(k==="changes"){ if(can("review_usl")||can("review_doctrine")){ q.flag="Changes requested by "+role().name; q.usl=false; q.doctrine=false; q.published=false; logA("Requested changes: "+q.title); } return render(); }
+    const need={usl:"review_usl",doctrine:"review_doctrine",tech:"tech_check",publish:"publish"}[k];
+    if(can(need)){ if(k==="publish"){ if(q.usl&&q.doctrine&&q.tech) q.published=true; } else { q[k]=true; q.flag=""; } logA({usl:"Confirmed signs accurate: ",doctrine:"Confirmed doctrine correct: ",tech:"Technical check passed: ",publish:"Published (demo): "}[k]+q.title); }
+    return render(); }
+  if(d.pack){ S.pack=S.pack.includes(d.pack)?S.pack.filter(x=>x!==d.pack):[...S.pack,d.pack]; return render(); }
+  if(d.submit){ if(!can("submit")) return; if(!S.nTitle.trim()||!S.nEn.trim()){ S.msg="Add a title and the English words."; return render(); }
+    S.queue.unshift({id:"q"+Date.now(),title:S.nTitle.trim(),type:S.nCat+(S.nLg.trim()?" (English + Luganda)":" (English)"),by:role().name,usl:false,doctrine:false,tech:false,published:false}); logA("Submitted for review: "+S.nTitle.trim());
+    S.nTitle="";S.nEn="";S.nLg=""; S.msg="Sent for review (demo). It now appears in the review queue."; return render(); }
+  if(d.invite){ logA("Invited a user (demo)"); S.msg=""; return render(); }
+  if(d.quiz){ const id=d.quiz; const Q=id==="general"?C.quiz:C.items.find(x=>x.id===id).quiz; Object.assign(S,{qz:Q,qFor:id==="general"?null:id,quizI:0,quizScore:0,picked:null,quizDone:false}); if(S.qFor) S.item=S.qFor; return go("quiz"); }
+  if(d.pick){ const Q=S.qz||C.quiz; S.picked=+d.pick; if(S.picked===Q[S.quizI].c) S.quizScore++; return render(); }
+  if(d.next){ const Q=S.qz||C.quiz; S.picked=null; if(S.quizI+1<Q.length) S.quizI++; else { S.quizDone=true; if(S.qFor){ const prev=(S.scores[S.qFor]||{}).best||0; S.scores[S.qFor]={best:Math.max(prev,S.quizScore),total:Q.length}; if(S.quizScore/Q.length>=0.6 && !S.progress.includes(S.qFor)) S.progress.push(S.qFor); save(); } } return render(); }
+  if(d.loadv){ S.loaded[d.loadv]=true; return render(); }
+  if(d.fbt){ S.fbType=d.fbt; return render(); }
+  if(d.fbfor){ S.fbLesson=d.fbfor; S.fbType="Correction"; S.fbSaved=null; return go("feedback"); }
+  if(d.fbnew){ S.fbSaved=null; S.fbMsg=""; return render(); }
+  if(d.fbsave){ if(!S.fbMsg.trim()){ S.err="Please write a short message."; return render(); } S.err="";
+    const it=C.items.find(x=>x.id===S.fbLesson); const f={type:S.fbType,who:S.fbWho,lesson:S.fbLesson,lessonTitle:it?it.title:"General or new content",msg:S.fbMsg.trim(),date:new Date().toLocaleDateString()};
+    S.fb.unshift(f); S.fbSaved=f; S.fbMsg=""; save(); return render(); }
+  if(d.addact){ if(!can("reports")) return; const n=parseInt(String(S.nCount).replace(/\D/g,""),10)||0; if(!S.nParish.trim()){ S.msg="Add the parish or group."; return render(); }
+    S.acts.unshift({type:S.nAct,parish:S.nParish.trim(),n,date:new Date().toLocaleDateString()}); logA("Logged activity: "+S.nAct+" at "+S.nParish.trim()); S.nParish="";S.nCount="";S.msg="Activity logged."; save(); return render(); }
+  if(d.wipe){ try{ localStorage.removeItem("cusl"); }catch(e){} Object.assign(S,{fav:[],progress:[],scores:{},fb:[],acts:[],lowData:false,textSize:"normal",contrast:"normal"}); applyPrefs(); return go("profile"); }
+  if(d.camp) return go("campaignDetail",{camp:d.camp,err:""});
+  if(d.donate) return go("donate",{step:1,amount:null,other:"",phone:"",name:"",consent:false,err:"",comment:"",posted:false});
+  if(d.amt){ S.amount=+d.amt; S.other=""; S.err=""; return render(); }
+  if(d.consent){ S.consent=!S.consent; return render(); }
+  if(d.step){ const n=+d.step;
+    if(n===2 && getAmt()<1000){ S.err="Minimum donation is UGX 1,000."; return render(); }
+    if(n===3 && String(S.phone).replace(/\D/g,"").length<9){ S.err="Enter a valid phone number."; return render(); }
+    S.err=""; S.step=n; if(n===2) S.amount=getAmt(); window.scrollTo(0,0); return render(); }
+  if(d.finish){ const c=cur(), a=getAmt(); c.raised+=a; c.count++; c.supporters.unshift({name:(S.consent&&S.name.trim())?S.name.trim():"Anonymous",amt:a,ago:"just now (demo)"}); S.lastAmt=a; S.step=4; S.posted=false; window.scrollTo(0,0); return render(); }
+  if(d.postc){ const tx=S.comment.trim(); if(tx){ cur().comments.unshift({name:(S.consent&&S.name.trim())?S.name.trim():"Anonymous",text:tx}); S.posted=true; S.comment=""; } return render(); }
+  if(d.copy){ try{ navigator.clipboard.writeText(S.screen==="admin"?SITE:shareUrl(cur())); t.textContent="Link copied"; }catch(e){ t.textContent=shareUrl(cur()); } return; }
+});
+document.addEventListener("input",e=>{
+  const f=e.target.dataset&&e.target.dataset.f; if(f){ S[f]=e.target.value; if(f==="other") S.amount=null; return; }
+  if(e.target.id==="q"){ S.q=e.target.value; const p=e.target.selectionStart; render(); const n=document.getElementById("q"); n.focus(); n.setSelectionRange(p,p); }
+  if(e.target.id==="dq"){ S.dq=e.target.value; const p=e.target.selectionStart; render(); const n=document.getElementById("dq"); n.focus(); n.setSelectionRange(p,p); }
+});
+window.addEventListener&&window.addEventListener("online",render);
+window.addEventListener&&window.addEventListener("offline",render);
+try{ if("serviceWorker" in navigator && location.protocol.indexOf("http")===0 && location.hostname.indexOf("claude")<0) navigator.serviceWorker.register("sw.js"); }catch(e){}
+render();
+</script>
+</body>
+</html>

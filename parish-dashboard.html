@@ -52,7 +52,7 @@
 
   <div class="card blk"><h3>Share the registration link with your parish</h3>
     <p class="small muted">Youth can register themselves, or you can register a whole group at once.</p>
-    <div class="center"><img src="/assets/site-qr.png" alt="QR code to the conference website" style="max-width:180px" onerror="this.style.display='none'"></div><div class="field"><input id="lnk" readonly></div>
+    <div class="field"><input id="lnk" readonly></div>
     <div class="btn-row"><button class="btn btn-navy" id="cp" type="button">Copy link</button><a class="btn btn-gold" id="wa" target="_blank" rel="noopener" href="#">Share on WhatsApp</a><a class="btn btn-ghost dark" href="/register.html#group">Register a group</a></div>
   </div>
 
@@ -62,7 +62,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
-<script src="/assets/payments.js"></script>
 <script>
 (async function () {
   "use strict";
@@ -107,16 +106,9 @@
     }).join("");
     $("contrib").innerHTML = '<div class="g3"><div><b>UGX ' + n(p.due) + "</b><span>Contribution due</span></div><div><b>UGX " + n(p.paid) + "</b><span>Paid</span></div><div><b>UGX " + n(p.balance) + "</b><span>Balance</span></div></div>"
       + '<div class="prog"><div style="width:' + pct + '%"></div></div><p><span class="badge ' + bc(p.status) + '">' + E(p.status || "") + "</span> " + pct + "% of the parish contribution paid</p>"
-      + (p.balance > 0 ? "" : '<div class="alert ok">Your parish contribution is fully paid. Thank you!</div>')
+      + (p.balance > 0 ? '<div class="alert info">Give your contribution to the conference finance team and ask them to record it against <b>' + E(p.parish || "your parish") + "</b>. It will show here once recorded. Contacts: "
+        + HDYC.contacts.map(function (c) { return '<a href="tel:' + c[1] + '">' + E(c[0]) + " " + c[1] + "</a>"; }).join(" · ") + ".</div>" : '<div class="alert ok">Your parish contribution is fully paid. Thank you!</div>')
       + (hist ? '<div class="tbl-wrap"><table><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr>' + hist + "</table></div>" : "");
-  }
-
-  function renderClaims() {
-    var c = D.claims || [], B = HDYC_PAY.bank;
-    var h = '<div class="alert info" style="margin-top:12px">Pay the parish contribution to <b>' + E(B.accName) + "</b>, " + E(B.name) + ", " + E(B.branch) + ", account <b>" + E(B.accNo) + '</b>. Then <a href="/contribute.html">submit the deposit reference</a> so the treasurer can confirm it.</div>';
-    if (c.length) h += '<h4 style="margin:12px 0 6px">Deposit details submitted</h4><div class="tbl-wrap"><table><tr><th>Submitted</th><th>Amount</th><th>Reference</th><th>Status</th></tr>'
-      + c.map(function (x) { return "<tr><td>" + E(new Date(x.at).toLocaleDateString("en-GB")) + "</td><td>UGX " + n(x.amount) + "</td><td>" + E(x.ref) + '</td><td><span class="badge ' + (x.status === "Confirmed" ? "ok" : (x.status === "Rejected" ? "bad" : "warn")) + '">' + E(x.status) + "</span></td></tr>"; }).join("") + "</table></div>";
-    $("contrib").insertAdjacentHTML("beforeend", h);
   }
 
   function filt() {
@@ -126,7 +118,7 @@
     });
   }
   function render() {
-    renderContrib(); renderClaims();
+    renderContrib();
     var P = D.people || [], full = P.filter(function (x) { return x.payment_status === "Paid"; }).length;
     var k = [[n(P.length), "Registered youth"], [n(full), "Paid in full"], [n(P.length - full), "Unpaid or part-paid"], [n(P.filter(function (x) { return x.checked_in; }).length), "Checked in"], ["UGX " + n(sum(P, "balance")), "Outstanding fees"]];
     $("kps").innerHTML = k.map(function (x) { return '<div class="kp"><b>' + E(x[0]) + "</b><span>" + E(x[1]) + "</span></div>"; }).join("");

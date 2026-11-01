@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programme · HDYC 2027</title>
+<meta name="theme-color" content="#0b1f3a">
+<style>
+.dtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:16px 0}
+.dtabs button{flex:0 0 auto;padding:10px 14px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer;font-size:.9rem}
+.dtabs button.on{background:var(--navy);color:#fff}
+.dsec{display:none}.dsec.on{display:block}
+.pi{display:grid;grid-template-columns:110px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.pi.key{border-left-color:var(--gold);background:#fffaf0}
+.pi .t{font-weight:700;color:var(--navy);font-size:.85rem}
+.pi h3{margin:0 0 4px;font-size:1rem}
+.pi p{margin:0 0 4px;font-size:.9rem}
+.pi .r{font-size:.78rem;color:var(--muted)}
+@media(max-width:480px){.pi{grid-template-columns:1fr;gap:4px}}
+@media print{.dtabs,.notice{display:none}.dsec{display:block!important}.pi{break-inside:avoid}}
+</style>
+</head>
+<body data-page="programme">
+<header id="site-header"></header>
+<main class="section"><div class="container" style="max-width:760px">
+  <h1 class="center">Programme</h1>
+  <p class="center muted">Hoima Diocesan Youth Conference 2027 · Mpasaana Parish, Kibaale Vicariate</p>
+  <div class="alert info notice">This is the proposed programme. The organising committee may adjust times and activities, and will announce any changes on this site and in the WhatsApp group.</div>
+  <div class="dtabs" id="tabs"></div>
+  <div id="days"><p class="center muted">Loading programme…</p></div>
+  <div class="btn-row" style="margin-top:18px">
+    <button class="btn btn-ghost dark" id="print" type="button">Print / save programme</button>
+    <a class="btn btn-gold" href="/register.html">Register</a>
+  </div>
+</div></main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  var DAYS = [
+    [1, "Tue 5 Jan", "Tuesday, 5 January 2027", "Arrival, registration and opening Mass"],
+    [2, "Wed 6 Jan", "Wednesday, 6 January 2027", "Formation, health education, financial literacy and cultural gala"],
+    [3, "Thu 7 Jan", "Thursday, 7 January 2027: We Grow & Participate", "Main objective: to deepen the spiritual life of young people, strengthen leadership and synodal participation, build fellowship and create an open space for learning from one another."],
+    [4, "Fri 8 Jan", "Friday, 8 January 2027: We Are Sent", "Bishop’s Day: Holy Mass, climax, awards, commissioning, handover and spiritual renewal."],
+    [5, "Sat 9 Jan", "Saturday, 9 January 2027", "Check-out and closing"]
+  ];
+  var KEY = /Mass|Bishop|Commissioning|Handover|March for Christ|Renewal/i;
+
+  function show(n) {
+    Array.prototype.forEach.call(document.querySelectorAll(".dsec"), function (e) { e.classList.toggle("on", e.id === "d" + n); });
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.classList.toggle("on", +b.dataset.d === n); });
+    history.replaceState(null, "", "#day" + n);
+  }
+
+  $("tabs").innerHTML = DAYS.map(function (d) { return '<button type="button" data-d="' + d[0] + '">' + d[1] + "</button>"; }).join("");
+  $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(+b.dataset.d); });
+  $("print").addEventListener("click", function () { window.print(); });
+
+  if (!HDYC.sb) { $("days").innerHTML = '<div class="alert err">The programme could not load. Please refresh.</div>'; return; }
+
+  HDYC.sb.from("programme_items").select("*").order("day_no").order("sort").then(function (r) {
+    if (r.error || !r.data || !r.data.length) {
+      $("days").innerHTML = '<div class="alert err">The programme could not load. Please refresh the page.</div>'; return;
+    }
+    $("days").innerHTML = DAYS.map(function (d) {
+      var items = r.data.filter(function (x) { return x.day_no === d[0]; });
+      return '<section class="dsec" id="d' + d[0] + '"><h2>' + HDYC.esc(d[2]) + '</h2><p class="muted">' + HDYC.esc(d[3]) + "</p>"
+        + items.map(function (x) {
+          return '<div class="pi' + (KEY.test(x.title) ? " key" : "") + '"><div class="t">' + HDYC.esc(x.start_time) + "</div><div><h3>"
+            + HDYC.esc(x.title) + "</h3>" + (x.details ? "<p>" + HDYC.esc(x.details) + "</p>" : "")
+            + (x.responsible ? '<div class="r">Responsible: ' + HDYC.esc(x.responsible) + "</div>" : "") + "</div></div>";
+        }).join("") + "</section>";
+    }).join("");
+    var start = new Date("2027-01-05T00:00:00+03:00").getTime();
+    var idx = Math.floor((Date.now() - start) / 864e5);
+    var h = /^#day([1-5])$/.exec(location.hash);
+    show(h ? +h[1] : (idx >= 0 && idx < 5 ? idx + 1 : 1));
+  });
+})();
+</script>
+</body>
+</html>

@@ -7,25 +7,33 @@
 <meta name="theme-color" content="#0b1f3a">
 <style>
 .dtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:16px 0}
-.dtabs button{flex:0 0 auto;padding:10px 14px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer;font-size:.9rem}
+.dtabs button{flex:0 0 auto;padding:8px 12px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer;font-size:.88rem;text-align:center}
+.dtabs button small{display:block;font-weight:500;font-size:.68rem}
 .dtabs button.on{background:var(--navy);color:#fff}
 .dsec{display:none}.dsec.on{display:block}
-.pi{display:grid;grid-template-columns:110px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.sec{margin:22px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--gold);font-size:1.05rem}
+.note{font-style:italic;color:var(--muted);font-size:.9rem;margin:0 0 10px}
+.pi{display:grid;grid-template-columns:116px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .pi.key{border-left-color:var(--gold);background:#fffaf0}
 .pi .t{font-weight:700;color:var(--navy);font-size:.85rem}
 .pi h3{margin:0 0 4px;font-size:1rem}
 .pi p{margin:0 0 4px;font-size:.9rem}
 .pi .r{font-size:.78rem;color:var(--muted)}
+.obj{background:#e6eefb;border-radius:10px;padding:10px 12px;font-size:.9rem;margin:8px 0}
+.emph{text-align:center;font-weight:700;color:var(--navy);margin-top:14px}
 @media(max-width:480px){.pi{grid-template-columns:1fr;gap:4px}}
-@media print{.dtabs,.notice{display:none}.dsec{display:block!important}.pi{break-inside:avoid}}
+@media print{.dtabs,.notice,.btn-row{display:none}.dsec{display:block!important}.pi{break-inside:avoid}}
 </style>
 </head>
 <body data-page="programme">
 <header id="site-header"></header>
-<main class="section"><div class="container" style="max-width:760px">
+<main class="section"><div class="container" style="max-width:780px">
   <h1 class="center">Programme</h1>
   <p class="center muted">Hoima Diocesan Youth Conference 2027 · Mpasaana Parish, Kibaale Vicariate</p>
-  <div class="alert info notice">This is the proposed programme. The organising committee may adjust times and activities, and will announce any changes on this site and in the WhatsApp group.</div>
+  <p class="center"><span class="pill" style="background:#fff7de;color:var(--navy);border-color:var(--gold)">Climax: Saturday 9 January · Bishop’s Mass 10:00 AM</span></p>
+  <div class="alert info notice">Times may be adjusted by the organising committee. Any changes will be announced on this site and in the WhatsApp group.</div>
+  <details class="card" style="margin-bottom:6px"><summary>Holy Masses &amp; choirs at a glance</summary>
+    <div class="tbl-wrap" style="margin-top:10px"><table id="masses"></table></div></details>
   <div class="dtabs" id="tabs"></div>
   <div id="days"><p class="center muted">Loading programme…</p></div>
   <div class="btn-row" style="margin-top:18px">
@@ -41,22 +49,41 @@
 (function () {
   "use strict";
   var $ = function (i) { return document.getElementById(i); };
+  var E = HDYC.esc;
   var DAYS = [
-    [1, "Tue 5 Jan", "Tuesday, 5 January 2027", "Arrival, registration and opening Mass"],
-    [2, "Wed 6 Jan", "Wednesday, 6 January 2027", "Formation, health education, financial literacy and cultural gala"],
-    [3, "Thu 7 Jan", "Thursday, 7 January 2027: We Grow & Participate", "Main objective: to deepen the spiritual life of young people, strengthen leadership and synodal participation, build fellowship and create an open space for learning from one another."],
-    [4, "Fri 8 Jan", "Friday, 8 January 2027: We Are Sent", "Bishop’s Day: Holy Mass, climax, awards, commissioning, handover and spiritual renewal."],
-    [5, "Sat 9 Jan", "Saturday, 9 January 2027", "Check-out and closing"]
+    [1, "Tue 5 Jan", "We Come Together", "Tuesday, 5 January 2027", "Arrival • Belonging • Prayer • Preparation",
+      "Main objective: to receive all delegates, create a welcoming environment, allow participants to settle in, establish the conference atmosphere and begin the DYC journey in prayer.",
+      "“We have come together as one diocesan youth family.”"],
+    [2, "Wed 6 Jan", "We Learn", "Wednesday, 6 January 2027", "Faith • Health • Financial Literacy • Culture",
+      "Main objective: to provide practical formation addressing the spiritual, physical, emotional and economic wellbeing of young people while celebrating their talents and cultural diversity.", ""],
+    [3, "Thu 7 Jan", "We Grow & Participate", "Thursday, 7 January 2027", "Spirituality • Leadership • Synodality • Games • Open Dialogue",
+      "Main objective: to deepen the spiritual life of young people, strengthen leadership and synodal participation, build fellowship and create an open space for learning from one another.", ""],
+    [4, "Fri 8 Jan", "We Connect & Witness", "Friday, 8 January 2027", "Mass • Group Discussions • March for Christ • Recreation • Candle Lighting • Spiritual Deliverance",
+      "Main objective: to build connection among young people in similar life situations, take our faith to the streets, and end the day in light, teaching and spiritual renewal.", ""],
+    [5, "Sat 9 Jan", "We Are Sent", "Saturday, 9 January 2027", "Bishop’s Day • Holy Mass • Message • Commissioning • Awards • Icon Handover • Departure",
+      "Main objective: the principal climax of DYC 2027. The Bishop’s presence gives the day a clear spiritual and pastoral character.",
+      "“Go forth with courage. Return to your communities and live what you have learned.”"]
   ];
-  var KEY = /Mass|Bishop|Commissioning|Handover|March for Christ|Renewal/i;
+  var MASSES = [
+    ["Tue", "6:00–7:00 PM", "Opening Holy Mass", "Parish Priest / Parish Youth Chaplain", "Youth Leaders of Kibaale Vicariate"],
+    ["Wed", "9:00–10:30 AM", "Holy Mass & Opening of DYC 2027", "Episcopal Vicar", "Kibaale Vicariate"],
+    ["Thu", "8:30–9:30 AM", "Holy Mass", "Pastoral Coordinator, Kibaale Vicariate", "Kagadi Vicariate"],
+    ["Fri", "8:30–9:30 AM", "Holy Mass", "Vicar General", "Hoima Vicariate"],
+    ["Sat", "10:00 AM–12:00 PM", "Solemn DYC Holy Mass", "Lord Bishop", "Kibaale Vicariate Youth Choir"]
+  ];
+  var KEY = /Mass|Bishop|Commissioning|Handover|March for Christ|Candle|Deliverance/i;
+
+  $("masses").innerHTML = "<tr><th>Day</th><th>Time</th><th>Holy Mass</th><th>Celebrant</th><th>Choir</th></tr>"
+    + MASSES.map(function (m) { return "<tr>" + m.map(function (c) { return "<td>" + E(c) + "</td>"; }).join("") + "</tr>"; }).join("");
 
   function show(n) {
     Array.prototype.forEach.call(document.querySelectorAll(".dsec"), function (e) { e.classList.toggle("on", e.id === "d" + n); });
     Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.classList.toggle("on", +b.dataset.d === n); });
     history.replaceState(null, "", "#day" + n);
   }
-
-  $("tabs").innerHTML = DAYS.map(function (d) { return '<button type="button" data-d="' + d[0] + '">' + d[1] + "</button>"; }).join("");
+  $("tabs").innerHTML = DAYS.map(function (d) {
+    return '<button type="button" data-d="' + d[0] + '">' + d[1] + "<small>" + E(d[2]) + "</small></button>";
+  }).join("");
   $("tabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(+b.dataset.d); });
   $("print").addEventListener("click", function () { window.print(); });
 
@@ -67,16 +94,19 @@
       $("days").innerHTML = '<div class="alert err">The programme could not load. Please refresh the page.</div>'; return;
     }
     $("days").innerHTML = DAYS.map(function (d) {
-      var items = r.data.filter(function (x) { return x.day_no === d[0]; });
-      return '<section class="dsec" id="d' + d[0] + '"><h2>' + HDYC.esc(d[2]) + '</h2><p class="muted">' + HDYC.esc(d[3]) + "</p>"
-        + items.map(function (x) {
-          return '<div class="pi' + (KEY.test(x.title) ? " key" : "") + '"><div class="t">' + HDYC.esc(x.start_time) + "</div><div><h3>"
-            + HDYC.esc(x.title) + "</h3>" + (x.details ? "<p>" + HDYC.esc(x.details) + "</p>" : "")
-            + (x.responsible ? '<div class="r">Responsible: ' + HDYC.esc(x.responsible) + "</div>" : "") + "</div></div>";
-        }).join("") + "</section>";
+      var html = '<section class="dsec" id="d' + d[0] + '"><h2>' + E(d[3]) + "</h2><p><b>" + E(d[2].toUpperCase()) + "</b> · " + E(d[4]) + '</p><div class="obj">' + E(d[5]) + "</div>";
+      var cur = "__";
+      r.data.filter(function (x) { return x.day_no === d[0]; }).forEach(function (x) {
+        var s = x.section || "";
+        if (s !== cur) { cur = s; if (s) html += '<h3 class="sec">' + E(s) + "</h3>"; }
+        if (!x.start_time) { html += '<p class="note">' + E(x.title) + "</p>"; return; }
+        var resp = x.responsible ? (/^Suggested/.test(x.responsible) ? x.responsible : "Responsible: " + x.responsible) : "";
+        html += '<div class="pi' + (KEY.test(x.title) ? " key" : "") + '"><div class="t">' + E(x.start_time) + "</div><div><h3>" + E(x.title) + "</h3>"
+          + (x.details ? "<p>" + E(x.details) + "</p>" : "") + (resp ? '<div class="r">' + E(resp) + "</div>" : "") + "</div></div>";
+      });
+      return html + (d[6] ? '<p class="emph">' + E(d[6]) + "</p>" : "") + "</section>";
     }).join("");
-    var start = new Date("2027-01-05T00:00:00+03:00").getTime();
-    var idx = Math.floor((Date.now() - start) / 864e5);
+    var idx = Math.floor((Date.now() - new Date("2027-01-05T00:00:00+03:00").getTime()) / 864e5);
     var h = /^#day([1-5])$/.exec(location.hash);
     show(h ? +h[1] : (idx >= 0 && idx < 5 ? idx + 1 : 1));
   });

@@ -262,3 +262,38 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
 })();
+// Add this to the HDYC object in site.js
+HDYC.setupNotifications = function(userId) {
+  if (!HDYC.sb) return;
+
+  // Create the bell UI (simplified)
+  const bell = document.createElement('div');
+  bell.id = 'notif-bell';
+  bell.innerHTML = '🔔 <span id="notif-badge" style="display:none;background:red;color:white;border-radius:50%;padding:2px 6px;font-size:12px;">0</span>';
+  bell.style.cssText = 'position:fixed;top:70px;right:20px;font-size:24px;cursor:pointer;z-index:100;';
+  document.body.appendChild(bell);
+
+  // Listen for new notifications
+  const channel = HDYC.sb.channel('notifications-channel')
+    .on('postgres_changes', 
+      { event: 'INSERT', schema: 'public', table: 'notifications' },
+      (payload) => {
+        const n = payload.new;
+        // Check if it's for everyone or specifically for this user
+        if (n.user_id === null || n.user_id === userId) {
+          const badge = document.getElementById('notif-badge');
+          let count = parseInt(badge.textContent) + 1;
+          badge.textContent = count;
+          badge.style.display = 'inline-block';
+          HDYC.toast(`New: ${n.title}`, 'info');
+        }
+      }
+    )
+    .subscribe();
+
+  // Click to clear badge (simplified logic)
+  bell.onclick = () => {
+    document.getElementById('notif-badge').style.display = 'none';
+    document.getElementById('notif-badge').textContent = '0';
+  };
+};

@@ -1,4 +1,4 @@
-/* HDYC 2027 — PAYMENT DETAILS (assets/payments.js). Edit here and every page updates. */
+/* HDYC 2027 — PAYMENT DETAILS (assets/payments.js) */
 window.HDYC_PAY = {
   recipient: "Atuhairwe Harriet — Treasurer",
   mobile: [

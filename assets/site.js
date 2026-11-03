@@ -86,9 +86,9 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
 .ticker-in{display:inline-block;padding-left:100%;animation:scroll 30s linear infinite;white-space:nowrap}
 @keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .hidden{display:none!important}
-#install-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:95;background:#0b1f3a;color:#fff;border:2px solid #c9a227;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:.9rem}
-#install-bar .ibtn{background:#c9a227;color:#0b1f3a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
-#install-bar .ix{background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
+#install-bar{position:fixed;left:10px;right:10px;top:72px;z-index:95;background:#0b1f3a;color:#fff;border:2px solid #c9a227;border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:.8rem}
+#install-bar .ibtn{background:#c9a227;color:#0b1f3a;border:0;border-radius:6px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:.78rem}
+#install-bar .ix{background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer;padding:0 4px;line-height:1}
 @media print{.hd,.ft,.btn,#toast,.fab,.noprint,#install-bar{display:none!important}body{background:#fff}}
 `;
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);

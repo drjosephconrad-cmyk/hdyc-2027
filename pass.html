@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Portal · HDYC 2027</title>
+<meta name="robots" content="noindex">
+<style>
+.hero2{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;border-radius:var(--radius);padding:20px;text-align:center}
+.hero2 h1{color:#fff;font-size:1.5rem;margin:0 0 4px}
+.refbox{font-size:1.4rem;font-weight:800;color:var(--navy);background:#fff7de;border:2px dashed var(--gold);border-radius:12px;padding:12px;text-align:center;word-break:break-all;margin:10px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.g3 div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.g3 b{display:block;font-size:1.05rem;color:var(--navy)}
+.g3 span{font-size:.72rem;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;text-decoration:none;color:var(--navy);font-weight:600;font-size:.9rem}
+.tile span{display:block;font-size:1.4rem}
+.mo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mo b{font-size:1.1rem;color:var(--navy)}
+.sbtn{padding:6px 10px;border:0;border-radius:8px;font-weight:700;font-size:.76rem;cursor:pointer;background:var(--navy);color:#fff}
+.blk{margin-top:14px}
+</style>
+</head>
+<body data-page="pass">
+<header id="site-header"></header>
+<main class="section"><div class="container" style="max-width:720px">
+<div id="msg"></div>
+<form class="card hidden" id="f-l" autocomplete="off">
+<h2>My Portal</h2>
+<p class="small muted">Enter your registration number and phone number.</p>
+<div class="field"><label>Registration Number</label><input id="l-ref" placeholder="HDYC27-I-0001" autocapitalize="characters"></div>
+<div class="field"><label>Phone</label><input id="l-phone" type="tel" placeholder="07XXXXXXXX"></div>
+<button class="btn btn-gold btn-block" type="submit">Open Portal</button>
+<p class="small muted center" style="margin:12px 0 0">Not registered? <a href="/register.html">Register</a></p>
+</form>
+<div id="portal" class="hidden"></div>
+</div></main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(i){return document.getElementById(i);};
+var ref = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
+var phone = ""; try { phone = sessionStorage.getItem("hdyc_phone") || ""; } catch(x){}
+
+function msg(t,c){$("msg").innerHTML = t ? '<div class="alert ' + (c||"err") + '">' + HDYC.esc(t) + "</div>" : "";}
+function n(v){return Number(v||0).toLocaleString("en-UG");}
+function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
+
+function showLookup(){
+  $("f-l").classList.remove("hidden");
+  if (ref) $("l-ref").value = ref;
+  if (phone) $("l-phone").value = phone;
+}
+$("f-l").onsubmit = function(e){
+  e.preventDefault();
+  var r = $("l-ref").value.trim().toUpperCase(), p = $("l-phone").value.trim();
+  if (!r || p.replace(/[^0-9]/g,"").length < 9) return msg("Enter both fields.");
+  try { sessionStorage.setItem("hdyc_phone", p); } catch(x){}
+  location.href = "/pass.html?ref=" + encodeURIComponent(r);
+};
+
+function drawQR(canvas, text, size){
+  var q = qrcode(0, "M"); q.addData(text); q.make();
+  var cnt = q.getModuleCount(), cell = Math.max(2, Math.floor(size / cnt)), tot = cell * cnt;
+  canvas.width = tot; canvas.height = tot;
+  var g = canvas.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, tot, tot); g.fillStyle = "#000";
+  for (var r = 0; r < cnt; r++) for (var k = 0; k < cnt; k++) if (q.isDark(r,k)) g.fillRect(k*cell, r*cell, cell, cell);
+}
+
+async function load(){
+  if (!HDYC.sb) { msg("Database not connected."); showLookup(); return; }
+  var r = await HDYC.sb.rpc("get_portal", { p_reg: ref, p_phone: phone });
+  if (r.error) { msg(r.error.message); showLookup(); return; }
+  if (!r.data) { msg("Registration not found. Check both fields."); showLookup(); return; }
+  render(r.data);
+}
+
+function render(d){
+  var bal = Number(d.balance) || 0;
+  var qrText = d.qr_token ? "HDYC27:" + d.qr_token : d.reg_number;
+  var tiles = [
+    ["📖","Programme","/programme.html"],["📍","Venue","/venue.html"],
+    ["🙏","Donate","/donate.html"],["💬","WhatsApp", HDYC.whatsapp],
+    ["ℹ️","About","/about.html"],["❓","FAQs","/faqs.html"]
+  ];
+  $("portal").classList.remove("hidden");
+  $("portal").innerHTML = 
+    '<div class="hero2"><div class="sub" style="color:#e2bd4a;font-size:.9rem">Welcome</div><h1>' + HDYC.esc(d.full_name) + '</h1><div>DYC 2027 · Mpasaana</div></div>'
+    + '<div class="card center" style="margin-top:14px"><h3>My Pass</h3><canvas id="qr" style="max-width:100%;width:240px;height:240px;image-rendering:pixelated"></canvas>'
+    + '<div class="refbox">' + HDYC.esc(d.reg_number) + '</div>'
+    + '<h2 style="margin:0">' + HDYC.esc(d.full_name) + '</h2><p class="muted">' + HDYC.esc(d.parish||"") + '</p>'
+    + '<p><span class="badge ' + bc(d.payment_status) + '">' + HDYC.esc(d.payment_status) + '</span> '
+    + '<span class="badge ' + (d.checked_in ? "ok" : "warn") + '">' + (d.checked_in ? "Checked in" : "Not checked in") + '</span></p>'
+    + '<button class="btn btn-gold" onclick="window.print()">Print Pass</button></div>'
+    + (bal > 0 ? '<div class="alert info" style="margin-top:14px"><b>Balance due: ' + HDYC.fmtUGX(bal) + '</b><br>Pay: Airtel 0700 990 520 or MTN 0774 120 957 (Atuhairwe Harriet — Treasurer)</div>' : '<div class="alert ok" style="margin-top:14px">✅ Fully paid. Thank you!</div>')
+    + '<div class="card" style="margin-top:14px"><h3>Where I Sleep</h3><p>' + (d.hostel ? '<b>' + HDYC.esc(d.hostel) + '</b>' + (d.room ? " · Room " + HDYC.esc(d.room) : "") : '<span class="muted">Not assigned yet</span>') + '</p></div>'
+    + '<div class="card" style="margin-top:14px"><h3>Payment Summary</h3><div class="g3"><div><b>UGX ' + n(d.fee) + '</b><span>Fee</span></div><div><b>UGX ' + n(d.paid) + '</b><span>Paid</span></div><div><b>UGX ' + n(bal) + '</b><span>Balance</span></div></div>'
+    + (bal > 0 ? '<div style="margin-top:12px"><label class="small" style="font-weight:600">Submit Transaction ID</label><input id="c-t" placeholder="From payment message" style="margin-top:6px"><input id="c-amt" type="number" value="' + bal + '" style="margin-top:6px"><select id="c-m" style="margin-top:6px"><option>Airtel Money</option><option>MTN Mobile Money</option></select><button class="btn btn-gold btn-block" id="c-go" style="margin-top:8px" type="button">Submit Payment</button></div>' : "")
+    + '</div>'
+    + '<div class="card" style="margin-top:14px"><h3>Explore</h3><div class="tiles">' + tiles.map(function(t){ return '<a class="tile" href="' + t[2] + '"' + (t[2].indexOf("http")===0?' target="_blank" rel="noopener"':"") + '><span>' + t[0] + '</span>' + t[1] + '</a>'; }).join("") + '</div></div>'
+    + '<div class="btn-row" style="margin-top:14px"><button class="btn btn-ghost dark" onclick="try{sessionStorage.removeItem(\'hdyc_phone\')}catch(e){};location.href=\'/signin.html\'">Sign Out</button></div>';
+  drawQR($("qr"), qrText, 240);
+  if ($("c-go")) $("c-go").onclick = async function(){
+    var amt = parseInt($("c-amt").value, 10), txn = $("c-t").value.trim();
+    if (!(amt > 0)) return msg("Enter amount.");
+    if (txn.length < 6) return msg("Enter full transaction ID.");
+    var r = await HDYC.sb.rpc("submit_payment_claim", { p_reg: ref, p_phone: phone, p_amount: amt, p_method: $("c-m").value, p_txn: txn, p_note: null });
+    if (r.error) return msg(r.error.message);
+    msg("Payment submitted. The treasurer will confirm it.", "ok");
+    setTimeout(load, 2000);
+  };
+}
+
+if (!ref || !phone) { showLookup(); return; }
+load();
+})();
+</script>
+</body>
+</html>

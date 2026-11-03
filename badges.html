@@ -8,6 +8,8 @@
 <style>
 .mrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 .sbtn{padding:6px 12px;border:0;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;background:var(--navy);color:#fff}
+.sbtn.g{background:var(--gold);color:var(--navy)}
+.sbtn.dis{background:#ccc;cursor:not-allowed}
 #sheet{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
 .pb{padding:4mm;border:1px dashed #999;background:#fff;text-align:center;font-family:Arial;page-break-after:always;width:70mm}
 .pb h3{margin:0;font-size:14pt}
@@ -19,6 +21,8 @@
 <header id="site-header"></header>
 <main class="section"><div class="container" style="max-width:760px">
 <h1>Badges</h1>
+<div class="alert info noprint">⚠️ <b>Rule:</b> Badges can only be printed for participants who have fully paid.</div>
+
 <div class="card noprint">
 <div class="field"><input id="q" placeholder="Search name or reg number"></div>
 <div id="res"></div>
@@ -69,7 +73,13 @@ $("q").oninput = function(){
     if (q.length < 2) { $("res").innerHTML = ""; return; }
     var r = await HDYC.sb.rpc("badge_search", { p_q: q });
     if (!r.data) { $("res").innerHTML = '<p class="small muted">No matches.</p>'; return; }
-    $("res").innerHTML = r.data.map(function(x){ return '<div class="mrow"><div><b>'+HDYC.esc(x.full_name)+'</b> <span class="small muted">'+HDYC.esc(x.reg_number)+'</span></div><button class="sbtn" data-add="'+HDYC.esc(x.reg_number)+'">Add</button></div>'; }).join("");
+    $("res").innerHTML = r.data.map(function(x){ 
+      var isPaid = x.payment_status === 'Paid';
+      var badge = isPaid ? '<span class="badge ok" style="margin-left:8px">Paid</span>' : '<span class="badge bad" style="margin-left:8px">Unpaid</span>';
+      return '<div class="mrow"><div><b>'+HDYC.esc(x.full_name)+'</b> <span class="small muted">'+HDYC.esc(x.reg_number)+'</span>'+badge+'</div>'
+        + '<button class="sbtn ' + (isPaid ? '' : 'dis') + '" data-add="'+HDYC.esc(x.reg_number)+'" ' + (isPaid ? '' : 'disabled') + '>' + (isPaid ? 'Add' : 'Blocked') + '</button></div>'; 
+    }).join("");
+    
     $("res").querySelectorAll("[data-add]").forEach(function(b){
       b.onclick = function(){
         var reg = b.dataset.add;

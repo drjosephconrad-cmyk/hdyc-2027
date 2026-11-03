@@ -1,4 +1,4 @@
-/* HDYC 2027 — Shared Core (assets/site.js) */
+/* HDYC 2027 — Shared Core with PWA Install (assets/site.js) */
 (function () {
   "use strict";
   var SUPABASE_URL = "https://llzykehvmyigfvyxezkl.supabase.co";
@@ -86,21 +86,94 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
 .ticker-in{display:inline-block;padding-left:100%;animation:scroll 30s linear infinite;white-space:nowrap}
 @keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .hidden{display:none!important}
-@media print{.hd,.ft,.btn,#toast,.fab,.noprint{display:none!important}body{background:#fff}}
+#install-bar{position:fixed;left:10px;right:10px;bottom:10px;z-index:95;background:#0b1f3a;color:#fff;border:2px solid #c9a227;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:.9rem}
+#install-bar .ibtn{background:#c9a227;color:#0b1f3a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+#install-bar .ix{background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
+@media print{.hd,.ft,.btn,#toast,.fab,.noprint,#install-bar{display:none!important}body{background:#fff}}
 `;
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
   var fav = document.createElement("link"); fav.rel = "icon"; fav.href = "/assets/favicon.png"; document.head.appendChild(fav);
+  var appleIcon = document.createElement("link"); appleIcon.rel = "apple-touch-icon"; appleIcon.href = "/assets/icon-192.png"; document.head.appendChild(appleIcon);
   var mf = document.createElement("link"); mf.rel = "manifest"; mf.href = "/manifest.webmanifest"; document.head.appendChild(mf);
-  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function(){}); });
+
+  // Register Service Worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
 
   var HDYC = (window.HDYC = {});
   HDYC.sb = null;
   if (window.supabase) HDYC.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
   HDYC.contacts = CONTACTS;
   HDYC.whatsapp = WHATSAPP;
   HDYC.eventStart = EVENT_START;
+
+  // ===== PWA INSTALL =====
+  var deferredPrompt = null;
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  }
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  function hideInstallBar() { var b = document.getElementById("install-bar"); if (b) b.remove(); }
+
+  function showInstallBar() {
+    if (isStandalone() || document.getElementById("install-bar")) return;
+    try { var t = +localStorage.getItem("hdyc_inst_dismiss") || 0; if (Date.now() - t < 14 * 864e5) return; } catch (e) {}
+    var bar = document.createElement("div");
+    bar.id = "install-bar";
+    bar.innerHTML = '<span style="flex:1">📲 Install the <b>DYC 2027</b> app on your phone</span>'
+      + '<button class="ibtn" id="ibtn">' + (deferredPrompt ? "Install" : "How") + '</button>'
+      + '<button class="ix" id="ix" aria-label="Close">×</button>';
+    document.body.appendChild(bar);
+    document.getElementById("ibtn").onclick = function () { HDYC.install(); };
+    document.getElementById("ix").onclick = function () {
+      try { localStorage.setItem("hdyc_inst_dismiss", String(Date.now())); } catch (e) {}
+      hideInstallBar();
+    };
+  }
+
+  function helpInstallModal() {
+    var m = document.createElement("div");
+    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px";
+    var steps = isIOS
+      ? "<ol style='padding-left:20px;line-height:1.8'><li>Open this site in <b>Safari</b>.</li><li>Tap the <b>Share</b> button <span style='display:inline-block;border:1px solid #888;border-radius:6px;padding:1px 6px;font-size:.9em'>⬆</span> (square with an arrow).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>"
+      : "<ol style='padding-left:20px;line-height:1.8'><li>Open this site in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Choose <b>Install app</b> (or <b>Add to Home screen</b>).</li><li>Tap <b>Install</b>.</li></ol>";
+    m.innerHTML = "<div style='background:#fff;color:#1b2433;border-radius:16px;padding:22px;max-width:400px;width:100%'><h3 style='margin:0 0 8px;color:#0b1f3a'>📲 Install DYC 2027</h3><p style='margin:0 0 10px'>Add the conference app to your home screen for one-tap access and offline pass viewing.</p>" + steps
+      + "<button style='width:100%;background:#0b1f3a;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;margin-top:8px'>Got it</button></div>";
+    m.onclick = function (e) { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); };
+    document.body.appendChild(m);
+  }
+
+  HDYC.install = async function () {
+    if (isStandalone()) return HDYC.toast("The app is already installed.", "ok");
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch (e) {}
+      deferredPrompt = null;
+      hideInstallBar();
+      return;
+    }
+    helpInstallModal();
+  };
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBar();
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    hideInstallBar();
+    if (window.HDYC) HDYC.toast("🎉 App installed successfully!", "ok");
+  });
+
+  // Show install bar after 8 seconds on mobile (iOS or if no prompt fired)
+  if (!isStandalone() && (isIOS || /mobile|android/i.test(navigator.userAgent))) {
+    setTimeout(function () { if (!deferredPrompt) showInstallBar(); }, 8000);
+  }
+
+  // ===== HELPERS =====
   HDYC.esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   HDYC.fmtUGX = function (n) { return "UGX " + Number(n || 0).toLocaleString("en-UG"); };
   HDYC.fmtDates = function (s) {
@@ -163,17 +236,21 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
       f.className = "ft";
       f.innerHTML = '<div class="container"><div class="cols"><div><div class="ft-logos"><img src="' + LOGO_DYC + '" alt="DYC" onerror="this.style.display=\'none\'"><img src="' + LOGO_YOUTH + '" alt="Youth" onerror="this.style.display=\'none\'"></div>'
         + '<h4>Hoima Diocesan Youth Conference 2027</h4><p id="ft-theme"></p><p id="ft-when"></p></div>'
-        + '<div><h4>Quick Links</h4><a href="/register.html">Register</a><a href="/pass.html">My Portal</a><a href="/donate.html">Donate</a><a href="/contribute.html">Parish Contribution</a><a href="/sponsors.html">Sponsors</a><a href="/programme.html">Programme</a><a href="/faqs.html">FAQs</a><a href="/privacy.html">Privacy</a></div>'
+        + '<div><h4>Quick Links</h4><a href="/register.html">Register</a><a href="/pass.html">My Portal</a><a href="/donate.html">Donate</a><a href="/contribute.html">Parish Contribution</a><a href="/sponsors.html">Sponsors</a><a href="/programme.html">Programme</a><a href="/faqs.html">FAQs</a><a href="/privacy.html">Privacy</a><a href="#" id="ft-install">📲 Install the app</a></div>'
         + '<div><h4>Contact</h4>' + CONTACTS.map(function (c) { return '<a href="tel:' + c[1] + '">📞 ' + c[0] + ": " + c[1] + "</a>"; }).join("")
         + '<a class="wa" href="' + WHATSAPP + '" target="_blank" rel="noopener">💬 WhatsApp Group</a></div></div>'
         + '<div class="copy">© 2027 Hoima Catholic Diocese Youth Office</div></div>';
+      var ftInst = document.getElementById("ft-install");
+      if (ftInst) {
+        if (isStandalone()) ftInst.style.display = "none";
+        else ftInst.addEventListener("click", function (e) { e.preventDefault(); HDYC.install(); });
+      }
       HDYC.getSettings().then(function (s) {
         var t = document.getElementById("ft-theme"), w = document.getElementById("ft-when");
         if (t) t.textContent = "“" + s.theme + "” — " + s.bible_verse;
         if (w) w.textContent = HDYC.fmtDates(s) + " · " + s.venue;
       });
     }
-    // Floating WhatsApp
     if (!document.querySelector(".fab")) {
       var fab = document.createElement("a");
       fab.className = "fab"; fab.href = WHATSAPP; fab.target = "_blank"; fab.rel = "noopener"; fab.title = "Chat on WhatsApp"; fab.textContent = "💬";

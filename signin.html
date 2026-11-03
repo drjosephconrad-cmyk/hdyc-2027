@@ -60,25 +60,27 @@ $("f-p").onsubmit = function(e){
   location.href = "/pass.html?ref=" + encodeURIComponent(ref);
 };
 
-$("f-s").onsubmit = async function(e){
-  e.preventDefault();
-  if (!HDYC.sb) return msg("Database not connected.");
-  var em = $("s-email").value.trim(), pw = $("s-pass").value;
-  if (!em || !pw) return msg("Enter email and password.");
-  var b = $("s-btn"); b.disabled = true; b.textContent = "Signing in…";
-  var r = await HDYC.sb.auth.signInWithPassword({ email: em, password: pw });
-  b.disabled = false; b.textContent = "Sign In";
-  if (r.error) return msg("Wrong credentials.");
-  var t = await HDYC.sb.from("team_members").select("user_id").limit(1);
-  if (t.data && t.data.length) return location.href = "/dashboard.html";
-  var g = await HDYC.sb.from("gate_staff").select("user_id").limit(1);
-  if (g.data && g.data.length) return location.href = "/scan.html";
-  var p = await HDYC.sb.from("parish_accounts").select("parish_id").limit(1);
-  if (p.data && p.data.length) return location.href = "/parish-dashboard.html";
+$("f-s").onsubmit = async function route(quiet) {
+  var s = await HDYC.sb.auth.getSession();
+  if (!s.data.session) return;
+  var uid = s.data.session.user.id;
+  
+  // Check team membership (RLS now allows us to read our own row)
+  var t = await HDYC.sb.from("team_members").select("user_id, role").eq("user_id", uid).limit(1);
+  if (t.data && t.data.length) { location.href = "/dashboard.html"; return; }
+  
+  // Check parish account
+  var p = await HDYC.sb.from("parish_accounts").select("parish_id").eq("user_id", uid).limit(1);
+  if (p.data && p.data.length) { location.href = "/parish-dashboard.html"; return; }
+  
+  // Check gate staff
+  var g = await HDYC.sb.from("gate_staff").select("user_id").eq("user_id", uid).limit(1);
+  if (g.data && g.data.length) { location.href = "/scan.html"; return; }
+  
   await HDYC.sb.auth.signOut();
-  tab("s"); msg("Account not linked. Contact the conference team.");
-};
-
+  tab("s");
+  msg("This account is not linked to a parish, the gate team or the conference team yet. Please contact the conference team.");
+}
 if (HDYC.sb) {
   HDYC.sb.auth.getSession().then(async function(s){
     if (!s.data.session) return;

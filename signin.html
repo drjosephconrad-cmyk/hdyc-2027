@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign In · HDYC 2027</title>
+<meta name="theme-color" content="#0b1f3a">
+<style>
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:12px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+</style>
+</head>
+<body data-page="signin">
+<header id="site-header"></header>
+<main class="section"><div class="container" style="max-width:480px">
+<h1 class="center">Sign In</h1>
+<div id="msg"></div>
+<div class="tabs"><button id="t-p" class="on" type="button">Participant</button><button id="t-s" type="button">Team</button></div>
+
+<form class="card" id="f-p" autocomplete="off">
+<h3>Open My Portal</h3>
+<p class="small muted">Use your registration number and phone number.</p>
+<div class="field"><label>Registration Number</label><input id="p-ref" placeholder="HDYC27-I-0001" autocapitalize="characters"></div>
+<div class="field"><label>Phone</label><input id="p-phone" type="tel" placeholder="07XXXXXXXX"></div>
+<button class="btn btn-gold btn-block" type="submit">Open Portal</button>
+<p class="small muted center" style="margin-top:12px">Not registered? <a href="/register.html">Register here</a>.</p>
+</form>
+
+<form class="card hidden" id="f-s">
+<h3>Team Login</h3>
+<p class="small muted">For Admins, Treasurers, Gate Staff, and Parish Leaders.</p>
+<div class="field"><label>Email</label><input id="s-email" type="email" autocomplete="username"></div>
+<div class="field"><label>Password</label><input id="s-pass" type="password" autocomplete="current-password"></div>
+<button class="btn btn-gold btn-block" id="s-btn" type="submit">Sign In</button>
+</form>
+</div></main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(function(){
+var $ = function(i){return document.getElementById(i);};
+function msg(t,c){$("msg").innerHTML = t ? '<div class="alert ' + (c||"err") + '">' + HDYC.esc(t) + "</div>" : "";}
+function tab(w){
+  $("t-p").classList.toggle("on", w==="p"); $("t-s").classList.toggle("on", w==="s");
+  $("f-p").classList.toggle("hidden", w!=="p"); $("f-s").classList.toggle("hidden", w!=="s");
+  msg("");
+}
+$("t-p").onclick = function(){tab("p");};
+$("t-s").onclick = function(){tab("s");};
+if (location.hash === "#team") tab("s");
+
+$("f-p").onsubmit = function(e){
+  e.preventDefault();
+  var ref = $("p-ref").value.trim().toUpperCase(), ph = $("p-phone").value.trim();
+  if (!ref || ph.replace(/[^0-9]/g,"").length < 9) return msg("Enter both fields.");
+  try { sessionStorage.setItem("hdyc_phone", ph); } catch(x){}
+  location.href = "/pass.html?ref=" + encodeURIComponent(ref);
+};
+
+$("f-s").onsubmit = async function(e){
+  e.preventDefault();
+  if (!HDYC.sb) return msg("Database not connected.");
+  var em = $("s-email").value.trim(), pw = $("s-pass").value;
+  if (!em || !pw) return msg("Enter email and password.");
+  var b = $("s-btn"); b.disabled = true; b.textContent = "Signing in…";
+  var r = await HDYC.sb.auth.signInWithPassword({ email: em, password: pw });
+  b.disabled = false; b.textContent = "Sign In";
+  if (r.error) return msg("Wrong credentials.");
+  var t = await HDYC.sb.from("team_members").select("user_id").limit(1);
+  if (t.data && t.data.length) return location.href = "/dashboard.html";
+  var g = await HDYC.sb.from("gate_staff").select("user_id").limit(1);
+  if (g.data && g.data.length) return location.href = "/scan.html";
+  var p = await HDYC.sb.from("parish_accounts").select("parish_id").limit(1);
+  if (p.data && p.data.length) return location.href = "/parish-dashboard.html";
+  await HDYC.sb.auth.signOut();
+  tab("s"); msg("Account not linked. Contact the conference team.");
+};
+
+if (HDYC.sb) {
+  HDYC.sb.auth.getSession().then(async function(s){
+    if (!s.data.session) return;
+    var t = await HDYC.sb.from("team_members").select("user_id").limit(1);
+    if (t.data && t.data.length) location.href = "/dashboard.html";
+  });
+}
+})();
+</script>
+</body>
+</html>

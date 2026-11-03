@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Dashboard · HDYC 2027</title>
+<meta name="robots" content="noindex">
+<style>
+.kps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+@media(min-width:800px){.kps{grid-template-columns:repeat(4,1fr)}}
+.kp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kp b{display:block;font-size:1.3rem;color:var(--navy)}
+.kp span{font-size:.76rem;color:var(--muted)}
+.sbtn{padding:6px 12px;border:0;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;display:inline-block}
+.sbtn.g{background:var(--gold);color:var(--navy)}
+</style>
+</head>
+<body data-page="dashboard">
+<header id="site-header"></header>
+<main class="section"><div class="container">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<div><h1 style="margin:0">Team Dashboard</h1><div class="small muted" id="who">Loading…</div></div>
+<div><a class="sbtn" href="/scan.html">Scanner</a> <a class="sbtn" href="/badges.html">Badges</a> <button class="sbtn g" id="refresh">Refresh</button> <button class="sbtn" id="out">Sign Out</button></div>
+</div>
+<div class="kps" id="kps" style="margin-top:14px"></div>
+<div class="card">
+<h3>Registrations</h3>
+<div style="margin-bottom:10px"><input id="q" placeholder="Search name, reg number, phone, parish" style="padding:10px"></div>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Reg No</th><th>Name</th><th>Parish</th><th>Hostel</th><th>Paid/Fee</th><th>Payment</th><th>In</th><th>Actions</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table></div>
+</div>
+</div></main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(async function(){
+var $ = function(i){return document.getElementById(i);};
+if (!HDYC.sb) return alert("Not connected");
+var session = await HDYC.sb.auth.getSession();
+if (!session.data.session) { location.href = "/signin.html#team"; return; }
+var tm = await HDYC.sb.from("team_members").select("full_name,role").limit(1);
+if (!tm.data || !tm.data.length) { location.href = "/signin.html#team"; return; }
+$("who").textContent = (tm.data[0].full_name || "") + " · " + (tm.data[0].role || "Team");
+$("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
+
+var P = [];
+function n(v){return Number(v||0).toLocaleString("en-UG");}
+function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
+
+async function load(){
+  var r = await HDYC.sb.rpc("get_dashboard_data");
+  if (r.error) return alert(r.error.message);
+  P = r.data || [];
+  render();
+}
+
+function render(){
+  var full = P.filter(function(x){return x.payment_status==="Paid";}).length;
+  var ci = P.filter(function(x){return x.checked_in;}).length;
+  var sumPaid = P.reduce(function(s,x){return s + Number(x.paid||0);}, 0);
+  var sumBal = P.reduce(function(s,x){return s + Number(x.balance||0);}, 0);
+  $("kps").innerHTML = 
+    '<div class="kp"><b>' + n(P.length) + '</b><span>Registered</span></div>'
+    + '<div class="kp"><b>' + n(ci) + '</b><span>Checked in</span></div>'
+    + '<div class="kp"><b>UGX ' + n(sumPaid) + '</b><span>Collected</span></div>'
+    + '<div class="kp"><b>UGX ' + n(sumBal) + '</b><span>Outstanding</span></div>';
+  var q = ($("q").value || "").toLowerCase();
+  var rows = P.filter(function(x){
+    if (!q) return true;
+    return (x.reg_number + " " + x.full_name + " " + (x.phone||"") + " " + (x.parish||"")).toLowerCase().indexOf(q) > -1;
+  });
+  $("tbody").innerHTML = rows.map(function(x){
+    return "<tr><td><b>" + HDYC.esc(x.reg_number) + "</b></td><td>" + HDYC.esc(x.full_name) + "</td><td>" + HDYC.esc(x.parish||"") + "</td><td>" + HDYC.esc(x.hostel||"—") + "</td><td>" + n(x.paid) + "/" + n(x.fee) + '</td><td><span class="badge ' + bc(x.payment_status) + '">' + HDYC.esc(x.payment_status) + "</span></td><td>" + (x.checked_in ? "✅" : "—") + "</td><td>"
+      + (x.balance > 0 ? '<button class="sbtn g" data-pay="' + HDYC.esc(x.reg_number) + '" data-bal="' + x.balance + '">Pay</button> ' : "")
+      + (x.checked_in ? "" : '<button class="sbtn" data-ci="' + HDYC.esc(x.reg_number) + '">In</button> ') 
+      + '<button class="sbtn" data-lodge="' + HDYC.esc(x.reg_number) + '">Lodge</button></td></tr>';
+  }).join("") || '<tr><td colspan="8" class="muted">No registrations yet.</td></tr>';
+}
+$("q").oninput = render;
+$("refresh").onclick = load;
+
+$("tbody").onclick = async function(e){
+  var b = e.target.closest("[data-pay],[data-ci],[data-lodge]"); if (!b) return;
+  if (b.dataset.pay) {
+    var amt = prompt("Amount to record:", b.dataset.bal);
+    if (!amt) return;
+    var r = await HDYC.sb.rpc("record_payment", { p_reg: b.dataset.pay, p_amount: parseInt(amt), p_method: "Cash", p_reference: "", p_note: "" });
+    if (r.error) return alert(r.error.message);
+    HDYC.toast("Payment recorded", "ok"); load();
+  } else if (b.dataset.ci) {
+    var r2 = await HDYC.sb.rpc("check_in", { p_reg: b.dataset.ci });
+    if (r2.error) return alert(r2.error.message);
+    HDYC.toast("Checked in: " + r2.data.full_name, "ok"); load();
+  } else if (b.dataset.lodge) {
+    var h = prompt("Hostel/building name:", "");
+    if (h === null) return;
+    var rm = prompt("Room (optional):", "");
+    var r3 = await HDYC.sb.rpc("assign_lodging", { p_regs: [b.dataset.lodge], p_hostel: h, p_room: rm || "" });
+    if (r3.error) return alert(r3.error.message);
+    HDYC.toast("Lodging assigned", "ok"); load();
+  }
+};
+
+await load();
+})();
+</script>
+</body>
+</html>

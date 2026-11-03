@@ -1,0 +1,53 @@
+{
+  "name": "HDYC 2027 · Hoima Diocesan Youth Conference",
+  "short_name": "DYC 2027",
+  "description": "Hoima Diocesan Youth Conference 2027 · 5–9 January · Mpasaana Parish",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1f3a",
+  "theme_color": "#0b1f3a",
+  "lang": "en",
+  "categories": ["education", "lifestyle"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Register",
+      "short_name": "Register",
+      "url": "/register.html",
+      "description": "Register for DYC 2027"
+    },
+    {
+      "name": "My Portal",
+      "short_name": "Portal",
+      "url": "/pass.html",
+      "description": "Open my DYC pass"
+    },
+    {
+      "name": "Programme",
+      "short_name": "Programme",
+      "url": "/programme.html",
+      "description": "View the full programme"
+    },
+    {
+      "name": "Donate",
+      "short_name": "Donate",
+      "url": "/donate.html",
+      "description": "Support DYC 2027"
+    }
+  ]
+}

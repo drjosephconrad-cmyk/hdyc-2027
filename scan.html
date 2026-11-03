@@ -3,70 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scanner · HDYC 2027</title>
+<title>Gate Scanner · HDYC 2027</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f3a">
 <style>
-.res{border-radius:14px;padding:20px;color:#fff;text-align:center;margin-top:14px}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sbtn{padding:6px 12px;border:0;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;display:inline-block}
+#reader { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 3px solid var(--gold); background: #000; }
+#reader video { object-fit: cover; }
+.res{border-radius:14px;padding:20px;color:#fff;text-align:center;margin-top:14px;animation: pop .3s ease-out}
+@keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .res.ok{background:#1f8f4e}.res.warn{background:#c77700}.res.bad{background:#c0392b}
-.res h2{color:#fff;margin:0 0 4px;font-size:1.4rem}
-.res .nm{font-size:1.3rem;font-weight:800;margin:6px 0}
-.res small{display:block;opacity:.95;margin:2px 0}
-.sbtn{padding:6px 10px;border:0;border-radius:8px;font-weight:700;font-size:.76rem;cursor:pointer;background:var(--navy);color:#fff}
+.res h2{color:#fff;margin:0 0 4px;font-size:1.5rem}
+.res .nm{font-size:1.4rem;font-weight:800;margin:6px 0}
+.res small{display:block;opacity:.95;margin:2px 0;font-size:.9rem}
+.cam-btn { font-size: 1.1rem; padding: 14px 20px; margin-bottom: 16px; }
 </style>
 </head>
 <body data-page="scan">
 <header id="site-header"></header>
 <main class="section"><div class="container" style="max-width:640px">
-<div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0">Scanner</h1><button class="sbtn" id="out" style="padding:8px 12px">Sign Out</button></div>
-<div class="small muted" id="who"></div>
-<div class="card" style="margin-top:14px">
-<div class="field"><label>Service</label><select id="svc"><option value="gate">Gate Check-in</option><option value="meal">Meal</option><option value="session">Session</option></select></div>
-<div class="field"><label>Desk</label><input id="desk" placeholder="Main Gate"></div>
-<div class="field" style="margin-bottom:0"><label>Or enter Reg Number</label><input id="code" placeholder="HDYC27-I-0001" autocapitalize="characters"></div>
-<div class="btn-row" style="margin-top:12px"><button class="btn btn-gold" id="go">Scan</button></div>
-</div>
-<div id="result"></div>
+  
+  <div class="top" style="margin-bottom:14px">
+    <div>
+      <h1 style="margin:0">Gate Scanner</h1>
+      <div class="small muted" id="who">Loading...</div>
+    </div>
+    <div>
+      <a class="sbtn" href="/badges.html" style="margin-right:4px">Badges</a>
+      <button class="sbtn" id="out" type="button">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="card noprint" style="margin-bottom:14px">
+    <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field" style="margin:0">
+        <label>Service</label>
+        <select id="svc">
+          <option value="gate">Gate Check-in</option>
+          <option value="meal">Meal</option>
+          <option value="session">Session</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label>Desk / Gate Name</label>
+        <input id="desk" placeholder="Main Gate">
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMERA SCANNER -->
+  <div class="card noprint" style="text-align:center">
+    <button class="btn btn-gold btn-block cam-btn" id="cam-toggle" type="button">📷 Start Camera</button>
+    <div id="reader" class="hidden"></div>
+    
+    <div style="margin-top:16px; border-top:1px solid var(--line); padding-top:16px;">
+      <label style="font-weight:600;font-size:.9rem;display:block;margin-bottom:6px">Or type Reg Number</label>
+      <div style="display:flex;gap:8px">
+        <input id="code" placeholder="HDYC27-I-0001" autocapitalize="characters" style="flex:1">
+        <button class="btn btn-navy" id="go" type="button">Scan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
 </div></main>
 <footer id="site-footer"></footer>
 
+<!-- Load Supabase and the HTML5 QR Code Scanner library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
 (async function(){
 var $ = function(i){return document.getElementById(i);};
-if (!HDYC.sb) return alert("Not connected");
+if (!HDYC.sb) return alert("Database not connected");
+
+// 1. Auth Check
 var session = await HDYC.sb.auth.getSession();
 if (!session.data.session) { location.href = "/signin.html#team"; return; }
+
 var tm = await HDYC.sb.from("team_members").select("full_name").limit(1);
 var gs = await HDYC.sb.from("gate_staff").select("full_name,gate").limit(1);
 if (!tm.data?.length && !gs.data?.length) { location.href = "/signin.html#team"; return; }
+
 $("who").textContent = (tm.data?.[0]?.full_name) || (gs.data?.[0]?.full_name) || "";
 $("desk").value = localStorage.getItem("hdyc_desk") || gs.data?.[0]?.gate || "";
 $("desk").oninput = function(){ localStorage.setItem("hdyc_desk", $("desk").value); };
 $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
 
+// 2. UI Functions
 function show(cls, html){
   $("result").innerHTML = '<div class="res ' + cls + '">' + html + '</div>';
-  if (navigator.vibrate) navigator.vibrate(cls === "ok" ? 120 : [120,60,120]);
+  if (navigator.vibrate) navigator.vibrate(cls === "ok" ? 100 : [100, 50, 100]);
 }
 
-$("go").onclick = async function(){
-  var code = $("code").value.trim();
-  if (!code) return;
-  var r = await HDYC.sb.rpc("record_scan", {
-    p_code: code, p_service: $("svc").value, p_period: "arrival",
-    p_gate: $("desk").value || "Unnamed", p_pay_override: false, p_dup_override: false, p_note: null
-  });
-  if (r.error) return show("bad", "<h2>Error</h2><small>" + HDYC.esc(r.error.message) + "</small>");
-  var d = r.data;
-  if (d.result === "OK") show(d.warning ? "warn" : "ok", "<h2>✔ " + (d.warning ? "Logged (Unpaid)" : "Checked In") + '</h2><div class="nm">' + HDYC.esc(d.full_name) + '</div><small>' + HDYC.esc(d.reg_number) + ' · ' + HDYC.esc(d.parish||"") + '</small><small>Hostel: ' + HDYC.esc(d.hostel || "Not assigned") + '</small>');
-  else if (d.result === "ALREADY") show("warn", "<h2>⚠ Already Scanned</h2><div class=\"nm\">" + HDYC.esc(d.full_name) + "</div>");
-  else if (d.result === "FLAG") show("bad", "<h2>⚠ Unpaid</h2><div class=\"nm\">" + HDYC.esc(d.full_name) + "</div><small>Balance: " + HDYC.fmtUGX(d.balance) + "</small>");
-  else show("bad", "<h2>Not Found</h2>");
+// 3. Processing Logic
+var lastScan = { code: "", time: 0 };
+var isProcessing = false;
+
+async function processCode(code) {
+  code = code.trim().toUpperCase();
+  if (!code || isProcessing) return;
+
+  // Prevent duplicate scans within 3 seconds (camera often reads the same code rapidly)
+  var now = Date.now();
+  if (code === lastScan.code && now - lastScan.time < 3000) return;
+  lastScan = { code: code, time: now };
+
+  isProcessing = true;
+  
+  // Remove the "HDYC27:" prefix if scanning from a badge QR
+  var cleanCode = code.replace("HDYC27:", "");
+
+  try {
+    var r = await HDYC.sb.rpc("record_scan", {
+      p_code: cleanCode, 
+      p_service: $("svc").value, 
+      p_period: "arrival",
+      p_gate: $("desk").value || "Main Gate", 
+      p_pay_override: false, 
+      p_dup_override: false, 
+      p_note: null
+    });
+
+    if (r.error) throw r.error;
+    var d = r.data;
+
+    if (d.result === "OK") {
+      show(d.warning ? "warn" : "ok", "<h2>✔ Checked In</h2><div class='nm'>" + HDYC.esc(d.full_name) + "</div><small>" + HDYC.esc(d.reg_number) + " · " + HDYC.esc(d.parish||"") + "</small><small>Hostel: " + HDYC.esc(d.hostel || "Not assigned") + "</small>");
+    } else if (d.result === "ALREADY") {
+      show("warn", "<h2>⚠ Already Scanned</h2><div class='nm'>" + HDYC.esc(d.full_name) + "</div><small>Recorded earlier.</small>");
+    } else if (d.result === "FLAG") {
+      show("bad", "<h2>⚠ Unpaid</h2><div class='nm'>" + HDYC.esc(d.full_name) + "</div><small>Balance: " + HDYC.fmtUGX(d.balance) + "</small><small>Send to Finance Desk.</small>");
+    } else {
+      show("bad", "<h2>❌ Not Found</h2><small>Invalid registration number or QR code.</small>");
+    }
+  } catch(e) {
+    show("bad", "<h2>Error</h2><small>" + HDYC.esc(e.message) + "</small>");
+  }
+
+  isProcessing = false;
   $("code").value = "";
-  $("code").focus();
+}
+
+// 4. Camera Scanner Integration
+var html5QrcodeScanner = null;
+var isCameraOn = false;
+
+$("cam-toggle").onclick = async function() {
+  if (isCameraOn) {
+    // Turn off
+    if (html5QrcodeScanner) {
+      await html5QrcodeScanner.stop();
+      html5QrcodeScanner.clear();
+      isCameraOn = false;
+      $("reader").classList.add("hidden");
+      this.textContent = "📷 Start Camera";
+      this.classList.replace("btn-ghost", "btn-gold");
+      this.classList.replace("dark", "gold");
+    }
+  } else {
+    // Turn on
+    $("reader").classList.remove("hidden");
+    this.textContent = "⏹ Stop Camera";
+    this.classList.replace("btn-gold", "btn-ghost");
+    this.classList.add("dark");
+
+    html5QrcodeScanner = new Html5Qrcode("reader");
+    try {
+      await html5QrcodeScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        function(decodedText) {
+          processCode(decodedText);
+        },
+        function(errorMessage) {
+          // Ignore background scan errors (happens constantly when pointing at nothing)
+        }
+      );
+      isCameraOn = true;
+    } catch (err) {
+      $("reader").classList.add("hidden");
+      this.textContent = "📷 Start Camera";
+      this.classList.replace("btn-ghost", "btn-gold");
+      this.classList.remove("dark");
+      alert("Could not start camera. Please ensure you have granted camera permissions in your browser settings.");
+    }
+  }
 };
-$("code").addEventListener("keydown", function(e){ if (e.key === "Enter") $("go").click(); });
+
+// 5. Manual Input
+$("go").onclick = function() { processCode($("code").value); };
+$("code").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); $("go").click(); } });
+
 })();
 </script>
 </body>

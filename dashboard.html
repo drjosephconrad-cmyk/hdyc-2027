@@ -15,17 +15,14 @@
 .kp b{display:block;font-size:1.5rem;color:var(--navy);line-height:1.2}
 .kp span{font-size:.8rem;color:var(--muted);display:block;margin-top:4px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:20px 0 14px;border-bottom:2px solid var(--line);padding-bottom:10px}
-.tabs button{padding:10px 16px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;font-size:.9rem}
+.tabs button{padding:10px 16px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;font-size:.9rem;white-space:nowrap}
 .tabs button.on{background:var(--navy);color:#fff}
 .sbtn{padding:6px 12px;border:0;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;display:inline-block;margin:2px}
 .sbtn.g{background:var(--gold);color:var(--navy)}
 .sbtn.w{background:#25D366;color:#fff}
 .sbtn.r{background:var(--bad);color:#fff}
-
-/* Modal Styles */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{background:#fff;border-radius:14px;padding:24px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-.mbox h3{margin-top:0}
 </style>
 </head>
 <body data-page="dashboard">
@@ -49,6 +46,8 @@
   <div class="tabs" id="tabs">
     <button class="on" data-t="overview">Overview</button>
     <button data-t="regs">Registrations</button>
+    <button data-t="parish">⛪ Parish Contributions</button>
+    <button data-t="lodging">🏠 Lodging</button>
     <button data-t="announce">Announcements</button>
   </div>
 
@@ -56,7 +55,7 @@
   <div id="t-overview">
     <div class="kps" id="kps"></div>
     <div class="card" style="margin-top:20px">
-      <h3>Financial Reconciliation</h3>
+      <h3>Financial Reconciliation (Individual Fees)</h3>
       <div class="prog" style="height:20px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0"><div id="prog-bar" style="height:100%;background:var(--gold);width:0%;transition:width 1s"></div></div>
       <p class="small" id="prog-text">Loading…</p>
     </div>
@@ -76,17 +75,52 @@
     </div>
   </div>
 
+  <!-- PARISH CONTRIBUTIONS TAB -->
+  <div id="t-parish" class="hidden">
+    <div class="card">
+      <h3>⛪ Parish Contributions</h3>
+      <p class="small muted">Kibaale Vicariate parishes owe UGX 1,000,000. All other vicariates owe UGX 400,000.</p>
+      <div class="tbl-wrap" style="margin-top:12px"><table>
+        <thead><tr><th>Parish</th><th>Vicariate</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="parish-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- LODGING TAB -->
+  <div id="t-lodging" class="hidden">
+    <div class="card">
+      <h3>🏠 Manage Hostels</h3>
+      <div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:10px; align-items:end; margin-bottom:16px">
+        <div class="field" style="margin:0"><label>Hostel Name</label><input id="h-name" placeholder="e.g. St. Mary's"></div>
+        <div class="field" style="margin:0"><label>Gender</label><select id="h-gender"><option>Female</option><option>Male</option></select></div>
+        <div class="field" style="margin:0"><label>Capacity</label><input id="h-cap" type="number" value="100"></div>
+        <button class="btn btn-navy" id="h-add">Add</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Hostel</th><th>Gender</th><th>Capacity</th><th>Occupied</th><th>Available</th></tr></thead>
+          <tbody id="h-list"><tr><td colspan="5" class="muted">No hostels added yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px; text-align:center">
+      <h3>✨ Auto-Assign Lodging</h3>
+      <p class="small muted" style="max-width:500px;margin:0 auto 16px">Automatically place all unassigned participants into available hostels based on gender.</p>
+      <button class="btn btn-gold" id="auto-assign-btn" style="font-size:1.1rem;padding:12px 24px">Run Auto-Assign</button>
+      <div id="assign-msg" style="margin-top:12px;font-weight:bold"></div>
+    </div>
+  </div>
+
   <!-- ANNOUNCEMENTS TAB -->
   <div id="t-announce" class="hidden">
     <div class="card">
       <h3>📢 Send an Announcement</h3>
-      <p class="small muted">This will appear instantly on every participant's portal.</p>
       <div class="field"><label>Title</label><input id="a-title" placeholder="e.g. Choir Auditions"></div>
       <div class="field"><label>Message</label><textarea id="a-body" rows="4" placeholder="Type your update here..."></textarea></div>
       <button class="btn btn-gold" id="a-go">Broadcast to Everyone</button>
       <div id="a-msg" style="margin-top:10px"></div>
     </div>
-
     <div class="card" style="margin-top:20px">
       <h3>Past Announcements</h3>
       <div id="a-list"><p class="small muted">Loading...</p></div>
@@ -99,27 +133,11 @@
 <!-- MODAL FOR RECORDING PAYMENTS -->
 <div class="modal hidden" id="payModal">
   <div class="mbox">
-    <h3>💵 Record Payment</h3>
+    <h3 id="modal-title">💵 Record Payment</h3>
     <p class="small muted" id="m-sub">Loading...</p>
-    
-    <div class="field">
-      <label>Amount (UGX)</label>
-      <input id="m-amt" type="number" style="font-size:1.2rem;font-weight:bold">
-    </div>
-    <div class="field">
-      <label>Method</label>
-      <select id="m-method">
-        <option>Cash</option>
-        <option>Mobile Money</option>
-        <option>Bank Transfer</option>
-        <option>Parish Remittance</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Reference / Receipt No. (Optional)</label>
-      <input id="m-ref" placeholder="e.g. Receipt 001">
-    </div>
-    
+    <div class="field"><label>Amount (UGX)</label><input id="m-amt" type="number" style="font-size:1.2rem;font-weight:bold"></div>
+    <div class="field"><label>Method</label><select id="m-method"><option>Cash</option><option>Mobile Money</option><option>Bank Transfer</option><option>Parish Remittance</option></select></div>
+    <div class="field"><label>Reference / Receipt No. (Optional)</label><input id="m-ref" placeholder="e.g. Receipt 001"></div>
     <div class="btn-row" style="margin-top:20px">
       <button class="btn btn-gold" id="m-save" style="flex:1">Save Payment</button>
       <button class="btn btn-ghost dark" id="m-cancel" style="flex:1">Cancel</button>
@@ -142,8 +160,8 @@ if (!tm.data || !tm.data.length) { location.href = "/signin.html#team"; return; 
 $("who").textContent = (tm.data[0].full_name || "") + " · " + (tm.data[0].role || "Admin");
 $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
 
-var P = [];
-var activeReg = null;
+var P = [], PC = [], H = [];
+var activeReg = null, activeParish = null, modalMode = 'individual';
 
 function n(v){return Number(v||0).toLocaleString("en-UG");}
 function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
@@ -152,16 +170,25 @@ function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
 $("tabs").onclick = function(e) {
   var b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
-  ["overview", "regs", "announce"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
+  ["overview", "regs", "parish", "lodging", "announce"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
   if (b.dataset.t === "announce") loadAnnouncements();
 };
 
 async function load() {
-  var r = await HDYC.sb.rpc("get_dashboard_data");
-  if (r.error) return alert(r.error.message);
-  P = r.data || [];
+  // Load Participants, Hostels, and Parish Statuses simultaneously
+  var r1 = await HDYC.sb.rpc("get_dashboard_data");
+  var r2 = await HDYC.sb.from("hostels").select("*").order("name");
+  var r3 = await HDYC.sb.from("parish_contribution_status").select("*").order("parish");
+  
+  if (r1.error) return alert(r1.error.message);
+  P = r1.data || [];
+  H = r2.data || [];
+  PC = r3.data || [];
+
   renderKPIs();
   renderRegs();
+  renderParish();
+  renderLodging();
   $("upd").textContent = "Updated " + new Date().toLocaleTimeString();
 }
 
@@ -206,69 +233,115 @@ function renderRegs() {
       + (x.balance > 0 ? '<button class="sbtn g" data-act="pay" data-reg="' + HDYC.esc(x.reg_number) + '" data-name="' + HDYC.esc(x.full_name).replace(/"/g, '&quot;') + '" data-bal="' + x.balance + '">Pay</button> ' : "")
       + (x.checked_in ? "" : '<button class="sbtn" data-act="ci" data-reg="' + HDYC.esc(x.reg_number) + '">In</button> ')
       + '<button class="sbtn" data-act="lodge" data-reg="' + HDYC.esc(x.reg_number) + '">Lodge</button> '
-      + (x.balance > 0 && x.phone ? '<a class="sbtn w" href="' + waLink + '" target="_blank" title="WhatsApp Reminder">💬</a>' : "")
+      + (x.balance > 0 && x.phone ? '<a class="sbtn w" href="' + waLink + '" target="_blank" title="WhatsApp">💬</a>' : "")
       + "</td></tr>";
   }).join("") || '<tr><td colspan="8" class="muted">No registrations found.</td></tr>';
 }
 $("q").oninput = renderRegs;
-$("refresh").onclick = load;
 
-// Action Handler (Event Delegation)
-$("tbody").onclick = async function(e){
-  var b = e.target.closest("[data-act]"); if (!b) return;
-  var act = b.dataset.act;
-  var reg = b.dataset.reg;
+// --- PARISH CONTRIBUTIONS LOGIC ---
+function renderParish() {
+  $("parish-tbody").innerHTML = PC.map(function(x){
+    return "<tr>"
+      + "<td><b>" + HDYC.esc(x.parish) + "</b></td>"
+      + "<td>" + HDYC.esc(x.vicariate) + "</td>"
+      + "<td>" + n(x.due) + "</td>"
+      + "<td>" + n(x.paid) + "</td>"
+      + "<td>" + n(x.balance) + "</td>"
+      + '<td><span class="badge ' + bc(x.status) + '">' + x.status + "</span></td>"
+      + "<td>"
+      + (x.balance > 0 ? '<button class="sbtn g" data-parish="' + HDYC.esc(x.parish) + '" data-bal="' + x.balance + '">Record</button>' : "✅")
+      + "</td></tr>";
+  }).join("") || '<tr><td colspan="7" class="muted">No parishes loaded.</td></tr>';
+}
 
-  if (act === "pay") {
-    openPayModal(reg, b.dataset.name, b.dataset.bal);
-  } else if (act === "ci") {
-    if (!confirm("Check in " + reg + "?")) return;
-    var r = await HDYC.sb.rpc("check_in", { p_reg: reg });
+// --- LODGING LOGIC ---
+function renderLodging() {
+  $("h-list").innerHTML = H.map(function(h){
+    var occupied = P.filter(function(x){ return x.hostel === h.name; }).length;
+    var avail = h.capacity - occupied;
+    var badge = avail > 0 ? "ok" : "bad";
+    return "<tr><td><b>" + HDYC.esc(h.name) + "</b></td><td>" + HDYC.esc(h.gender) + "</td><td>" + h.capacity + "</td><td>" + occupied + '</td><td><span class="badge ' + badge + '">' + avail + "</span></td></tr>";
+  }).join("") || '<tr><td colspan="5" class="muted">No hostels added yet.</td></tr>';
+}
+
+$("h-add").onclick = async function() {
+  var name = $("h-name").value.trim(), gender = $("h-gender").value, cap = parseInt($("h-cap").value, 10);
+  if (!name || !(cap > 0)) return alert("Please enter a valid name and capacity.");
+  var b = this; b.disabled = true; b.textContent = "Adding...";
+  var r = await HDYC.sb.from("hostels").insert({ name: name, gender: gender, capacity: cap });
+  b.disabled = false; b.textContent = "Add";
+  if (r.error) return alert(r.error.message);
+  $("h-name").value = "";
+  load();
+};
+
+$("auto-assign-btn").onclick = async function() {
+  if (!confirm("This will assign hostels to all unplaced participants. Continue?")) return;
+  var b = this; b.disabled = true; b.textContent = "Running...";
+  var r = await HDYC.sb.rpc("auto_assign_lodging");
+  b.disabled = false; b.textContent = "Run Auto-Assign";
+  if (r.error) return alert(r.error.message);
+  $("assign-msg").innerHTML = '<span style="color:var(--ok)">✅ Successfully auto-assigned ' + r.data.assigned + ' participants.</span>';
+  load();
+};
+
+// --- ACTION HANDLER (Registrations & Parishes) ---
+document.addEventListener("click", async function(e){
+  var b = e.target.closest("[data-act], [data-parish]"); if (!b) return;
+  
+  if (b.dataset.act === "pay") {
+    modalMode = 'individual'; activeReg = b.dataset.reg;
+    $("modal-title").textContent = "💵 Record Individual Payment";
+    $("m-sub").innerHTML = "For: <b>" + b.dataset.name + "</b> (" + activeReg + ")<br>Outstanding: <b>UGX " + n(b.dataset.bal) + "</b>";
+    $("m-amt").value = b.dataset.bal;
+    $("payModal").classList.remove("hidden");
+  } 
+  else if (b.dataset.act === "ci") {
+    if (!confirm("Check in " + b.dataset.reg + "?")) return;
+    var r = await HDYC.sb.rpc("check_in", { p_reg: b.dataset.reg });
     if (r.error) return alert(r.error.message);
     HDYC.toast("Checked in: " + r.data.full_name, "ok"); load();
-  } else if (act === "lodge") {
+  } 
+  else if (b.dataset.act === "lodge") {
     var h = prompt("Hostel/building name:", "");
     if (h === null) return;
     var rm = prompt("Room (optional):", "");
-    var r = await HDYC.sb.rpc("assign_lodging", { p_regs: [reg], p_hostel: h, p_room: rm || "" });
+    var r = await HDYC.sb.rpc("assign_lodging", { p_regs: [b.dataset.reg], p_hostel: h, p_room: rm || "" });
     if (r.error) return alert(r.error.message);
     HDYC.toast("Lodging assigned", "ok"); load();
   }
-};
+  else if (b.dataset.parish) {
+    modalMode = 'parish'; activeParish = b.dataset.parish;
+    $("modal-title").textContent = "⛪ Record Parish Contribution";
+    $("m-sub").innerHTML = "For: <b>" + activeParish + " Parish</b><br>Outstanding: <b>UGX " + n(b.dataset.bal) + "</b>";
+    $("m-amt").value = b.dataset.bal;
+    $("payModal").classList.remove("hidden");
+  }
+});
 
-// --- MODAL LOGIC ---
-window.openPayModal = function(reg, name, balance) {
-  activeReg = reg;
-  $("m-sub").innerHTML = "For: <b>" + name + "</b> (" + reg + ")<br>Outstanding Balance: <b>UGX " + n(balance) + "</b>";
-  $("m-amt").value = balance > 0 ? balance : "";
-  $("m-ref").value = "";
-  $("payModal").classList.remove("hidden");
-  $("m-amt").focus();
-};
-
+// --- MODAL SAVE LOGIC ---
 $("m-cancel").onclick = function() { $("payModal").classList.add("hidden"); };
 
 $("m-save").onclick = async function() {
   var amt = parseInt($("m-amt").value, 10);
   if (!(amt > 0)) return alert("Please enter a valid amount.");
-  
   var b = this; b.disabled = true; b.textContent = "Saving...";
   
-  var r = await HDYC.sb.rpc("record_payment", {
-    p_reg: activeReg,
-    p_amount: amt,
-    p_method: $("m-method").value,
-    p_reference: $("m-ref").value.trim(),
-    p_note: "Recorded via Dashboard"
-  });
-  
+  var r;
+  if (modalMode === 'individual') {
+    r = await HDYC.sb.rpc("record_payment", { p_reg: activeReg, p_amount: amt, p_method: $("m-method").value, p_reference: $("m-ref").value.trim(), p_note: "Recorded via Dashboard" });
+  } else {
+    // For parish, we use the record_parish_contribution function
+    r = await HDYC.sb.rpc("record_parish_contribution", { p_parish: activeParish, p_amount: amt, p_method: $("m-method").value, p_reference: $("m-ref").value.trim(), p_note: "Recorded via Dashboard" });
+  }
+
   b.disabled = false; b.textContent = "Save Payment";
-  
   if (r.error) return alert(r.error.message);
   
   $("payModal").classList.add("hidden");
-  HDYC.toast("Payment of UGX " + n(amt) + " recorded for " + activeReg, "ok");
-  load(); // Refresh data immediately
+  HDYC.toast("Payment of UGX " + n(amt) + " recorded successfully.", "ok");
+  load();
 };
 
 // --- ANNOUNCEMENTS ---
@@ -281,8 +354,7 @@ async function loadAnnouncements() {
 }
 
 $("a-go").onclick = async function() {
-  var title = $("a-title").value.trim();
-  var body = $("a-body").value.trim();
+  var title = $("a-title").value.trim(), body = $("a-body").value.trim();
   if (!title || !body) return $("a-msg").textContent = "Please fill in both fields.";
   var b = this; b.disabled = true; b.textContent = "Sending...";
   var r = await HDYC.sb.from("announcements").insert({ title: title, body: body });
@@ -293,6 +365,7 @@ $("a-go").onclick = async function() {
   loadAnnouncements();
 };
 
+$("refresh").onclick = load;
 await load();
 setInterval(function(){ if(!$("t-overview").classList.contains("hidden")) load(); }, 60000);
 })();

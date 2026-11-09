@@ -206,6 +206,8 @@
       + '<div class="btn-row" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
 
     drawQR($("qr"), qrText(d), 200, 1);
+    <button class="btn btn-gold btn-block" id="push-btn" style="margin-top:14px">🔔 Enable Phone Notifications</button>
+<a class="btn btn-ghost dark btn-block" href="/prayer.html" style="margin-top:10px">🙏 Visit Prayer Wall</a>
 
     // Handlers
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };

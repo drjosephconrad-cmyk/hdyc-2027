@@ -43,7 +43,6 @@
   var pid = pQuery.data.id;
 
   async function loadTasks() {
-    // Get tasks and user's submissions
     var t = await HDYC.sb.from("scavenger_tasks").select("*").order("points", { ascending: false });
     var s = await HDYC.sb.from("scavenger_submissions").select("*").eq("participant_id", pid);
 
@@ -85,18 +84,15 @@
     btn.disabled = true; btn.textContent = "Uploading...";
 
     try {
-      // 1. Upload to Storage
       var fileExt = file.name.split('.').pop();
       var fileName = pid + '_' + taskId + '_' + Date.now() + '.' + fileExt;
       var upload = await HDYC.sb.storage.from('scavenger_photos').upload(fileName, file);
       
       if (upload.error) throw upload.error;
 
-      // 2. Get Public URL
       var urlData = HDYC.sb.storage.from('scavenger_photos').getPublicUrl(fileName);
       var publicUrl = urlData.data.publicUrl;
 
-      // 3. Save to Database
       var insert = await HDYC.sb.from("scavenger_submissions").insert({
         task_id: taskId,
         participant_id: pid,

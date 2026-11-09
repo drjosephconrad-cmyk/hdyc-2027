@@ -39,20 +39,18 @@
       <a class="sbtn" href="/badges.html">🖨️ Badges</a>
       <button class="sbtn g" id="refresh">Refresh</button>
       <button class="sbtn r" id="out">Sign Out</button>
-      <button data-t="hunt">📸 Hunt Review</button>
     </div>
   </div>
 
-  <!-- TABS -->
   <div class="tabs" id="tabs">
     <button class="on" data-t="overview">Overview</button>
     <button data-t="regs">Registrations</button>
     <button data-t="parish">⛪ Parish Contributions</button>
     <button data-t="lodging">🏠 Lodging</button>
     <button data-t="announce">Announcements</button>
+    <button data-t="hunt">📸 Hunt Review</button>
   </div>
 
-  <!-- OVERVIEW TAB -->
   <div id="t-overview">
     <div class="kps" id="kps"></div>
     <div class="card" style="margin-top:20px">
@@ -62,7 +60,6 @@
     </div>
   </div>
 
-  <!-- REGISTRATIONS TAB -->
   <div id="t-regs" class="hidden">
     <div class="card">
       <div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap">
@@ -76,7 +73,6 @@
     </div>
   </div>
 
-  <!-- PARISH CONTRIBUTIONS TAB -->
   <div id="t-parish" class="hidden">
     <div class="card">
       <h3>⛪ Parish Contributions</h3>
@@ -88,7 +84,6 @@
     </div>
   </div>
 
-  <!-- LODGING TAB -->
   <div id="t-lodging" class="hidden">
     <div class="card">
       <h3>🏠 Manage Hostels</h3>
@@ -113,7 +108,6 @@
     </div>
   </div>
 
-  <!-- ANNOUNCEMENTS TAB -->
   <div id="t-announce" class="hidden">
     <div class="card">
       <h3>📢 Send an Announcement</h3>
@@ -127,11 +121,20 @@
       <div id="a-list"><p class="small muted">Loading...</p></div>
     </div>
   </div>
-<button data-t="prayers">🙏 Prayers</button>
-<button data-t="push">🔔 Send Push</button>
+
+  <div id="t-hunt" class="hidden">
+    <div class="card">
+      <h3>📸 Scavenger Hunt Submissions</h3>
+      <p class="small muted">Approve photos to award points automatically.</p>
+      <div id="hunt-list" class="grid c2" style="margin-top:14px">
+        <p class="muted small">Loading submissions...</p>
+      </div>
+    </div>
+  </div>
+
 </div></main>
 <footer id="site-footer"></footer>
-<!-- MODAL FOR RECORDING PAYMENTS -->
+
 <div class="modal hidden" id="payModal">
   <div class="mbox">
     <h3 id="modal-title">💵 Record Payment</h3>
@@ -145,36 +148,7 @@
     </div>
   </div>
 </div>
-<!-- PRAYERS TAB -->
-<div id="t-prayers" class="hidden">
-  <div class="card">
-    <h3>🙏 Approve Prayer Requests</h3>
-    <p class="small muted">Approved prayers appear on the public Prayer Wall.</p>
-    <div id="prayer-list"><p class="small muted">Loading...</p></div>
-  </div>
-</div>
 
-<!-- PUSH TAB -->
-<div id="t-push" class="hidden">
-  <div class="card">
-    <h3>🔔 Send Push Notification</h3>
-    <p class="small muted">This sends a notification to the phones of everyone who enabled notifications.</p>
-    <div class="field"><label>Title</label><input id="push-title" placeholder="e.g. Urgent Update"></div>
-    <div class="field"><label>Message</label><input id="push-body" placeholder="e.g. Evening session moves to the main hall"></div>
-    <button class="btn btn-gold" id="push-go">Send to All Devices</button>
-    <div id="push-msg" style="margin-top:10px"></div>
-  </div>
-</div>
-  <!-- HUNT REVIEW TAB -->
-<div id="t-hunt" class="hidden">
-  <div class="card">
-    <h3>📸 Scavenger Hunt Submissions</h3>
-    <p class="small muted">Approve photos to award points to the participants.</p>
-    <div id="hunt-list" class="grid c2" style="margin-top:14px">
-      <p class="muted small">Loading submissions...</p>
-    </div>
-  </div>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
@@ -182,7 +156,6 @@
 var $ = function(i){return document.getElementById(i);};
 if (!HDYC.sb) return alert("Not connected");
 
-// Auth Check
 var session = await HDYC.sb.auth.getSession();
 if (!session.data.session) { location.href = "/signin.html#team"; return; }
 var tm = await HDYC.sb.from("team_members").select("full_name,role").limit(1);
@@ -196,24 +169,21 @@ var activeReg = null, activeParish = null, modalMode = 'individual';
 function n(v){return Number(v||0).toLocaleString("en-UG");}
 function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
 
-// Tab Logic
 $("tabs").onclick = function(e) {
   var b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
-  ["overview", "regs", "parish", "lodging", "announce"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
+  ["overview", "regs", "parish", "lodging", "announce", "hunt"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
   if (b.dataset.t === "announce") loadAnnouncements();
+  if (b.dataset.t === "hunt") loadHunt();
 };
 
 async function load() {
-  // Load Participants, Hostels, and Parish Statuses simultaneously
   var r1 = await HDYC.sb.rpc("get_dashboard_data");
   var r2 = await HDYC.sb.from("hostels").select("*").order("name");
   var r3 = await HDYC.sb.from("parish_contribution_status").select("*").order("parish");
   
   if (r1.error) return alert(r1.error.message);
-  P = r1.data || [];
-  H = r2.data || [];
-  PC = r3.data || [];
+  P = r1.data || []; H = r2.data || []; PC = r3.data || [];
 
   renderKPIs();
   renderRegs();
@@ -269,7 +239,6 @@ function renderRegs() {
 }
 $("q").oninput = renderRegs;
 
-// --- PARISH CONTRIBUTIONS LOGIC ---
 function renderParish() {
   $("parish-tbody").innerHTML = PC.map(function(x){
     return "<tr>"
@@ -285,7 +254,6 @@ function renderParish() {
   }).join("") || '<tr><td colspan="7" class="muted">No parishes loaded.</td></tr>';
 }
 
-// --- LODGING LOGIC ---
 function renderLodging() {
   $("h-list").innerHTML = H.map(function(h){
     var occupied = P.filter(function(x){ return x.hostel === h.name; }).length;
@@ -316,7 +284,6 @@ $("auto-assign-btn").onclick = async function() {
   load();
 };
 
-// --- ACTION HANDLER (Registrations & Parishes) ---
 document.addEventListener("click", async function(e){
   var b = e.target.closest("[data-act], [data-parish]"); if (!b) return;
   
@@ -350,7 +317,6 @@ document.addEventListener("click", async function(e){
   }
 });
 
-// --- MODAL SAVE LOGIC ---
 $("m-cancel").onclick = function() { $("payModal").classList.add("hidden"); };
 
 $("m-save").onclick = async function() {
@@ -362,7 +328,6 @@ $("m-save").onclick = async function() {
   if (modalMode === 'individual') {
     r = await HDYC.sb.rpc("record_payment", { p_reg: activeReg, p_amount: amt, p_method: $("m-method").value, p_reference: $("m-ref").value.trim(), p_note: "Recorded via Dashboard" });
   } else {
-    // For parish, we use the record_parish_contribution function
     r = await HDYC.sb.rpc("record_parish_contribution", { p_parish: activeParish, p_amount: amt, p_method: $("m-method").value, p_reference: $("m-ref").value.trim(), p_note: "Recorded via Dashboard" });
   }
 
@@ -374,7 +339,6 @@ $("m-save").onclick = async function() {
   load();
 };
 
-// --- ANNOUNCEMENTS ---
 async function loadAnnouncements() {
   var r = await HDYC.sb.from("announcements").select("*").order("created_at", { ascending: false });
   if (!r.data) return;
@@ -395,56 +359,6 @@ $("a-go").onclick = async function() {
   loadAnnouncements();
 };
 
-$("refresh").onclick = load;
-await load();
-setInterval(function(){ if(!$("t-overview").classList.contains("hidden")) load(); }, 60000);
-})();
-  // Add to the tab switcher logic:
-["overview", "regs", "parish", "lodging", "announce", "prayers", "push"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
-if (b.dataset.t === "prayers") loadPrayers();
-if (b.dataset.t === "push") { /* Just show form */ }
-
-// Load Prayers
-async function loadPrayers() {
-  var r = await HDYC.sb.from("prayer_requests").select("*").order("created_at", { ascending: false });
-  if (!r.data) return;
-  $("prayer-list").innerHTML = r.data.map(function(p){
-    return '<div style="border-bottom:1px solid var(--line);padding:10px 0">'
-      + '<b>' + HDYC.esc(p.name || "Anonymous") + '</b> <span class="small muted">' + new Date(p.created_at).toLocaleDateString() + '</span>'
-      + '<p class="small" style="margin:4px 0 8px">' + HDYC.esc(p.request) + '</p>'
-      + (p.is_approved ? '<span class="badge ok">Approved</span>' : '<button class="sbtn g" onclick="approvePrayer(\'' + p.id + '\')">Approve</button> <button class="sbtn r" onclick="rejectPrayer(\'' + p.id + '\')">Reject</button>')
-      + '</div>';
-  }).join("");
-}
-
-window.approvePrayer = async function(id) {
-  await HDYC.sb.from("prayer_requests").update({ is_approved: true }).eq("id", id);
-  loadPrayers(); HDYC.toast("Prayer approved", "ok");
-};
-window.rejectPrayer = async function(id) {
-  await HDYC.sb.from("prayer_requests").delete().eq("id", id);
-  loadPrayers(); HDYC.toast("Prayer rejected", "ok");
-};
-
-// Send Push
-$("push-go").onclick = async function() {
-  var t = $("push-title").value.trim(), b = $("push-body").value.trim();
-  if (!t || !b) return $("push-msg").textContent = "Enter both title and message.";
-  var btn = this; btn.disabled = true; btn.textContent = "Sending...";
-  
-  var r = await HDYC.sb.functions.invoke('send-push', {
-    body: { title: t, body: b }
-  });
-  
-  btn.disabled = false; btn.textContent = "Send to All Devices";
-  if (r.error) return $("push-msg").textContent = "Error: " + r.error.message;
-  $("push-msg").innerHTML = '<span style="color:var(--ok)">✅ Push notification sent!</span>';
-  $("push-title").value = ""; $("push-body").value = "";
-};
-  // Inside the tab switching logic, add "hunt":
-["overview", "regs", "parish", "lodging", "announce", "hunt"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
-if (b.dataset.t === "hunt") loadHunt();
-
 async function loadHunt() {
   var r = await HDYC.sb.from("scavenger_submissions").select("*, participants(full_name, parish), scavenger_tasks(title)").eq("status", "Pending").order("created_at");
   if (r.error || !r.data) return;
@@ -461,24 +375,24 @@ async function loadHunt() {
       + '<b style="color:var(--navy); font-size:.9rem">' + HDYC.esc(x.scavenger_tasks.title) + '</b>'
       + '<div class="small muted" style="margin-bottom:10px">By: ' + HDYC.esc(x.participants.full_name) + ' (' + HDYC.esc(x.participants.parish) + ')</div>'
       + '<div style="margin-top:auto; display:flex; gap:8px">'
-      + '<button class="sbtn g" style="flex:1" onclick="reviewHunt(\'' + x.id + '\', \'Approved\', \'' + x.participant_id + '\', ' + x.scavenger_tasks.points + ')">Approve</button>'
-      + '<button class="sbtn r" style="flex:1" onclick="reviewHunt(\'' + x.id + '\', \'Rejected\', null, 0)">Reject</button>'
+      + '<button class="sbtn g" style="flex:1" onclick="reviewHunt(\'' + x.id + '\', \'Approved\')">Approve</button>'
+      + '<button class="sbtn r" style="flex:1" onclick="reviewHunt(\'' + x.id + '\', \'Rejected\')">Reject</button>'
       + '</div></div></div>';
   }).join("");
 }
 
 window.reviewHunt = async function(id, status) {
   var b = event.target; b.disabled = true; b.textContent = "...";
-  
-  // Update the status. The database trigger will handle the XP automatically.
   var r = await HDYC.sb.from("scavenger_submissions").update({ status: status }).eq("id", id);
-  
   if (r.error) return alert(r.error.message);
-  
   HDYC.toast("Submission " + status, status === 'Approved' ? 'ok' : 'err');
   loadHunt();
 };
-};
+
+$("refresh").onclick = load;
+await load();
+setInterval(function(){ if(!$("t-overview").classList.contains("hidden")) load(); }, 60000);
+})();
 </script>
 </body>
 </html>

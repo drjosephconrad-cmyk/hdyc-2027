@@ -87,6 +87,20 @@
 
   $("manual-btn").onclick = function() { processScan($("manual-code").value); $("manual-code").value = ""; };
 })();
+  (async function(){
+  var $ = function(i){return document.getElementById(i);};
+  var urlRef = new URLSearchParams(location.search).get("ref");
+  var phone = sessionStorage.getItem("hdyc_phone");
+  if (!urlRef && (!phone || phone === "email-login")) { location.href = "/signin.html"; return; }
+  
+  // We need the actual phone number of the scanner to pass to the RPC. 
+  // If they logged in via email, we fetch their phone from the DB.
+  var pQuery = HDYC.sb.from("participants").select("phone");
+  if (urlRef) pQuery = pQuery.eq("reg_number", urlRef);
+  else pQuery = pQuery.eq("phone", phone);
+  
+  var actualPhone = (await pQuery.single()).data.phone;
+  // ... (Use actualPhone in the processScan RPC call)
 </script>
 </body>
 </html>

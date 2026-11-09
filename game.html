@@ -61,7 +61,6 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
-  // 1. Get Participant Info (Using Phone from sessionStorage as identifier)
   var phone = sessionStorage.getItem("hdyc_phone");
   if (!phone) { location.href = "/signin.html"; return; }
   
@@ -69,18 +68,15 @@
   if (!pQuery.data) { alert("Participant not found."); location.href = "/pass.html"; return; }
   var pid = pQuery.data.id;
 
-  // 2. Load or Create Progress
   var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
   var prog = progQuery.data;
   
   if (!prog) {
-    // Create initial progress
     var newProg = { participant_id: pid, current_level: 1, total_xp: 0, streak_count: 0, lifelines_50_50: 3 };
     await HDYC.sb.from("trivia_progress").insert(newProg);
     prog = newProg;
   }
 
-  // 3. Fetch Question for Current Level
   async function loadLevel() {
     if (prog.current_level > 100) {
       $("game").classList.add("hidden");
@@ -98,7 +94,6 @@
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
     
-    // Fetch a random question for this level (or use modulo to cycle through chapters)
     var qQuery = await HDYC.sb.from("trivia_questions").select("*").eq("level", (prog.current_level % 10) + 1).limit(1).single();
     if (!qQuery.data) { $("q-text").textContent = "No questions available for this level yet."; return; }
     
@@ -109,7 +104,6 @@
       return '<button class="option" onclick="checkAnswer(' + i + ', ' + q.correct_index + ')">' + HDYC.esc(opt) + '</button>';
     }).join("");
 
-    // Show lifeline if available
     if (prog.lifelines_50_50 > 0) {
       $("lifeline-btn").classList.remove("hidden");
       $("lifeline-btn").textContent = "💡 Use 50:50 (" + prog.lifelines_50_50 + " left)";
@@ -119,7 +113,6 @@
         var buttons = $("options-box").querySelectorAll("button");
         var wrongIndices = [];
         buttons.forEach(function(b, i) { if (i !== q.correct_index) wrongIndices.push(i); });
-        // Hide 2 random wrong answers
         wrongIndices.sort(() => 0.5 - Math.random()).slice(0, 2).forEach(function(i) {
           buttons[i].classList.add("disabled");
         });
@@ -130,7 +123,6 @@
     }
   }
 
-  // 4. Handle Answer
   window.checkAnswer = async function(index, correctIndex) {
     var buttons = $("options-box").querySelectorAll("button");
     buttons.forEach(b => b.style.pointerEvents = 'none');
@@ -147,10 +139,9 @@
       buttons[index].classList.add("wrong");
       buttons[correctIndex].classList.add("correct");
       $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Not quite. The correct answer is highlighted.</span>';
-      prog.current_level += 1; // Still move forward, but no XP
+      prog.current_level += 1;
     }
 
-    // Update DB
     await HDYC.sb.from("trivia_progress").update({
       total_xp: prog.total_xp,
       current_level: prog.current_level

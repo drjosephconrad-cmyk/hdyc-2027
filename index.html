@@ -163,6 +163,21 @@ if (HDYC.sb) {
     }).join("");
   });
 }
+  // Replace the leaderboard script in index.html with this:
+if (HDYC.sb) {
+  HDYC.sb.from("parish_leaderboard").select("*").limit(10).then(function(r){
+    if (!r.data) return;
+    var medals = ["🥇", "🥈", "🥉"];
+    document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
+      return "<tr>"
+        + "<td><b>" + (medals[i] || (i+1)) + "</b></td>"
+        + "<td><b>" + HDYC.esc(x.parish) + "</b></td>"
+        + "<td>" + HDYC.esc(x.vicariate) + "</td>"
+        + "<td><b>" + x.registered + "</b> youth</td>"
+        + "</tr>";
+    }).join("");
+  });
+}
 </script>
 </body>
 </html>

@@ -126,10 +126,10 @@
       <div id="a-list"><p class="small muted">Loading...</p></div>
     </div>
   </div>
-
+<button data-t="prayers">🙏 Prayers</button>
+<button data-t="push">🔔 Send Push</button>
 </div></main>
 <footer id="site-footer"></footer>
-
 <!-- MODAL FOR RECORDING PAYMENTS -->
 <div class="modal hidden" id="payModal">
   <div class="mbox">
@@ -144,7 +144,26 @@
     </div>
   </div>
 </div>
+<!-- PRAYERS TAB -->
+<div id="t-prayers" class="hidden">
+  <div class="card">
+    <h3>🙏 Approve Prayer Requests</h3>
+    <p class="small muted">Approved prayers appear on the public Prayer Wall.</p>
+    <div id="prayer-list"><p class="small muted">Loading...</p></div>
+  </div>
+</div>
 
+<!-- PUSH TAB -->
+<div id="t-push" class="hidden">
+  <div class="card">
+    <h3>🔔 Send Push Notification</h3>
+    <p class="small muted">This sends a notification to the phones of everyone who enabled notifications.</p>
+    <div class="field"><label>Title</label><input id="push-title" placeholder="e.g. Urgent Update"></div>
+    <div class="field"><label>Message</label><input id="push-body" placeholder="e.g. Evening session moves to the main hall"></div>
+    <button class="btn btn-gold" id="push-go">Send to All Devices</button>
+    <div id="push-msg" style="margin-top:10px"></div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
@@ -369,6 +388,48 @@ $("refresh").onclick = load;
 await load();
 setInterval(function(){ if(!$("t-overview").classList.contains("hidden")) load(); }, 60000);
 })();
+  // Add to the tab switcher logic:
+["overview", "regs", "parish", "lodging", "announce", "prayers", "push"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
+if (b.dataset.t === "prayers") loadPrayers();
+if (b.dataset.t === "push") { /* Just show form */ }
+
+// Load Prayers
+async function loadPrayers() {
+  var r = await HDYC.sb.from("prayer_requests").select("*").order("created_at", { ascending: false });
+  if (!r.data) return;
+  $("prayer-list").innerHTML = r.data.map(function(p){
+    return '<div style="border-bottom:1px solid var(--line);padding:10px 0">'
+      + '<b>' + HDYC.esc(p.name || "Anonymous") + '</b> <span class="small muted">' + new Date(p.created_at).toLocaleDateString() + '</span>'
+      + '<p class="small" style="margin:4px 0 8px">' + HDYC.esc(p.request) + '</p>'
+      + (p.is_approved ? '<span class="badge ok">Approved</span>' : '<button class="sbtn g" onclick="approvePrayer(\'' + p.id + '\')">Approve</button> <button class="sbtn r" onclick="rejectPrayer(\'' + p.id + '\')">Reject</button>')
+      + '</div>';
+  }).join("");
+}
+
+window.approvePrayer = async function(id) {
+  await HDYC.sb.from("prayer_requests").update({ is_approved: true }).eq("id", id);
+  loadPrayers(); HDYC.toast("Prayer approved", "ok");
+};
+window.rejectPrayer = async function(id) {
+  await HDYC.sb.from("prayer_requests").delete().eq("id", id);
+  loadPrayers(); HDYC.toast("Prayer rejected", "ok");
+};
+
+// Send Push
+$("push-go").onclick = async function() {
+  var t = $("push-title").value.trim(), b = $("push-body").value.trim();
+  if (!t || !b) return $("push-msg").textContent = "Enter both title and message.";
+  var btn = this; btn.disabled = true; btn.textContent = "Sending...";
+  
+  var r = await HDYC.sb.functions.invoke('send-push', {
+    body: { title: t, body: b }
+  });
+  
+  btn.disabled = false; btn.textContent = "Send to All Devices";
+  if (r.error) return $("push-msg").textContent = "Error: " + r.error.message;
+  $("push-msg").innerHTML = '<span style="color:var(--ok)">✅ Push notification sent!</span>';
+  $("push-title").value = ""; $("push-body").value = "";
+};
 </script>
 </body>
 </html>

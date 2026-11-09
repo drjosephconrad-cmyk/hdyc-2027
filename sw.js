@@ -1,5 +1,5 @@
 /* HDYC 2027 Service Worker — network first, offline fallback */
-var CACHE = "hdyc27-v2";
+var CACHE = "hdyc27-v5"; // Force cache clear
 var SHELL = [
   "/", "/index.html", "/offline.html", "/manifest.webmanifest",
   "/assets/site.js", "/assets/payments.js",
@@ -40,43 +40,15 @@ self.addEventListener("fetch", function (e) {
     });
   }));
 });
-// Add to sw.js
-self.addEventListener('push', function(event) {
-  if (event.data) {
-    const data = event.data.json();
-    const options = {
-      body: data.body,
-      icon: '/assets/icon-192.png',
-      badge: '/assets/icon-192.png',
-      data: { url: data.url || '/' }
-    };
-    event.waitUntil(
-      self.registration.showNotification(data.title, options)
-    );
-  }
-});
 
-self.addEventListener('notificationclick', function(event) {
-  event.notification.close();
-  event.waitUntil(
-    clients.openWindow(event.notification.data.url)
-    // Add this to your existing sw.js file
 self.addEventListener('push', function(event) {
   if (event.data) {
     const data = event.data.json();
-    const options = {
-      body: data.body,
-      icon: '/assets/icon-192.png',
-      badge: '/assets/icon-192.png',
-      data: { url: data.url || '/' }
-    };
+    const options = { body: data.body, icon: '/assets/icon-192.png', badge: '/assets/icon-192.png', data: { url: data.url || '/' } };
     event.waitUntil(self.registration.showNotification(data.title, options));
   }
 });
-
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
   event.waitUntil(clients.openWindow(event.notification.data.url));
-});
-  );
 });

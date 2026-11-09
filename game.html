@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bible Trivia · HDYC 2027</title>
+<meta name="theme-color" content="#0b1f3a">
+<style>
+.quiz-box { max-width: 600px; margin: 0 auto; }
+.question { font-size: 1.2rem; font-weight: 700; color: var(--navy); margin-bottom: 20px; text-align: center; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option { padding: 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-size: 1rem; cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 600; }
+.option:hover { border-color: var(--gold); background: #fff7de; }
+.option.correct { background: #dff5e8; border-color: var(--ok); color: var(--ok); }
+.option.wrong { background: #fde3e0; border-color: var(--bad); color: var(--bad); }
+.score { font-size: 1.5rem; font-weight: 800; color: var(--gold-2); text-align: center; }
+.progress { font-size: 0.9rem; color: var(--muted); text-align: center; margin-bottom: 10px; }
+</style>
+</head>
+<body data-page="game">
+<header id="site-header"></header>
+<main class="section"><div class="container">
+  <h1 class="center">🎮 Bible Trivia</h1>
+  <p class="center muted">Test your knowledge and learn something new!</p>
+
+  <div class="card quiz-box" id="quiz-container">
+    <div class="progress" id="progress">Question 1 of 5</div>
+    <div class="score" id="score-display">Score: 0</div>
+    <hr style="border:0; border-top:1px solid var(--line); margin: 20px 0;">
+    <div class="question" id="question-text">Loading...</div>
+    <div class="options" id="options-box"></div>
+    <div id="feedback" class="center" style="margin-top:15px; font-weight:bold;"></div>
+    <button class="btn btn-gold btn-block hidden" id="next-btn" style="margin-top:15px">Next Question</button>
+  </div>
+
+  <div class="card center hidden" id="result-container">
+    <h2>🏆 Quiz Complete!</h2>
+    <p class="score" id="final-score">You scored 0 out of 5</p>
+    <p class="muted" id="result-message"></p>
+    <button class="btn btn-navy" onclick="location.reload()">Play Again</button>
+  </div>
+</div></main>
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+(function(){
+  var $ = function(i){return document.getElementById(i);};
+  
+  // The Questions Array
+  var questions = [
+    { q: "Who was the mother of Jesus?", options: ["Mary Magdalene", "Mary Mother of God", "Martha", "Elizabeth"], answer: 1 },
+    { q: "How many books are in the Catholic Bible?", options: ["66", "72", "73", "80"], answer: 2 },
+    { q: "Which sacrament is known as the 'source and summit' of Christian life?", options: ["Baptism", "Confirmation", "The Eucharist", "Reconciliation"], answer: 2 },
+    { q: "Who was the first Pope?", options: ["St. Paul", "St. Peter", "St. John", "St. James"], answer: 1 },
+    { q: "What is the theme of DYC 2027?", options: ["Take Courage", "Be Not Afraid", "Arise and Shine", "Go and Make Disciples"], answer: 0 },
+    { q: "Which Saint is the patron of the youth?", options: ["St. Aloysius Gonzaga", "St. Francis", "St. Augustine", "St. Thomas"], answer: 0 },
+    { q: "What did Jesus turn water into at the wedding at Cana?", options: ["Juice", "Milk", "Wine", "Oil"], answer: 2 }
+  ];
+
+  // Shuffle and pick 5 random questions
+  questions = questions.sort(() => 0.5 - Math.random()).slice(0, 5);
+
+  var current = 0;
+  var score = 0;
+  var answered = false;
+
+  function loadQuestion() {
+    answered = false;
+    $("feedback").textContent = "";
+    $("next-btn").classList.add("hidden");
+    $("progress").textContent = "Question " + (current + 1) + " of " + questions.length;
+    
+    var q = questions[current];
+    $("question-text").textContent = q.q;
+    
+    $("options-box").innerHTML = q.options.map(function(opt, i){
+      return '<button class="option" onclick="checkAnswer(' + i + ')">' + HDYC.esc(opt) + '</button>';
+    }).join("");
+  }
+
+  window.checkAnswer = function(index) {
+    if (answered) return;
+    answered = true;
+    
+    var q = questions[current];
+    var buttons = $("options-box").querySelectorAll("button");
+    
+    if (index === q.answer) {
+      score++;
+      $("score-display").textContent = "Score: " + score;
+      buttons[index].classList.add("correct");
+      $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct! Amen.</span>';
+    } else {
+      buttons[index].classList.add("wrong");
+      buttons[q.answer].classList.add("correct");
+      $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Not quite. The answer is ' + HDYC.esc(q.options[q.answer]) + '.</span>';
+    }
+
+    // Disable all buttons
+    buttons.forEach(b => b.style.pointerEvents = 'none');
+
+    if (current < questions.length - 1) {
+      $("next-btn").classList.remove("hidden");
+    } else {
+      setTimeout(showResults, 1500);
+    }
+  };
+
+  $("next-btn").onclick = function() {
+    current++;
+    loadQuestion();
+  };
+
+  function showResults() {
+    $("quiz-container").classList.add("hidden");
+    $("result-container").classList.remove("hidden");
+    $("final-score").textContent = "You scored " + score + " out of " + questions.length;
+    
+    var msg = "";
+    if (score === 5) msg = "Perfect score! You are a true Bible scholar. 🌟";
+    else if (score >= 3) msg = "Great job! You know your faith well. 🙏";
+    else msg = "Keep learning! The Word of God is a lamp to our feet. 📖";
+    
+    $("result-message").textContent = msg;
+  }
+
+  loadQuestion();
+})();
+</script>
+</body>
+</html>

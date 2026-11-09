@@ -18,14 +18,12 @@
   <p class="center muted">Hoima Diocesan Youth Conference 2027</p>
   <div id="msg"></div>
   
-  <!-- TABS -->
   <div class="tabs">
     <button id="t-p" class="on" type="button">Participant (Phone)</button>
     <button id="t-e" type="button">Participant (Email)</button>
     <button id="t-s" type="button">Team / Parish</button>
   </div>
 
-  <!-- 1. PARTICIPANT (PHONE) -->
   <form class="card" id="f-p" autocomplete="off">
     <h3>Open My Portal</h3>
     <p class="small muted">Use your registration number and phone number.</p>
@@ -35,28 +33,22 @@
     <p class="small muted center" style="margin-top:12px">Not registered? <a href="/register.html">Register here</a>.</p>
   </form>
 
-  <!-- 2. PARTICIPANT (EMAIL) -->
   <form class="card hidden" id="f-e" autocomplete="off">
     <h3>Participant Email Login</h3>
-    <p class="small muted">Use the email and temporary password you received after registering.</p>
+    <p class="small muted">Use the email and temporary password you received.</p>
     <div class="field"><label>Email Address</label><input id="e-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
     <div class="field"><label>Password</label><input id="e-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
     <button class="btn btn-gold btn-block" id="e-btn" type="submit">Sign In</button>
-    <p class="small muted center" style="margin-top:12px">
-      Forgot password? <a href="#" id="e-forgot">Reset it here</a>.
-    </p>
+    <p class="small muted center" style="margin-top:12px">Forgot password? <a href="#" id="e-forgot">Reset it here</a>.</p>
   </form>
 
-  <!-- 3. TEAM / PARISH -->
   <form class="card hidden" id="f-s">
     <h3>Team & Parish Login</h3>
     <p class="small muted">For Admins, Treasurers, Gate Staff, and Parish Leaders.</p>
     <div class="field"><label>Email</label><input id="s-email" type="email" autocomplete="username"></div>
     <div class="field"><label>Password</label><input id="s-pass" type="password" autocomplete="current-password"></div>
     <button class="btn btn-gold btn-block" id="s-btn" type="submit">Sign In</button>
-    <p class="small muted center" style="margin-top:12px">
-      Forgot password? <a href="#" id="s-forgot">Reset it here</a>.
-    </p>
+    <p class="small muted center" style="margin-top:12px">Forgot password? <a href="#" id="s-forgot">Reset it here</a>.</p>
   </form>
 </div></main>
 <footer id="site-footer"></footer>
@@ -69,7 +61,6 @@
   var $ = function(i){return document.getElementById(i);};
   function msg(t,c){$("msg").innerHTML = t ? '<div class="alert ' + (c||"err") + '">' + HDYC.esc(t) + "</div>" : "";}
   
-  // Tab Logic
   function tab(w) {
     ["p", "e", "s"].forEach(function(x) {
       $("t-" + x).classList.toggle("on", x === w);
@@ -81,11 +72,9 @@
   $("t-e").onclick = function(){ tab("e"); };
   $("t-s").onclick = function(){ tab("s"); };
 
-  // Check hash to auto-open a tab
   if (location.hash === "#team" || location.hash === "#parish") tab("s");
   if (location.hash === "#email") tab("e");
 
-  // --- 1. PHONE LOGIN ---
   $("f-p").onsubmit = function(e) {
     e.preventDefault();
     var ref = $("p-ref").value.trim().toUpperCase(), ph = $("p-phone").value.trim();
@@ -94,7 +83,6 @@
     location.href = "/pass.html?ref=" + encodeURIComponent(ref);
   };
 
-  // --- 2. EMAIL LOGIN (PARTICIPANT) ---
   $("f-e").onsubmit = async function(e) {
     e.preventDefault();
     if (!HDYC.sb) return msg("Database not connected.");
@@ -107,7 +95,6 @@
     await routeUser(r.data.user);
   };
 
-  // --- 3. TEAM LOGIN ---
   $("f-s").onsubmit = async function(e) {
     e.preventDefault();
     if (!HDYC.sb) return msg("Database not connected.");
@@ -120,15 +107,12 @@
     await routeUser(r.data.user);
   };
 
-  // --- PASSWORD RESET ---
   async function handleReset(emailInput) {
     var em = emailInput.value.trim();
     if (!em) return msg("Please enter your email address first.");
     if (!HDYC.sb) return msg("Database not connected.");
     var b = $("e-btn") || $("s-btn"); b.disabled = true;
-    var r = await HDYC.sb.auth.resetPasswordForEmail(em, {
-      redirectTo: location.origin + "/signin.html#reset"
-    });
+    var r = await HDYC.sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + "/signin.html#reset" });
     b.disabled = false;
     if (r.error) return msg(r.error.message);
     msg("Password reset link sent! Check your email inbox.", "ok");
@@ -136,7 +120,6 @@
   $("e-forgot").onclick = function(e){ e.preventDefault(); handleReset($("e-email")); };
   $("s-forgot").onclick = function(e){ e.preventDefault(); handleReset($("s-email")); };
 
-  // Handle Password Reset redirect
   if (location.hash === "#reset") {
     var newPass = prompt("Enter your new password (min 6 characters):");
     if (newPass && newPass.length >= 6) {
@@ -147,24 +130,19 @@
     }
   }
 
-  // --- SMART ROUTING ---
   async function routeUser(user) {
     if (!user) return;
     var uid = user.id;
     
-    // 1. Check Team
     var t = await HDYC.sb.from("team_members").select("user_id").eq("user_id", uid).limit(1);
     if (t.data && t.data.length) { location.href = "/dashboard.html"; return; }
     
-    // 2. Check Gate Staff
     var g = await HDYC.sb.from("gate_staff").select("user_id").eq("user_id", uid).limit(1);
     if (g.data && g.data.length) { location.href = "/scan.html"; return; }
     
-    // 3. Check Parish Accounts
     var p = await HDYC.sb.from("parish_accounts").select("parish_id").eq("user_id", uid).limit(1);
     if (p.data && p.data.length) { location.href = "/parish-dashboard.html"; return; }
     
-    // 4. Check Participants (by email)
     var part = await HDYC.sb.from("participants").select("reg_number").eq("email", user.email).limit(1);
     if (part.data && part.data.length) {
       try { sessionStorage.setItem("hdyc_phone", "email-login"); } catch(x){}
@@ -172,13 +150,11 @@
       return;
     }
     
-    // If not found
     await HDYC.sb.auth.signOut();
     tab("s");
     msg("Account not linked. Please contact the conference team.");
   }
 
-  // --- AUTO LOGIN (If session exists) ---
   if (HDYC.sb) {
     HDYC.sb.auth.getSession().then(function(s){
       if (s.data.session) routeUser(s.data.session.user);

@@ -107,11 +107,15 @@
     $("f-l").classList.add("hidden");
 
     var tiles = [
-      ["📖","Programme","/programme.html"],["🙏","Prayer Wall","/prayer.html"],
-      ["🎮","Bible Game","/game.html"],["📸","Hunt","/hunt.html"],
-      ["🤝","Networking","/network.html"],["ℹ️","Info","/info.html"],
-      ["📍","Venue","/venue.html"],["🙏","Donate","/donate.html"]
-    ];
+  ["📖","Programme","/programme.html"],
+  ["🙏","Prayer Wall","/prayer.html"],
+  ["🎮","Bible Game","/game.html?ref=" + d.reg_number],        // ADD ?ref=
+  ["📸","Hunt","/hunt.html?ref=" + d.reg_number],              // ADD ?ref=
+  ["🤝","Networking","/network.html?ref=" + d.reg_number],     // ADD ?ref=
+  ["ℹ️","Info","/info.html"],
+  ["📍","Venue","/venue.html"],
+  ["🙏","Donate","/donate.html"]
+];
 
     $("portal").innerHTML = 
       '<div class="hero2"><div class="sub">Welcome</div><h1>' + E(d.full_name) + '</h1><div>DYC 2027 · Mpasaana</div></div>'

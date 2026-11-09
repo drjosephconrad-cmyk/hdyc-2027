@@ -23,36 +23,31 @@
 <header id="site-header"></header>
 <main class="section"><div class="container" style="max-width:720px">
 <h1 class="center">Register for DYC 2027</h1>
-<p class="center muted">Hoima Diocesan Youth Conference 2027</p>
+<p class="center muted">Individual or group registration</p>
 <div id="msg"></div>
-<div class="tabs" id="tabs"><button id="tab-ind" class="on" type="button">Register Myself</button><button id="tab-grp" type="button">Register a Group</button></div>
+<div class="tabs" id="tabs"><button id="tab-ind" class="on" type="button">Individual</button><button id="tab-grp" type="button">Group</button></div>
 
 <!-- INDIVIDUAL -->
 <div id="ind" class="card">
-<div class="stepper" id="i-stepper"><div>1. About You</div><div>2. Contacts</div><div>3. Church &amp; Stay</div><div>4. Extras</div><div>5. Confirm</div></div>
+<div class="stepper" id="i-stepper"><div>1. You</div><div>2. Contacts</div><div>3. Church</div><div>4. Extras</div><div>5. Confirm</div></div>
 
-<!-- STEP 1: ABOUT YOU -->
 <div class="st-i" data-s="1">
-<div class="field"><label>Full Name <span class="req">*</span></label><input id="i-name" placeholder="First name and surname"></div>
-<div class="field"><label>Phone Number <span class="req">*</span></label><input id="i-phone" type="tel" placeholder="07XXXXXXXX"><div class="hint">Needed to open your portal</div></div>
+<div class="field"><label>Full Name <span class="req">*</span></label><input id="i-name" placeholder="First and surname"></div>
+<div class="field"><label>Phone <span class="req">*</span></label><input id="i-phone" type="tel" placeholder="07XXXXXXXX"><div class="hint">Needed to open your portal</div></div>
 <div class="field"><label>Gender <span class="req">*</span></label><select id="i-gender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
-<div class="field"><label>Age <span class="req">*</span></label><input id="i-age" type="number" min="10" max="40" placeholder="10 to 40"></div>
+<div class="field"><label>Age <span class="req">*</span></label><input id="i-age" type="number" min="10" max="40"></div>
 </div>
 
-<!-- STEP 2: CONTACTS -->
 <div class="st-i hidden" data-s="2">
 <div class="field"><label>Email (optional)</label><input id="i-email" type="email"></div>
-<div class="field"><label>Occupation <span class="req">*</span></label><input id="i-occ" placeholder="Student, farmer, teacher…"></div>
+<div class="field"><label>Occupation <span class="req">*</span></label><input id="i-occ" placeholder="Student, farmer…"></div>
 <div class="field"><label>Emergency Contact Name <span class="req">*</span></label><input id="i-ename"></div>
 <div class="field"><label>Relationship <span class="req">*</span></label><input id="i-erel" placeholder="Parent, sibling"></div>
 <div class="field"><label>Emergency Phone <span class="req">*</span></label><input id="i-ephone" type="tel"></div>
 </div>
 
-<!-- STEP 3: CHURCH & STAY -->
 <div class="st-i hidden" data-s="3">
-<div class="field"><label>I am coming from <span class="req">*</span></label><select id="i-intl"><option value="uganda">Within Uganda</option><option value="international">Outside Uganda (International)</option></select></div>
-<div class="field" id="i-parish-box"><label>Parish <span class="req">*</span></label><select id="i-parish"><option value="">Loading…</option></select></div>
-<div class="field hidden" id="i-country-box"><label>Country <span class="req">*</span></label><input id="i-country" placeholder="e.g., Kenya, Tanzania"></div>
+<div class="field"><label>Parish <span class="req">*</span></label><select id="i-parish"><option value="">Loading…</option></select></div>
 <div class="field"><label>Accommodation <span class="req">*</span></label><select id="i-acc"><option value="">Select</option><option>Sleep at the venue</option><option>Commute from home</option><option>Not sure yet</option></select></div>
 <div class="field"><label>Coming with <span class="req">*</span></label><select id="i-with"><option value="">Select</option><option>Alone</option><option>With my parish</option><option>Not sure</option></select></div>
 <div class="field"><label>Are you a youth leader?</label><select id="i-yl"><option>No</option><option>Yes</option></select></div>
@@ -61,7 +56,6 @@
 <div class="field"><label>Special Needs (optional)</label><textarea id="i-needs" rows="2"></textarea></div>
 </div>
 
-<!-- STEP 4: EXTRAS -->
 <div class="st-i hidden" data-s="4">
 <label style="font-weight:600">What are you looking forward to? (optional)</label><div class="cbg" id="i-int"></div>
 <div class="field"><label>Would you like to volunteer?</label><select id="i-vol"><option>No</option><option>Yes</option></select></div>
@@ -70,7 +64,6 @@
 <div class="field"><label>How did you hear about us? (optional)</label><select id="i-heard"><option value="">Select…</option><option>Church announcement</option><option>Youth group / parish</option><option>WhatsApp / social media</option><option>Friend / family</option><option>Radio</option><option>School</option><option>Other</option></select></div>
 </div>
 
-<!-- STEP 5: CONFIRM -->
 <div class="st-i hidden" data-s="5">
 <div class="field"><label>How will you pay? <span class="req">*</span></label><select id="i-pay"><option value="">Select</option><option>Through my parish</option><option>At the conference</option></select></div>
 <h3>Review</h3>
@@ -82,7 +75,7 @@
 </div>
 <div id="ind-done" class="card hidden"></div>
 
-<!-- GROUP (Simplified) -->
+<!-- GROUP -->
 <div id="grp" class="card hidden">
 <div class="stepper" id="g-stepper"><div>1. Group</div><div>2. Members</div><div>3. Submit</div></div>
 
@@ -157,13 +150,6 @@ $("tab-ind").onclick = function(){setTab("ind");};
 $("tab-grp").onclick = function(){setTab("grp");};
 if (location.hash === "#group") setTab("grp");
 
-// International toggle
-$("i-intl").addEventListener("change", function(){
-  var isIntl = this.value === "international";
-  $("i-parish-box").classList.toggle("hidden", isIntl);
-  $("i-country-box").classList.toggle("hidden", !isIntl);
-});
-
 if (HDYC.sb) {
   HDYC.sb.from("parishes").select("name,vicariate").order("name").then(function(r){
     if (r.error || !r.data) return;
@@ -192,7 +178,7 @@ function iShow(){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function iSummary(){
-  var rows = [["Name",v("i-name")],["Phone",v("i-phone")],["Gender / Age",v("i-gender")+", "+v("i-age")],["Occupation",v("i-occ")],["Emergency",v("i-ename")+" ("+v("i-erel")+") "+v("i-ephone")],["Parish/Country", v("i-intl")==="international" ? "International: "+v("i-country") : v("i-parish")],["Accommodation",v("i-acc")],["Fee",HDYC.fmtUGX(FEE)]];
+  var rows = [["Name",v("i-name")],["Phone",v("i-phone")],["Gender / Age",v("i-gender")+", "+v("i-age")],["Occupation",v("i-occ")],["Emergency",v("i-ename")+" ("+v("i-erel")+") "+v("i-ephone")],["Parish",v("i-parish")],["Accommodation",v("i-acc")],["Fee",HDYC.fmtUGX(FEE)]];
   $("i-sum").innerHTML = rows.map(function(r){ return "<dt>" + r[0] + "</dt><dd>" + HDYC.esc(r[1]) + "</dd>"; }).join("");
 }
 $("i-back").onclick = function(){ msg(""); iStep--; iShow(); };
@@ -212,8 +198,7 @@ $("i-next").onclick = async function(){
     if (!goodPhone(v("i-ephone"))) return msg("Valid emergency phone.");
   }
   if (iStep === 3) {
-    if (v("i-intl") === "uganda" && !v("i-parish")) return msg("Choose parish.");
-    if (v("i-intl") === "international" && !v("i-country")) return msg("Enter your country.");
+    if (!v("i-parish")) return msg("Choose parish.");
     if (!v("i-acc")) return msg("Choose accommodation.");
     if (!v("i-with")) return msg("Choose coming with.");
   }
@@ -222,15 +207,12 @@ $("i-next").onclick = async function(){
   if (!$("i-consent").checked) return msg("Accept the privacy policy.");
   if (!HDYC.sb) return msg("Not connected to database.");
   var btn = this; btn.disabled = true; btn.textContent = "Submitting…";
-  
-  var parish = v("i-intl") === "international" ? "International: " + v("i-country") : v("i-parish");
-
   try {
     var r = await HDYC.sb.rpc("register_individual", { p: {
       full_name: v("i-name"), phone: v("i-phone"), gender: v("i-gender"), age: a,
       email: nn(v("i-email")), occupation: v("i-occ"),
       emergency_name: v("i-ename"), emergency_relation: v("i-erel"), emergency_phone: v("i-ephone"),
-      parish: parish, accommodation: v("i-acc"), coming_with: v("i-with"),
+      parish: v("i-parish"), accommodation: v("i-acc"), coming_with: v("i-with"),
       is_youth_leader: v("i-yl") === "Yes", leader_name: nn(v("i-lname")), leader_contact: nn(v("i-lphone")),
       special_needs: nn(v("i-needs")), interests: nn(checked("i-int")),
       volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,

@@ -61,6 +61,22 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
+  // 1. Get Ref from URL, OR fallback to session phone
+  var urlRef = new URLSearchParams(location.search).get("ref");
+  var phone = sessionStorage.getItem("hdyc_phone");
+  
+  if (!urlRef && (!phone || phone === "email-login")) { location.href = "/signin.html"; return; }
+
+  var query = HDYC.sb.from("participants").select("id, full_name");
+  if (urlRef) query = query.eq("reg_number", urlRef);
+  else query = query.eq("phone", phone);
+  
+  var pQuery = await query.single();
+  if (!pQuery.data) { alert("Participant record not found. Please open the game from your portal."); location.href = "/pass.html"; return; }
+  var pid = pQuery.data.id;
+
+  // ... (Keep the rest of the progress loading code exactly the same) ...
+  
   var phone = sessionStorage.getItem("hdyc_phone");
   if (!phone) { location.href = "/signin.html"; return; }
   

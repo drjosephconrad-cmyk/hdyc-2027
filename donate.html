@@ -4,172 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Donate / Support · HDYC 2027</title>
-<meta name="description" content="Support the Hoima Diocesan Youth Conference 2027 by Mobile Money, and become a sponsor.">
 <meta name="theme-color" content="#0b1f3a">
 <style>
-.hero-donate{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;padding:40px 0;text-align:center;border-radius:0 0 24px 24px;margin-bottom:20px}
-.hero-donate h1{color:#fff;margin-bottom:8px}
-.hero-donate p{color:#cfd8e8;font-size:1.1rem;margin:0}
-.stats-row{display:flex;justify-content:center;gap:24px;margin-top:20px;flex-wrap:wrap}
-.stat-box{background:rgba(255,255,255,.1);padding:10px 20px;border-radius:12px;text-align:center}
-.stat-box b{display:block;font-size:1.4rem;color:var(--gold-2)}
-.stat-box span{font-size:.8rem;color:#cfd8e8;text-transform:uppercase;letter-spacing:1px}
-
-.amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.amts button{padding:12px 4px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--navy);cursor:pointer;font-size:1rem}
+.amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.amts button{padding:10px 4px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--navy);cursor:pointer}
 .amts button.on{border-color:var(--gold);background:#fff7de}
-
-.curr-toggle{display:flex;gap:8px;margin-bottom:16px}
-.curr-toggle button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;cursor:pointer;color:var(--muted)}
-.curr-toggle button.on{border-color:var(--navy);background:var(--navy);color:#fff}
-
-.mo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fbfcfe}
-.mo b{font-size:1.1rem;color:var(--navy)}
-
-.impact-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
-@media(min-width:700px){.impact-grid{grid-template-columns:repeat(3,1fr)}}
-.impact-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center;box-shadow:var(--shadow)}
-.impact-card .icon{font-size:2rem;margin-bottom:10px;display:block}
-.impact-card h3{margin:0 0 6px;font-size:1.1rem}
-
-.wall-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--gold-2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;flex:none}
-.wall-info{flex:1}
-.wall-info b{display:block;color:var(--navy);font-size:.95rem}
-.wall-info span{font-size:.8rem;color:var(--muted);display:block}
-.wall-amt{font-weight:800;color:var(--ok);white-space:nowrap}
-
-.refbox{font-size:1.5rem;font-weight:800;color:var(--navy);background:#fff7de;border:2px dashed var(--gold);border-radius:12px;padding:16px;text-align:center;word-break:break-all;margin:16px 0}
+.refbox{font-size:1.5rem;font-weight:800;color:var(--navy);background:#fff7de;border:2px dashed var(--gold);border-radius:12px;padding:12px;text-align:center;word-break:break-all}
+.wall div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.blk{margin-top:18px}
+.mo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mo b{font-size:1.2rem;color:var(--navy)}.mo .btn{padding:8px 14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.kpi b{display:block;font-size:1.4rem;color:var(--navy)}.kpi span{font-size:.8rem;color:var(--muted)}
+.prog{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0 6px}.prog div{height:100%;background:var(--gold)}
 </style>
 </head>
 <body data-page="donate">
 <header id="site-header"></header>
+<main class="section"><div class="container" style="max-width:820px">
+  <h1 class="center">Donate / Support</h1>
+  <p class="center muted">Every gift helps young people attend, pray, learn, serve and lead at DYC 2027.</p>
 
-<!-- HERO -->
-<section class="hero-donate">
-  <div class="container">
-    <h1>Give to DYC 2027</h1>
-    <p>Support the Hoima Diocesan Youth Conference</p>
-    <p style="font-size:.9rem;opacity:.8">5–9 January 2027 · Mpasaana Parish</p>
-    
-    <div class="stats-row">
-      <div class="stat-box"><b id="stat-total">UGX 0</b><span>Given so far</span></div>
-      <div class="stat-box"><b id="stat-donors">0</b><span>People have given</span></div>
+  <div class="card blk">
+    <h3>Registration fees, donations and support</h3>
+    <p class="small muted">Use these Mobile Money numbers for <b>individual registration fees, donations and general support</b>. Parish contributions go to the bank account on the <a href="/contribute.html">Parish Contribution page</a>.</p>
+    <div id="momo">
+      <div class="mo"><div><div class="small muted">Airtel Money</div><b>0700 990 520</b></div><button class="btn btn-navy" type="button" data-copy="0700990520">Copy</button></div>
+      <div class="mo"><div><div class="small muted">MTN Mobile Money</div><b>0774 120 957</b></div><button class="btn btn-navy" type="button" data-copy="0774120957">Copy</button></div>
+      <p class="small" style="margin:10px 0 0">Registered recipient: <b>Atuhairwe Harriet — Treasurer</b></p>
     </div>
+    <div class="alert info" style="margin-top:12px"><b>How it works:</b> 1) Send the money and confirm the recipient name is <b>Atuhairwe Harriet</b>. 2) Keep the transaction ID from your payment message. 3) Submit the transaction ID: registration fees on <a href="/signin.html">My Portal</a>, donations in the form below. The treasurer confirms it against the real payment record. <b>We never ask for your PIN.</b></div>
   </div>
-</section>
 
-<main class="section" style="padding-top:0"><div class="container" style="max-width:820px">
-  
-  <p class="center muted" style="max-width:600px;margin:0 auto 24px">Every gift, big or small, helps make DYC 2027 happen — from the venue, meals and materials to supporting young people who cannot afford to come. No account needed — anyone can give.</p>
+  <div class="card blk center" id="prog">
+    <h3>Our fundraising progress</h3>
+    <div class="grid c2"><div class="kpi"><b id="f-tot">UGX 0</b><span>Verified donations received</span></div><div class="kpi"><b id="f-n">0</b><span>Donors</span></div></div>
+    <div id="f-bar" class="hidden"></div>
+    <p class="small muted" style="margin:8px 0 0">Only donations confirmed by the treasurer are counted.</p>
+  </div>
 
-  <!-- FORM -->
-  <div class="card" id="give">
-    <h3>Choose your gift</h3>
+  <div class="grid c2 blk">
+    <div class="card center">
+      <img src="/assets/site-qr.png" alt="QR code to the conference website" style="max-width:240px;width:100%" onerror="this.style.display='none'">
+      <p class="small muted">Scan to visit the conference website. Share it with your parish and friends.</p>
+      <div class="btn-row"><a class="btn btn-navy" id="sh" target="_blank" rel="noopener" href="#">Share on WhatsApp</a><button class="btn btn-ghost dark" id="cl" type="button">Copy link</button></div>
+    </div>
+    <div class="card"><h3>Where your gift goes</h3>
+      <p class="small">🍽️ Meals and refreshments<br>🛏️ Accommodation, sanitation and welfare<br>🙏 Prayer, liturgy and formation materials<br>🎟️ Badges, stationery, workshops, sports and culture<br>🚌 Transport and participation support for those in need<br>🛠️ Venue preparation, communication and organisation</p></div>
+  </div>
+
+  <div class="card blk" id="give">
+    <h3>Record your donation</h3>
     <div id="msg"></div>
-    
     <div id="form">
-      <!-- Currency -->
-      <div class="curr-toggle" id="curr-toggle">
-        <button type="button" class="on" data-c="UGX">UGX · Shillings</button>
-        <button type="button" data-c="USD">USD · Dollars</button>
-      </div>
-
-      <!-- Amounts -->
-      <div class="amts" id="amts">
-        <button type="button" data-a="5000">5,000</button>
-        <button type="button" data-a="10000">10,000</button>
-        <button type="button" data-a="20000">20,000</button>
-        <button type="button" data-a="50000">50,000</button>
-        <button type="button" data-a="100000">100,000</button>
-        <button type="button" data-a="200000">200,000</button>
-      </div>
-      <div class="field"><input id="d-amt" type="number" placeholder="Other amount — type any figure" style="font-weight:700;font-size:1.1rem"></div>
-
-      <!-- Details -->
-      <div class="field"><label>Your name <span class="req">*</span></label><input id="d-name" placeholder="e.g. Francis Mukasa"></div>
-      <div class="field"><label>Phone or Email (optional)</label><input id="d-contact" placeholder="e.g. 0770 000 000 or you@example.com"></div>
-      <div class="field"><label>Dedication (optional)</label><input id="d-ded" placeholder="e.g. In thanksgiving / For my parish youth"></div>
-      
-      <div class="field check"><input type="checkbox" id="d-anon"><label for="d-anon" style="font-weight:400">Don't show my name on the website</label></div>
-      
+      <div class="field"><label>I am giving as</label><select id="d-type"><option>Individual</option><option>Parish or church organisation</option><option>Company or sponsor</option></select></div>
+      <label style="font-weight:600;font-size:.93rem">Amount (UGX)</label>
+      <div class="amts" id="amts"></div>
+      <div class="field"><input id="d-amt" type="number" inputmode="numeric" min="1000" placeholder="Or type another amount"></div>
       <div class="field"><label>Purpose</label><select id="d-purpose"><option>General conference support</option><option>Bursaries for youth who cannot afford to attend</option><option>Meals and accommodation</option><option>Youth transport assistance</option><option>Formation and evangelisation</option></select></div>
-
-      <div class="alert info" style="margin-top:16px">
-        <b>How to pay:</b> Send the amount via Mobile Money to the Treasurer, then enter the Transaction ID below.
-      </div>
-      
-      <div class="mo">
-        <div><div class="small muted">Airtel Money</div><b>0700 990 520</b><div class="small muted">Atuhairwe Harriet — Treasurer</div></div>
-        <button class="btn btn-navy" type="button" onclick="navigator.clipboard.writeText('0700990520'); HDYC.toast('Copied Airtel number','ok')" style="padding:8px 14px">Copy</button>
-      </div>
-      <div class="mo">
-        <div><div class="small muted">MTN Mobile Money</div><b>0774 120 957</b><div class="small muted">Atuhairwe Harriet — Treasurer</div></div>
-        <button class="btn btn-navy" type="button" onclick="navigator.clipboard.writeText('0774120957'); HDYC.toast('Copied MTN number','ok')" style="padding:8px 14px">Copy</button>
-      </div>
-
-      <div class="field" style="margin-top:16px"><label>Transaction ID <span class="req">*</span></label><input id="d-txn" placeholder="From your payment confirmation message"></div>
-      
-      <button class="btn btn-gold btn-block" id="d-go" type="button" style="font-size:1.1rem;padding:16px">Give <span id="btn-amt">UGX 20,000</span></button>
-      <p class="small muted center" style="margin-top:10px">Your donation shows as <b>pending</b> until the treasurer confirms the payment.</p>
+      <div class="field"><label>Your name <span class="req">*</span></label><input id="d-name" autocomplete="name"></div>
+      <div class="field"><label>Phone (optional)</label><input id="d-phone" type="tel" inputmode="tel"></div>
+      <div class="field"><label>Email (optional)</label><input id="d-email" type="email"></div>
+      <div class="field"><label>Dedication (optional)</label><input id="d-ded" placeholder="e.g. In thanksgiving / For my parish youth"></div>
+      <div class="field"><label>I paid with <span class="req">*</span></label><select id="d-method"><option>Airtel Money</option><option>MTN Mobile Money</option></select></div>
+      <div class="field"><label>Transaction ID <span class="req">*</span></label><input id="d-txn" placeholder="From your payment confirmation message"></div>
+      <div class="field check"><input type="checkbox" id="d-anon"><label for="d-anon" style="font-weight:400">Don't show my name on the website (give anonymously)</label></div>
+      <button class="btn btn-gold btn-block" id="d-go" type="button">Submit donation record</button>
+      <p class="small muted center" style="margin:10px 0 0">Your donation shows as <b>pending</b> until the treasurer confirms the payment.</p>
     </div>
-    
-    <!-- SUCCESS -->
-    <div id="done" class="hidden center">
-      <div style="font-size:3rem;margin-bottom:10px">🙏</div>
-      <h3>Thank you for your gift!</h3>
-      <p>Your donation record is received. Reference:</p>
-      <div class="refbox" id="done-ref"></div>
-      <p class="small muted">The treasurer will confirm <b id="done-amt"></b> against the payment record. Keep your transaction ID safe.</p>
-      <button class="btn btn-ghost dark" onclick="location.reload()" style="margin-top:16px">Make another gift</button>
-    </div>
+    <div id="done" class="hidden center"></div>
   </div>
 
-  <!-- IMPACT CARDS -->
-  <h2 class="center" style="margin-top:32px">Where your gift goes</h2>
-  <div class="impact-grid">
-    <div class="impact-card">
-      <span class="icon">🎟️</span>
-      <h3>Bursaries</h3>
-      <p class="small">Passes for young people who cannot afford to come.</p>
-    </div>
-    <div class="impact-card">
-      <span class="icon">🍽️</span>
-      <h3>Meals & Stay</h3>
-      <p class="small">A week of feeding and housing thousands of young pilgrims in Mpasaana.</p>
-    </div>
-    <div class="impact-card">
-      <span class="icon">📚</span>
-      <h3>Materials & Outreach</h3>
-      <p class="small">Formation materials, the cultural festival, and community outreach.</p>
-    </div>
-  </div>
+  <div class="card blk"><h3>Wall of givers</h3><div class="wall" id="wall"><p class="small muted">Confirmed donations will appear here.</p></div></div>
 
-  <!-- WALL OF GIVERS -->
-  <div class="card" style="margin-top:32px">
-    <h3>Wall of Givers</h3>
-    <div id="wall"><p class="small muted">Confirmed donations will appear here.</p></div>
-  </div>
-
-  <!-- SPONSORS -->
-  <div class="card" style="margin-top:32px" id="sponsor">
+  <div class="card blk" id="sponsor">
     <h3>Become a sponsor</h3>
-    <p class="small muted">Companies and institutions can support us at different levels.</p>
-    <div class="grid c3" style="margin-top:14px">
-      <div class="center"><b style="font-size:1.2rem">🥇 Gold</b><p class="small">Main event branding.</p></div>
-      <div class="center"><b style="font-size:1.2rem">🥈 Silver</b><p class="small">Banners & listing.</p></div>
-      <div class="center"><b style="font-size:1.2rem">🥉 Bronze</b><p class="small">Support a delegation.</p></div>
+    <div class="grid c3">
+      <div><b>🥇 Gold</b><p class="small">Main event branding, stage visibility and official acknowledgement.</p></div>
+      <div><b>🥈 Silver</b><p class="small">Banners, programme listing and social media recognition.</p></div>
+      <div><b>🥉 Bronze / Supporter</b><p class="small">Support a delegation, a workshop or pilgrim kits.</p></div>
     </div>
-    <div id="smsg" style="margin-top:12px"></div>
-    <div id="sform" style="margin-top:12px">
-      <div class="field"><input id="s-name" placeholder="Your name *"></div>
-      <div class="field"><input id="s-org" placeholder="Organisation"></div>
-      <div class="field"><input id="s-contact" placeholder="Phone or Email *"></div>
-      <div class="field"><select id="s-level"><option>Gold</option><option>Silver</option><option>Bronze / Supporter</option><option>Not sure yet</option></select></div>
+    <div id="smsg"></div>
+    <div id="sform">
+      <div class="field"><label>Your name <span class="req">*</span></label><input id="s-name"></div>
+      <div class="field"><label>Organisation (optional)</label><input id="s-org"></div>
+      <div class="field"><label>Phone</label><input id="s-phone" type="tel" inputmode="tel"></div>
+      <div class="field"><label>Email</label><input id="s-email" type="email"></div>
+      <div class="field"><label>Level of interest</label><select id="s-level"><option>Gold</option><option>Silver</option><option>Bronze / Supporter</option><option>Not sure yet</option></select></div>
+      <div class="field"><label>Message (optional)</label><textarea id="s-msg" rows="3"></textarea></div>
       <button class="btn btn-navy btn-block" id="s-go" type="button">Send sponsorship enquiry</button>
     </div>
   </div>
-
 </div></main>
 <footer id="site-footer"></footer>
 
@@ -180,131 +105,72 @@
   "use strict";
   var $ = function (i) { return document.getElementById(i); };
   var E = HDYC.esc, sb = HDYC.sb;
-  var CURR = "UGX";
-  
   function v(i) { return $(i).value.trim(); }
-  function msg(t, c) { $("msg").innerHTML = t ? '<div class="alert ' + (c || "err") + '">' + E(t) + "</div>" : ""; }
-  function fmt(n, c) { return c === "USD" ? "$" + Number(n).toLocaleString() : "UGX " + Number(n).toLocaleString("en-UG"); }
+  function nn(x) { return x === "" ? null : x; }
+  function msg(id, t, type) { $(id).innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; if (t) $(id).scrollIntoView({ behavior: "smooth", block: "center" }); }
 
-  // Currency toggle
-  document.querySelectorAll("#curr-toggle button").forEach(function(b) {
-    b.onclick = function() {
-      document.querySelectorAll("#curr-toggle button").forEach(function(x){ x.classList.remove("on"); });
-      this.classList.add("on");
-      CURR = this.dataset.c;
-      // Update preset buttons based on currency
-      var amts = CURR === "USD" ? [5, 10, 20, 50, 100, 200] : [5000, 10000, 20000, 50000, 100000, 200000];
-      var btns = document.querySelectorAll("#amts button");
-      amts.forEach(function(a, i) {
-        btns[i].dataset.a = a;
-        btns[i].textContent = a.toLocaleString();
-      });
-      $("d-amt").value = "";
-      $("btn-amt").textContent = fmt(0, CURR);
-    };
-  });
-
-  // Amount buttons
-  document.querySelectorAll("#amts button").forEach(function(b) {
-    b.onclick = function() {
-      document.querySelectorAll("#amts button").forEach(function(x){ x.classList.remove("on"); });
-      this.classList.add("on");
-      $("d-amt").value = this.dataset.a;
-      $("btn-amt").textContent = fmt(this.dataset.a, CURR);
-    };
-  });
-
-  $("d-amt").oninput = function() {
-    document.querySelectorAll("#amts button").forEach(function(x){ x.classList.remove("on"); });
-    $("btn-amt").textContent = fmt(this.value || 0, CURR);
-  };
-
-  // Submit
-  $("d-go").onclick = async function () {
-    msg("");
-    var amt = parseInt($("d-amt").value, 10), anon = $("d-anon").checked;
-    var min = CURR === "USD" ? 1 : 1000;
-    
-    if (!(amt >= min)) return msg("Please enter an amount of at least " + fmt(min, CURR));
-    if (!anon && !v("d-name")) return msg("Please enter your name or choose to give anonymously.");
-    if (v("d-txn").length < 5) return msg("Please enter the full transaction ID from your payment message.");
-    if (!sb) return msg("The site is not connected to the database yet.");
-    
-    var contact = v("d-contact");
-    var phone = contact.indexOf("@") === -1 ? contact : null;
-    var email = contact.indexOf("@") > -1 ? contact : null;
-
-    var b = $("d-go"); b.disabled = true; b.textContent = "Submitting…";
-    
-    var r = await sb.rpc("submit_donation", { d: {
-      donor_type: "Individual",
-      donor_name: anon ? null : v("d-name"),
-      phone: phone,
-      email: email,
-      amount: amt,
-      currency: CURR,
-      purpose: v("d-purpose"),
-      dedication: v("d-ded") || null,
-      anonymous: anon,
-      method: "Mobile Money",
-      payment_reference: v("d-txn")
-    }});
-    
-    b.disabled = false; b.innerHTML = 'Give <span id="btn-amt">' + fmt(amt, CURR) + '</span>';
-    
-    if (r.error) return msg(r.error.message);
-    
-    $("form").classList.add("hidden");
-    $("done").classList.remove("hidden");
-    $("done-ref").textContent = r.data.reference;
-    $("done-amt").textContent = fmt(r.data.amount, CURR);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  // Sponsor
-  $("s-go").onclick = async function () {
-    $("smsg").innerHTML = "";
-    var contact = v("s-contact");
-    if (!v("s-name") || !contact) return $("smsg").innerHTML = '<div class="alert err">Please enter your name and contact.</div>';
-    if (!sb) return $("smsg").innerHTML = '<div class="alert err">Database not connected.</div>';
-    
-    var b = this; b.disabled = true;
-    var r = await sb.rpc("submit_sponsor_enquiry", { e: { 
-      name: v("s-name"), organisation: v("s-org"), 
-      phone: contact.indexOf("@") === -1 ? contact : null, 
-      email: contact.indexOf("@") > -1 ? contact : null, 
-      level_interest: v("s-level"), message: null 
-    }});
-    b.disabled = false;
-    if (r.error) return $("smsg").innerHTML = '<div class="alert err">' + E(r.error.message) + '</div>';
-    $("sform").classList.add("hidden");
-    $("smsg").innerHTML = '<div class="alert ok">Thank you! The team will contact you soon.</div>';
-  };
-
-  // Load Stats & Wall
-  if (sb) {
-    sb.rpc("conference_stats").then(function(r) {
-      if (r.data) {
-        $("stat-total").textContent = fmt(r.data.donations_ugx || 0, "UGX");
-        $("stat-donors").textContent = (r.data.donors || 0).toLocaleString();
-      }
-    });
-
-    sb.rpc("donor_wall").then(function(r) {
-      if (r.error || !r.data || !r.data.length) return;
-      $("wall").innerHTML = r.data.map(function(d) {
-        var name = d.donor || "Anonymous";
-        var initial = name.charAt(0).toUpperCase();
-        return '<div class="wall-item">'
-          + '<div class="avatar">' + initial + '</div>'
-          + '<div class="wall-info"><b>' + E(name) + '</b>'
-          + (d.purpose ? '<span>' + E(d.purpose) + '</span>' : '')
-          + '</div>'
-          + '<div class="wall-amt">' + fmt(d.amount, d.currency || "UGX") + '</div>'
-          + '</div>';
-      }).join("");
-    });
+  function copy(t) {
+    function ok() { HDYC.toast("Copied: " + t, "ok"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, ok);
+    else { var x = document.createElement("textarea"); x.value = t; x.style.position = "fixed"; x.style.opacity = "0"; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(x); ok(); }
   }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (b) copy(b.getAttribute("data-copy")); });
+  var link = location.origin + "/";
+  $("sh").href = "https://wa.me/?text=" + encodeURIComponent("Join the Hoima Diocesan Youth Conference 2027 (5–9 January, Mpasaana Parish). Register here: " + link);
+  $("cl").onclick = function () { copy(link); };
+
+  var AM = [20000, 50000, 100000, 200000, 500000, 1000000];
+  $("amts").innerHTML = AM.map(function (a) { return '<button type="button" data-a="' + a + '">' + a.toLocaleString("en-UG") + "</button>"; }).join("");
+  $("amts").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    $("d-amt").value = b.dataset.a;
+    Array.prototype.forEach.call($("amts").children, function (x) { x.classList.toggle("on", x === b); });
+  });
+  $("d-amt").addEventListener("input", function () { Array.prototype.forEach.call($("amts").children, function (x) { x.classList.remove("on"); }); });
+
+  $("d-go").onclick = async function () {
+    msg("msg", "");
+    var amt = parseInt($("d-amt").value, 10), anon = $("d-anon").checked;
+    if (!(amt >= 1000)) return msg("msg", "Please enter an amount of at least UGX 1,000.");
+    if (!anon && !v("d-name")) return msg("msg", "Please enter your name or choose to give anonymously.");
+    if (v("d-txn").length < 6) return msg("msg", "Please enter the full transaction ID from your payment message.");
+    if (!sb) return msg("msg", "The site is not connected to the database yet.");
+    var b = $("d-go"); b.disabled = true; b.textContent = "Submitting…";
+    var r = await sb.rpc("submit_donation", { d: {
+      donor_type: v("d-type"), donor_name: nn(v("d-name")), phone: nn(v("d-phone")), email: nn(v("d-email")), amount: amt, currency: "UGX",
+      purpose: v("d-purpose"), dedication: nn(v("d-ded")), anonymous: anon, method: v("d-method"), payment_reference: v("d-txn") } });
+    b.disabled = false; b.textContent = "Submit donation record";
+    if (r.error) return msg("msg", r.error.message);
+    $("form").classList.add("hidden"); $("done").classList.remove("hidden");
+    $("done").innerHTML = '<h3>Thank you! 🙏</h3><p>Your donation record is received. Reference:</p><div class="refbox">' + E(r.data.reference) + "</div>"
+      + '<p class="small muted" style="margin-top:12px">The treasurer will confirm UGX ' + Number(r.data.amount).toLocaleString("en-UG") + " against the payment record. Keep your transaction ID safe.</p>";
+  };
+
+  $("s-go").onclick = async function () {
+    msg("smsg", "");
+    if (!v("s-name") || (!v("s-phone") && !v("s-email"))) return msg("smsg", "Please enter your name and a phone number or email.");
+    if (!sb) return msg("smsg", "The site is not connected to the database yet.");
+    var b = $("s-go"); b.disabled = true;
+    var r = await sb.rpc("submit_sponsor_enquiry", { e: { name: v("s-name"), organisation: nn(v("s-org")), phone: nn(v("s-phone")), email: nn(v("s-email")), level_interest: v("s-level"), message: nn(v("s-msg")) } });
+    b.disabled = false;
+    if (r.error) return msg("smsg", r.error.message);
+    $("sform").classList.add("hidden"); msg("smsg", "Thank you. The conference team will contact you soon.", "ok");
+  };
+
+  if (sb) sb.rpc("conference_stats").then(function (r) {
+    if (r.error || !r.data) return;
+    var s = r.data, tot = Number(s.donations_ugx || 0), t = Number(s.fundraising_target || 0);
+    $("f-tot").textContent = HDYC.fmtUGX(tot); $("f-n").textContent = Number(s.donors || 0).toLocaleString("en-UG");
+    if (t > 0) {
+      var pct = Math.min(100, Math.round(tot / t * 100)); $("f-bar").classList.remove("hidden");
+      $("f-bar").innerHTML = '<div class="prog"><div style="width:' + pct + '%"></div></div><p class="small">' + pct + "% of the UGX " + t.toLocaleString("en-UG") + " target · remaining UGX " + Math.max(0, t - tot).toLocaleString("en-UG") + "</p>";
+    }
+  });
+
+  if (sb) sb.rpc("donor_wall").then(function (r) {
+    if (r.error || !r.data || !r.data.length) return;
+    $("wall").innerHTML = r.data.map(function (d) { return "<div><span>" + E(d.donor) + (d.purpose ? ' <span class="small muted">· ' + E(d.purpose) + "</span>" : "") + "</span><b>" + E(d.currency) + " " + Number(d.amount).toLocaleString("en-UG") + "</b></div>"; }).join("");
+  });
 })();
 </script>
 </body>

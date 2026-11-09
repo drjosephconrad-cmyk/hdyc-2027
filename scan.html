@@ -72,7 +72,6 @@
 </div></main>
 <footer id="site-footer"></footer>
 
-<!-- Load Supabase and the HTML5 QR Code Scanner library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="/assets/site.js"></script>
@@ -108,14 +107,11 @@ async function processCode(code) {
   code = code.trim().toUpperCase();
   if (!code || isProcessing) return;
 
-  // Prevent duplicate scans within 3 seconds (camera often reads the same code rapidly)
   var now = Date.now();
   if (code === lastScan.code && now - lastScan.time < 3000) return;
   lastScan = { code: code, time: now };
 
   isProcessing = true;
-  
-  // Remove the "HDYC27:" prefix if scanning from a badge QR
   var cleanCode = code.replace("HDYC27:", "");
 
   try {
@@ -133,7 +129,7 @@ async function processCode(code) {
     var d = r.data;
 
     if (d.result === "OK") {
-      show(d.warning ? "warn" : "ok", "<h2>✔ Checked In</h2><div class='nm'>" + HDYC.esc(d.full_name) + "</div><small>" + HDYC.esc(d.reg_number) + " · " + HDYC.esc(d.parish||"") + "</small><small>Hostel: " + HDYC.esc(d.hostel || "Not assigned") + "</small>");
+      show(d.balance > 0 ? "warn" : "ok", "<h2>✔ Checked In</h2><div class='nm'>" + HDYC.esc(d.full_name) + "</div><small>" + HDYC.esc(d.reg_number) + " · " + HDYC.esc(d.parish||"") + "</small><small>Hostel: " + HDYC.esc(d.hostel || "Not assigned") + "</small>");
     } else if (d.result === "ALREADY") {
       show("warn", "<h2>⚠ Already Scanned</h2><div class='nm'>" + HDYC.esc(d.full_name) + "</div><small>Recorded earlier.</small>");
     } else if (d.result === "FLAG") {
@@ -142,20 +138,20 @@ async function processCode(code) {
       show("bad", "<h2>❌ Not Found</h2><small>Invalid registration number or QR code.</small>");
     }
   } catch(e) {
-    show("bad", "<h2>Error</h2><small>" + HDYC.esc(e.message) + "</small>");
+    // Show the exact error message so we can debug if it happens again
+    show("bad", "<h2>System Error</h2><small>" + HDYC.esc(e.message || "Unknown error") + "</small>");
   }
 
   isProcessing = false;
   $("code").value = "";
 }
 
-// 4. Camera Scanner Integration
+// 4. Camera Scanner
 var html5QrcodeScanner = null;
 var isCameraOn = false;
 
 $("cam-toggle").onclick = async function() {
   if (isCameraOn) {
-    // Turn off
     if (html5QrcodeScanner) {
       await html5QrcodeScanner.stop();
       html5QrcodeScanner.clear();
@@ -166,7 +162,6 @@ $("cam-toggle").onclick = async function() {
       this.classList.replace("dark", "gold");
     }
   } else {
-    // Turn on
     $("reader").classList.remove("hidden");
     this.textContent = "⏹ Stop Camera";
     this.classList.replace("btn-gold", "btn-ghost");
@@ -177,12 +172,8 @@ $("cam-toggle").onclick = async function() {
       await html5QrcodeScanner.start(
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 250, height: 250 } },
-        function(decodedText) {
-          processCode(decodedText);
-        },
-        function(errorMessage) {
-          // Ignore background scan errors (happens constantly when pointing at nothing)
-        }
+        function(decodedText) { processCode(decodedText); },
+        function(errorMessage) { /* ignore background scan errors */ }
       );
       isCameraOn = true;
     } catch (err) {

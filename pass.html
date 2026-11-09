@@ -204,7 +204,6 @@
       + '</div></div>'
       
       + '<div class="btn-row" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
-
     drawQR($("qr"), qrText(d), 200, 1);
     <button class="btn btn-gold btn-block" id="push-btn" style="margin-top:14px">🔔 Enable Phone Notifications</button>
 <a class="btn btn-ghost dark btn-block" href="/prayer.html" style="margin-top:10px">🙏 Visit Prayer Wall</a>
@@ -239,10 +238,15 @@
       msg("Thank you. The treasurer will confirm your payment shortly.", "ok"); window.scrollTo({ top: 0, behavior: "smooth" }); load();
     };
 var tiles = [
-  ["📖","Programme","/programme.html"],["📍","Venue","/venue.html"],
-  ["🙏","Donate","/donate.html"],["💬","WhatsApp", HDYC.whatsapp],
-  ["🎮","Play Trivia","/game.html"], // ADD THIS LINE
-  ["ℹ️","About","/about.html"],["❓","FAQs","/faqs.html"]
+  ["📖","Programme","/programme.html"],
+  ["🤝","Networking","/network.html"], // NEW
+  ["📸","Hunt","/hunt.html"],          // NEW
+  ["🎮","Bible Game","/game.html"],
+  ["📍","Venue","/venue.html"],
+  ["🙏","Donate","/donate.html"],
+  ["ℹ️","Essential Info","/info.html"], // NEW
+  ["💬","WhatsApp", HDYC.whatsapp]
+];
 ];
     // Load Announcements
     sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function (r) {

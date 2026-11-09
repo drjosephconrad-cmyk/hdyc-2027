@@ -467,20 +467,17 @@ async function loadHunt() {
   }).join("");
 }
 
-window.reviewHunt = async function(id, status, pid, points) {
+window.reviewHunt = async function(id, status) {
   var b = event.target; b.disabled = true; b.textContent = "...";
   
-  await HDYC.sb.from("scavenger_submissions").update({ status: status }).eq("id", id);
+  // Update the status. The database trigger will handle the XP automatically.
+  var r = await HDYC.sb.from("scavenger_submissions").update({ status: status }).eq("id", id);
   
-  if (status === 'Approved' && points > 0) {
-    // Award XP
-    await HDYC.sb.rpc("add_xp", { p_participant_id: pid, p_xp: points }); 
-    // Note: You need a simple RPC to add XP. 
-    // Run this in SQL: CREATE OR REPLACE FUNCTION add_xp(p_participant_id uuid, p_xp int) RETURNS void AS $$ BEGIN UPDATE trivia_progress SET total_xp = total_xp + p_xp WHERE participant_id = p_participant_id; END; $$ LANGUAGE plpgsql;
-  }
+  if (r.error) return alert(r.error.message);
   
   HDYC.toast("Submission " + status, status === 'Approved' ? 'ok' : 'err');
   loadHunt();
+};
 };
 </script>
 </body>

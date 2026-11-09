@@ -165,6 +165,16 @@
     <div id="push-msg" style="margin-top:10px"></div>
   </div>
 </div>
+  <!-- HUNT REVIEW TAB -->
+<div id="t-hunt" class="hidden">
+  <div class="card">
+    <h3>📸 Scavenger Hunt Submissions</h3>
+    <p class="small muted">Approve photos to award points to the participants.</p>
+    <div id="hunt-list" class="grid c2" style="margin-top:14px">
+      <p class="muted small">Loading submissions...</p>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
@@ -430,6 +440,47 @@ $("push-go").onclick = async function() {
   if (r.error) return $("push-msg").textContent = "Error: " + r.error.message;
   $("push-msg").innerHTML = '<span style="color:var(--ok)">✅ Push notification sent!</span>';
   $("push-title").value = ""; $("push-body").value = "";
+};
+  // Inside the tab switching logic, add "hunt":
+["overview", "regs", "parish", "lodging", "announce", "hunt"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
+if (b.dataset.t === "hunt") loadHunt();
+
+async function loadHunt() {
+  var r = await HDYC.sb.from("scavenger_submissions").select("*, participants(full_name, parish), scavenger_tasks(title)").eq("status", "Pending").order("created_at");
+  if (r.error || !r.data) return;
+  
+  if (r.data.length === 0) {
+    $("hunt-list").innerHTML = '<p class="muted">No pending submissions. Great job!</p>';
+    return;
+  }
+
+  $("hunt-list").innerHTML = r.data.map(function(x){
+    return '<div class="card" style="padding:0; overflow:hidden; display:flex; flex-direction:column">'
+      + '<img src="' + HDYC.esc(x.photo_url) + '" style="width:100%; height:200px; object-fit:cover;">'
+      + '<div style="padding:12px; flex:1; display:flex; flex-direction:column">'
+      + '<b style="color:var(--navy); font-size:.9rem">' + HDYC.esc(x.scavenger_tasks.title) + '</b>'
+      + '<div class="small muted" style="margin-bottom:10px">By: ' + HDYC.esc(x.participants.full_name) + ' (' + HDYC.esc(x.participants.parish) + ')</div>'
+      + '<div style="margin-top:auto; display:flex; gap:8px">'
+      + '<button class="sbtn g" style="flex:1" onclick="reviewHunt(\'' + x.id + '\', \'Approved\', \'' + x.participant_id + '\', ' + x.scavenger_tasks.points + ')">Approve</button>'
+      + '<button class="sbtn r" style="flex:1" onclick="reviewHunt(\'' + x.id + '\', \'Rejected\', null, 0)">Reject</button>'
+      + '</div></div></div>';
+  }).join("");
+}
+
+window.reviewHunt = async function(id, status, pid, points) {
+  var b = event.target; b.disabled = true; b.textContent = "...";
+  
+  await HDYC.sb.from("scavenger_submissions").update({ status: status }).eq("id", id);
+  
+  if (status === 'Approved' && points > 0) {
+    // Award XP
+    await HDYC.sb.rpc("add_xp", { p_participant_id: pid, p_xp: points }); 
+    // Note: You need a simple RPC to add XP. 
+    // Run this in SQL: CREATE OR REPLACE FUNCTION add_xp(p_participant_id uuid, p_xp int) RETURNS void AS $$ BEGIN UPDATE trivia_progress SET total_xp = total_xp + p_xp WHERE participant_id = p_participant_id; END; $$ LANGUAGE plpgsql;
+  }
+  
+  HDYC.toast("Submission " + status, status === 'Approved' ? 'ok' : 'err');
+  loadHunt();
 };
 </script>
 </body>

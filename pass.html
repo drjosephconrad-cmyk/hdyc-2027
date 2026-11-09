@@ -223,7 +223,12 @@
       if (r.error) return msg(r.error.message);
       msg("Thank you. The treasurer will confirm your payment shortly.", "ok"); window.scrollTo({ top: 0, behavior: "smooth" }); load();
     };
-
+var tiles = [
+  ["📖","Programme","/programme.html"],["📍","Venue","/venue.html"],
+  ["🙏","Donate","/donate.html"],["💬","WhatsApp", HDYC.whatsapp],
+  ["🎮","Play Trivia","/game.html"], // ADD THIS LINE
+  ["ℹ️","About","/about.html"],["❓","FAQs","/faqs.html"]
+];
     // Load Announcements
     sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function (r) {
       if (r.error || !r.data || !r.data.length) {

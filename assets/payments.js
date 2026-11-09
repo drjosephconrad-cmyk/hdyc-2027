@@ -1,10 +1,6 @@
-/* HDYC 2027 — PAYMENT DETAILS (assets/payments.js) */
 window.HDYC_PAY = {
   recipient: "Atuhairwe Harriet — Treasurer",
-  mobile: [
-    ["Airtel Money", "0700990520", "0700 990 520"],
-    ["MTN Mobile Money", "0774120957", "0774 120 957"]
-  ],
+  mobile: [["Airtel Money","0700990520","0700 990 520"],["MTN Mobile Money","0774120957","0774 120 957"]],
   bank: { name: "Centenary Bank", branch: "Hoima Branch", accName: "Hoima Diocese Youth Apostolate", accNo: "3201331803" },
   copy: function (text) {
     function done() { if (window.HDYC) HDYC.toast("Copied: " + text, "ok"); }

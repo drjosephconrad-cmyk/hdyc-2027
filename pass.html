@@ -208,7 +208,22 @@
     drawQR($("qr"), qrText(d), 200, 1);
     <button class="btn btn-gold btn-block" id="push-btn" style="margin-top:14px">🔔 Enable Phone Notifications</button>
 <a class="btn btn-ghost dark btn-block" href="/prayer.html" style="margin-top:10px">🙏 Visit Prayer Wall</a>
+<!-- ENGAGEMENT HUB -->
+<div class="card" style="margin-top:14px" id="hub">
+  <h3>📢 Live Conference Feed</h3>
+  
+  <!-- Live Poll -->
+  <div id="live-poll" style="display:none; background:#f5f7fb; border:1px solid var(--gold); border-radius:12px; padding:14px; margin-bottom:14px;">
+    <b style="color:var(--navy); display:block; margin-bottom:8px;" id="poll-q">Poll Question</b>
+    <div id="poll-options"></div>
+    <div id="poll-msg" class="small" style="margin-top:8px; color:var(--ok);"></div>
+  </div>
 
+  <!-- Announcements List -->
+  <div id="ann-list">
+    <p class="muted small">Loading feed...</p>
+  </div>
+</div>
     // Handlers
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };
     $("dl").onclick = function () { window.print(); }; // Native print/save as PDF is faster and higher quality than canvas to image
@@ -283,6 +298,42 @@ document.getElementById("push-btn").onclick = async function() {
     b.disabled = false; b.textContent = "🔔 Enable Phone Notifications";
     alert("Error: " + e.message);
   }
+};
+  // Inside the (async function render(d)) block of pass.html:
+
+// 1. Fetch Announcements
+HDYC.sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(5).then(function (r) {
+  if (!r.data || !r.data.length) return;
+  document.getElementById("ann-list").innerHTML = r.data.map(function (a) {
+    return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>' + HDYC.esc(a.title) + '</b><div class="small muted">' + new Date(a.created_at).toLocaleDateString("en-GB") + "</div><p style=\"margin:4px 0 0;font-size:.9rem\">" + HDYC.esc(a.body || "") + "</p></div>";
+  }).join("");
+});
+
+// 2. Fetch Active Poll
+HDYC.sb.from("polls").select("*").eq("is_active", true).order("created_at", {ascending: false}).limit(1).then(async function(r) {
+  if (!r.data || !r.data.length) return;
+  var poll = r.data[0];
+  document.getElementById("live-poll").style.display = "block";
+  document.getElementById("poll-q").textContent = poll.question;
+
+  // Check if already voted
+  var hasVoted = await HDYC.sb.from("poll_votes").select("*").eq("poll_id", poll.id).eq("participant_id", d.id).single();
+  
+  if (hasVoted.data) {
+    document.getElementById("poll-options").innerHTML = '<div class="small muted">You have already voted.</div>';
+    return;
+  }
+
+  document.getElementById("poll-options").innerHTML = poll.options.map(function(opt, i){
+    return '<button class="btn btn-ghost dark btn-block" style="margin-bottom:6px; text-align:left" onclick="votePoll(\'' + poll.id + '\', ' + i + ', \'' + d.id + '\')">' + HDYC.esc(opt) + '</button>';
+  }).join("");
+});
+
+// Global function for poll voting
+window.votePoll = async function(pollId, index, pid) {
+  await HDYC.sb.from("poll_votes").insert({ poll_id: pollId, participant_id: pid, option_index: index });
+  document.getElementById("poll-msg").textContent = "✅ Vote recorded! Thank you.";
+  document.getElementById("poll-options").innerHTML = "";
 };
 </script>
 </body>

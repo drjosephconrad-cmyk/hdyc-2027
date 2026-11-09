@@ -14,9 +14,6 @@
 .kpi b{display:block;font-size:1.9rem;color:var(--navy)}.kpi span{font-size:.8rem;color:var(--muted)}
 .prog{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0}
 .prog>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width 1s}
-.day{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.day b{background:var(--navy);color:var(--gold-2);border-radius:8px;padding:4px 10px;white-space:nowrap;font-size:.85rem}
-.day small{display:block;color:var(--muted);font-size:.86rem}
 </style>
 </head>
 <body data-page="home">
@@ -56,36 +53,22 @@
     <span class="small muted" id="prog-sub">of 4,000 target</span>
   </div>
 </div></section>
-  <!-- LEADERBOARD SECTION -->
-<section class="section"><div class="container">
+
+<section class="section alt"><div class="container">
   <h2 class="center">🏆 Parish Leaderboard</h2>
   <p class="center muted">Which parish is leading the way to Mpasaana?</p>
-  
   <div class="card" style="max-width:720px;margin:20px auto 0;padding:0;overflow:hidden">
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Rank</th><th>Parish</th><th>Vicariate</th><th>Registered</th><th>Score</th></tr></thead>
-        <tbody id="leaderboard-body">
-          <tr><td colspan="5" class="center muted">Loading leaderboard...</td></tr>
-        </tbody>
+        <thead><tr><th>Rank</th><th>Parish</th><th>Vicariate</th><th>Registered</th></tr></thead>
+        <tbody id="leaderboard-body"><tr><td colspan="4" class="center muted">Loading...</td></tr></tbody>
       </table>
     </div>
   </div>
 </div></section>
 
-<section class="section alt"><div class="container" style="max-width:760px">
-  <h2 class="center">Our Four Pillars</h2>
-  <div class="grid c4" style="margin-top:16px">
-    <div class="card"><div class="icon">🙏</div><h3>Pray</h3><p class="small">Holy Mass, adoration, confession, Rosary.</p></div>
-    <div class="card"><div class="icon">📖</div><h3>Learn</h3><p class="small">Workshops on faith, life, health, work.</p></div>
-    <div class="card"><div class="icon">🤝</div><h3>Serve</h3><p class="small">Outreach, volunteering, witness.</p></div>
-    <div class="card"><div class="icon">🌱</div><h3>Lead</h3><p class="small">Formation for servant leadership.</p></div>
-  </div>
-</div></section>
-
 <section class="section"><div class="container center">
   <h2>📢 Latest Announcements</h2>
-  <p class="muted small">Updates in real-time from the Secretariat</p>
   <div id="announcements" style="max-width:640px;margin:14px auto">
     <p class="muted small">Loading…</p>
   </div>
@@ -108,7 +91,6 @@
 
   if (!HDYC.sb) { document.getElementById("ticker").textContent = "Welcome to DYC 2027!"; return; }
 
-  // Stats
   HDYC.sb.rpc("conference_stats").then(function(r){
     if (r.data) {
       var reg = Number(r.data.registrations || 0);
@@ -121,9 +103,16 @@
     }
   });
 
-  // Announcements (with realtime)
+  HDYC.sb.from("parish_leaderboard").select("*").limit(10).then(function(r){
+    if (!r.data) return;
+    var medals = ["🥇", "🥈", "🥉"];
+    document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
+      return "<tr><td><b>" + (medals[i] || (i+1)) + "</b></td><td><b>" + HDYC.esc(x.parish) + "</b></td><td>" + HDYC.esc(x.vicariate) + "</td><td><b>" + x.registered + "</b> youth</td></tr>";
+    }).join("");
+  });
+
   function loadAnnouncements() {
-    HDYC.sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(5).then(function(r){
+    HDYC.sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function(r){
       var el = document.getElementById("announcements");
       if (r.data && r.data.length) {
         el.innerHTML = r.data.map(function(a){
@@ -133,51 +122,17 @@
     });
   }
   loadAnnouncements();
-
-  // Realtime announcements
   HDYC.sb.channel("announcements-rt").on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, function(){ loadAnnouncements(); }).subscribe();
 
-  // Live ticker
-  HDYC.sb.from("participants").select("full_name,parish,created_at").order("created_at", { ascending: false }).limit(10).then(function(r){
+  HDYC.sb.from("participants").select("full_name,parish").order("created_at", { ascending: false }).limit(5).then(function(r){
     if (r.data && r.data.length) {
       var items = r.data.map(function(p){ return "👋 " + p.full_name.split(" ")[0] + " from " + (p.parish || "somewhere") + " just registered!"; });
-      document.getElementById("ticker").textContent = items.join("  •  ") + "  •  Register yourself today!";
+      document.getElementById("ticker").textContent = items.join("  •  ") + "  •  Register today!";
     } else {
       document.getElementById("ticker").textContent = "🎉 Welcome to DYC 2027 — Register today to secure your place!";
     }
   });
 })();
-  // Inside the (async function() { ... }) block at the bottom of index.html:
-if (HDYC.sb) {
-  HDYC.sb.from("parish_leaderboard").select("*").limit(10).then(function(r){
-    if (!r.data) return;
-    var medals = ["🥇", "🥈", "🥉"];
-    document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
-      return "<tr>"
-        + "<td><b>" + (medals[i] || (i+1)) + "</b></td>"
-        + "<td><b>" + HDYC.esc(x.parish) + "</b></td>"
-        + "<td>" + HDYC.esc(x.vicariate) + "</td>"
-        + "<td>" + x.registered + "</td>"
-        + "<td><span class='badge ok'>" + x.score + " pts</span></td>"
-        + "</tr>";
-    }).join("");
-  });
-}
-  // Replace the leaderboard script in index.html with this:
-if (HDYC.sb) {
-  HDYC.sb.from("parish_leaderboard").select("*").limit(10).then(function(r){
-    if (!r.data) return;
-    var medals = ["🥇", "🥈", "🥉"];
-    document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
-      return "<tr>"
-        + "<td><b>" + (medals[i] || (i+1)) + "</b></td>"
-        + "<td><b>" + HDYC.esc(x.parish) + "</b></td>"
-        + "<td>" + HDYC.esc(x.vicariate) + "</td>"
-        + "<td><b>" + x.registered + "</b> youth</td>"
-        + "</tr>";
-    }).join("");
-  });
-}
 </script>
 </body>
 </html>

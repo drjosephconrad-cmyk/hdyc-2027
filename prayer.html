@@ -45,17 +45,14 @@
     $("p-msg").innerHTML = '<span style="color:#4ade80">Thank you. Your prayer has been submitted for review.</span>';
   };
 
-  async function loadWall() {
-    var r = await sb.from("prayer_requests").select("name,request,created_at").eq("is_approved", true).order("created_at", {ascending: false});
-    if (r.data && r.data.length) {
-      $("wall-list").innerHTML = r.data.map(function(p){
-        return '<div class="card" style="margin-bottom:10px"><b style="color:var(--navy)">' + E(p.name || "Anonymous") + '</b> <span class="small muted">' + new Date(p.created_at).toLocaleDateString("en-GB") + '</span><p style="margin:8px 0 0">' + E(p.request) + '</p></div>';
-      }).join("");
-    } else {
-      $("wall-list").innerHTML = '<p class="center muted">No prayers approved yet.</p>';
-    }
+  var r = await sb.from("prayer_requests").select("name,request,created_at").eq("is_approved", true).order("created_at", {ascending: false});
+  if (r.data && r.data.length) {
+    $("wall-list").innerHTML = r.data.map(function(p){
+      return '<div class="card" style="margin-bottom:10px"><b style="color:var(--navy)">' + E(p.name || "Anonymous") + '</b> <span class="small muted">' + new Date(p.created_at).toLocaleDateString("en-GB") + '</span><p style="margin:8px 0 0">' + E(p.request) + '</p></div>';
+    }).join("");
+  } else {
+    $("wall-list").innerHTML = '<p class="center muted">No prayers approved yet.</p>';
   }
-  if (sb) loadWall();
 })();
 </script>
 </body>

@@ -11,36 +11,28 @@
 .hero2 h1{color:#fff;font-size:1.6rem;margin:0 0 4px}
 .hero2 .sub{color:var(--gold-2);font-size:.9rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
 .hero2 .days{font-size:2.2rem;font-weight:800;color:var(--gold-2);line-height:1.1;margin-top:12px}
-
 .pass-card{background:linear-gradient(135deg, #0b1f3a 0%, #13305a 100%);border:2px solid var(--gold);border-radius:20px;padding:24px;color:#fff;text-align:center;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(11,31,58,.3);margin-top:-20px}
 .pass-card::before, .pass-card::after {content:'';position:absolute;top:50%;width:30px;height:30px;background:var(--bg);border-radius:50%;transform:translateY(-50%)}
 .pass-card::before{left:-16px;border-right:2px solid var(--gold)}
 .pass-card::after{right:-16px;border-left:2px solid var(--gold)}
 .pass-qr{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:16px 0}
 .refbox{font-size:1.4rem;font-weight:800;color:var(--gold-2);letter-spacing:2px;margin-bottom:4px}
-
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
 .g3 div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .g3 b{display:block;font-size:1.1rem;color:var(--navy)}
 .g3 span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-
 .mo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .mo b{font-size:1.1rem;color:var(--navy)}
-.it{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.95rem}
-.it:last-child{border-bottom:0}
-.it .t{font-weight:700;color:var(--navy);font-size:.85rem}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;text-decoration:none;color:var(--navy);font-weight:600;font-size:.9rem;transition:transform .2s}
 .tile:hover{transform:translateY(-2px)}
 .tile span{display:block;font-size:1.5rem;margin-bottom:4px}
-@media print{.noprint{display:none!important} .pass-card{border:1px solid #000;box-shadow:none}}
 </style>
 </head>
 <body data-page="pass">
 <header id="site-header"></header>
 <main class="section"><div class="container" style="max-width:720px">
   <div id="msg"></div>
-
   <form class="card hidden" id="f-l" autocomplete="off">
     <h2>My Portal</h2>
     <p class="small muted">Use the registration number you received and the phone number you registered with.</p>
@@ -49,7 +41,6 @@
     <button class="btn btn-gold btn-block" type="submit">Open my portal</button>
     <p class="small muted center" style="margin:12px 0 0">Not registered yet? <a href="/register.html">Register here</a>.</p>
   </form>
-
   <div id="portal" class="hidden"></div>
 </div></main>
 <footer id="site-footer"></footer>
@@ -64,7 +55,6 @@
   var E = HDYC.esc, sb = HDYC.sb;
   var ref = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
   var phone = ""; try { phone = sessionStorage.getItem("hdyc_phone") || ""; } catch (x) {}
-  var DAYNAMES = ["Tue 5 Jan", "Wed 6 Jan", "Thu 7 Jan", "Fri 8 Jan", "Sat 9 Jan"];
 
   function msg(t, type) { $("msg").innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; }
   function n(v) { return Number(v || 0).toLocaleString("en-UG"); }
@@ -89,16 +79,6 @@
     location.href = "/pass.html?ref=" + encodeURIComponent(r);
   });
 
-  /* ---------- Time and Programme Helpers ---------- */
-  function eat() {
-    var p = {};
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Kampala", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
-      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-    var hour = (+p.hour) % 24;
-    return { hour: hour, mins: hour * 60 + (+p.minute), dayNo: Math.round((Date.UTC(+p.year, +p.month - 1, +p.day) - Date.UTC(2027, 0, 5)) / 864e5) + 1 };
-  }
-
-  /* ---------- QR Code Generator ---------- */
   function qrText(d) { return d.qr_token ? "HDYC27:" + d.qr_token : d.reg_number; }
   function drawQR(canvas, text, size, margin) {
     var q = qrcode(0, "M"); q.addData(text); q.make();
@@ -110,7 +90,6 @@
     return tot;
   }
 
-  /* ---------- Load and Render ---------- */
   async function load() {
     var r = await sb.rpc("get_portal", { p_reg: ref, p_phone: phone });
     if (r.error) { msg(r.error.message); showLookup(); return; }
@@ -119,15 +98,7 @@
   }
 
   async function render(d) {
-    var t = eat(), bal = Number(d.balance) || 0;
-    var left = Math.ceil((new Date("2027-01-05T00:00:00+03:00").getTime() - Date.now()) / 864e5);
-    var cd = left > 0 ? '<div class="days">' + left + '</div><div>days to go</div>'
-      : (t.dayNo >= 1 && t.dayNo <= 5 ? '<div class="days">Day ' + t.dayNo + '</div><div>of 5</div>' : '<div class="days">🙏</div>');
-
-    var greet = t.hour < 12 ? "Good morning" : (t.hour < 17 ? "Good afternoon" : "Good evening");
-    var first = (d.full_name || "").split(/\s+/)[0];
-    
-    // If unpaid, show a massive warning at the top
+    var bal = Number(d.balance) || 0;
     var alertHtml = bal > 0 
       ? '<div class="alert err" style="text-align:center;font-size:1.1rem"><b>⚠️ Payment Pending:</b> Please pay UGX ' + n(bal) + ' to secure your pass.<br><a href="#pay" class="btn btn-gold" style="margin-top:10px;padding:8px 16px">Pay Now</a></div>' 
       : '<div class="alert ok" style="text-align:center"><b>✅ Fully Paid.</b> Thank you!</div>';
@@ -135,42 +106,32 @@
     $("portal").classList.remove("hidden");
     $("f-l").classList.add("hidden");
 
-    $("portal").innerHTML = 
-      '<div class="hero2"><div class="sub">' + greet + '</div><h1>' + E(first) + '</h1><div>DYC 2027 · Mpasaana</div>' + cd + '</div>'
-      
-      + alertHtml
+    var tiles = [
+      ["📖","Programme","/programme.html"],["🙏","Prayer Wall","/prayer.html"],
+      ["🎮","Bible Game","/game.html"],["📸","Hunt","/hunt.html"],
+      ["🤝","Networking","/network.html"],["ℹ️","Info","/info.html"],
+      ["📍","Venue","/venue.html"],["🙏","Donate","/donate.html"]
+    ];
 
-      // DIGITAL PASS CARD
+    $("portal").innerHTML = 
+      '<div class="hero2"><div class="sub">Welcome</div><h1>' + E(d.full_name) + '</h1><div>DYC 2027 · Mpasaana</div></div>'
+      + alertHtml
       + '<div class="pass-card noprint" style="margin-top:14px">'
       + '<div style="font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold-2);margin-bottom:8px">Official Pilgrim Pass</div>'
       + '<div class="pass-qr"><canvas id="qr" style="width:200px;height:200px;display:block;image-rendering:pixelated"></canvas></div>'
       + '<div class="refbox">' + E(d.reg_number) + '</div>'
       + '<h2 style="margin:4px 0;font-size:1.4rem">' + E(d.full_name) + '</h2>'
-      + '<div style="color:#cfd8e8;font-size:.9rem;margin-bottom:12px">' + E(d.parish || "") + (d.vicariate ? " · " + E(d.vicariate) + " Vicariate" : "") + '</div>'
+      + '<div style="color:#cfd8e8;font-size:.9rem;margin-bottom:12px">' + E(d.parish || "") + '</div>'
       + '<div style="display:flex;justify-content:center;gap:8px">'
       + '<span class="badge ' + bc(d.payment_status) + '">Payment: ' + E(d.payment_status) + '</span>'
       + '<span class="badge ' + (d.checked_in ? "ok" : "warn") + '">' + (d.checked_in ? "✅ Checked In" : "Not Checked In") + '</span>'
-      + '</div>'
-      + '</div>'
-      
-      // ACTIONS
-      + '<div class="btn-row" style="margin-top:14px">'
-      + '<button class="btn btn-ghost dark" id="dl">📥 Save Pass</button>'
-      + '<button class="btn btn-ghost dark" onclick="window.print()">🖨️ Print</button>'
-      + '</div>'
-
-      // LOGISTICS
+      + '</div></div>'
       + '<div class="card" style="margin-top:20px"><h3>Where I Sleep</h3>'
-      + '<p style="margin:0;font-size:1.1rem">' + (d.hostel ? '<b>' + E(d.hostel) + '</b>' + (d.room ? " · Room " + E(d.room) : "") : '<span class="muted">Not assigned yet. Check back later.</span>') + '</p></div>'
-
-      // ANNOUNCEMENTS
+      + '<p style="margin:0;font-size:1.1rem">' + (d.hostel ? '<b>' + E(d.hostel) + '</b>' + (d.room ? " · Room " + E(d.room) : "") : '<span class="muted">Not assigned yet.</span>') + '</p></div>'
       + '<div class="card" style="margin-top:14px" id="ann"><h3>📢 From the Secretariat</h3><p class="muted small">Loading updates...</p></div>'
-
-      // PAYMENT SECTION
       + '<div class="card" style="margin-top:14px" id="pay">'
       + '<h3>My Payment</h3>'
       + '<div class="g3"><div><b>UGX ' + n(d.fee) + '</b><span>Fee</span></div><div><b>UGX ' + n(d.paid) + '</b><span>Paid</span></div><div><b>UGX ' + n(bal) + '</b><span>Balance</span></div></div>'
-      
       + (bal > 0 
         ? '<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">'
           + '<p class="small"><b>Pay via Mobile Money:</b></p>'
@@ -183,49 +144,12 @@
           + '</div>' 
         : '' )
       + '</div>'
-
-      // GROUP MEMBERS
-      + (d.group_members && d.group_members.length ? (function(){
-          var gm = d.group_members;
-          var gp = gm.filter(function(x){ return x.payment_status === "Paid"; }).length;
-          return '<div class="card" style="margin-top:14px"><h3>My Group</h3><p class="small muted" style="margin-top:0">' + E(d.group_name) + '</p>'
-            + '<div class="g3"><div><b>' + gm.length + '</b><span>Members</span></div><div><b>' + gp + '</b><span>Paid</span></div><div><b>' + (gm.length-gp) + '</b><span>Pending</span></div></div>'
-            + '<div class="tbl-wrap" style="margin-top:10px"><table><tr><th>Reg. No</th><th>Name</th><th>Status</th></tr>'
-            + gm.map(function(x){ return '<tr><td>' + E(x.reg_number) + '</td><td>' + E(x.full_name) + '</td><td><span class="badge ' + bc(x.payment_status) + '">' + E(x.payment_status) + '</span></td></tr>'; }).join('')
-            + '</table></div></div>';
-        })() : '')
-
-      // EXPLORE
-      + '<div class="card" style="margin-top:14px"><h3>Explore</h3><div class="tiles">'
-      + '<a class="tile" href="/programme.html"><span>📖</span>Programme</a>'
-      + '<a class="tile" href="/venue.html"><span>📍</span>Venue</a>'
-      + '<a class="tile" href="/donate.html"><span>🙏</span>Give</a>'
-      + '<a class="tile" href="https://wa.me/256774120957" target="_blank"><span>💬</span>Support</a>'
-      + '</div></div>'
-      
+      + '<div class="card" style="margin-top:14px"><h3>Explore</h3><div class="tiles">' + tiles.map(function(t){ return '<a class="tile" href="' + t[2] + '"><span>' + t[0] + '</span>' + t[1] + '</a>'; }).join("") + '</div></div>'
       + '<div class="btn-row" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
-    drawQR($("qr"), qrText(d), 200, 1);
-    <button class="btn btn-gold btn-block" id="push-btn" style="margin-top:14px">🔔 Enable Phone Notifications</button>
-<a class="btn btn-ghost dark btn-block" href="/prayer.html" style="margin-top:10px">🙏 Visit Prayer Wall</a>
-<!-- ENGAGEMENT HUB -->
-<div class="card" style="margin-top:14px" id="hub">
-  <h3>📢 Live Conference Feed</h3>
-  
-  <!-- Live Poll -->
-  <div id="live-poll" style="display:none; background:#f5f7fb; border:1px solid var(--gold); border-radius:12px; padding:14px; margin-bottom:14px;">
-    <b style="color:var(--navy); display:block; margin-bottom:8px;" id="poll-q">Poll Question</b>
-    <div id="poll-options"></div>
-    <div id="poll-msg" class="small" style="margin-top:8px; color:var(--ok);"></div>
-  </div>
 
-  <!-- Announcements List -->
-  <div id="ann-list">
-    <p class="muted small">Loading feed...</p>
-  </div>
-</div>
-    // Handlers
+    drawQR($("qr"), qrText(d), 200, 1);
+
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };
-    $("dl").onclick = function () { window.print(); }; // Native print/save as PDF is faster and higher quality than canvas to image
     
     if ($("c-go")) $("c-go").onclick = async function () {
       var amt = parseInt($("c-amt").value, 10), txn = $("c-t").value.trim();
@@ -237,18 +161,7 @@
       if (r.error) return msg(r.error.message);
       msg("Thank you. The treasurer will confirm your payment shortly.", "ok"); window.scrollTo({ top: 0, behavior: "smooth" }); load();
     };
-var tiles = [
-  ["📖","Programme","/programme.html"],
-  ["🤝","Networking","/network.html"], // NEW
-  ["📸","Hunt","/hunt.html"],          // NEW
-  ["🎮","Bible Game","/game.html"],
-  ["📍","Venue","/venue.html"],
-  ["🙏","Donate","/donate.html"],
-  ["ℹ️","Essential Info","/info.html"], // NEW
-  ["💬","WhatsApp", HDYC.whatsapp]
-];
-];
-    // Load Announcements
+
     sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function (r) {
       if (r.error || !r.data || !r.data.length) {
         $("ann").innerHTML = "<h3>📢 From the Secretariat</h3><p class='small muted'>No announcements yet.</p>";
@@ -264,81 +177,6 @@ var tiles = [
   if (!sb) { msg("The site is not connected to the database."); return; }
   load();
 })();
-  // Push Notification Logic
-document.getElementById("push-btn").onclick = async function() {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return alert("Push notifications not supported on this browser.");
-  var b = this; b.disabled = true; b.textContent = "Requesting...";
-  const permission = await Notification.requestPermission();
-  if (permission !== 'granted') {
-    b.disabled = false; b.textContent = "🔔 Enable Phone Notifications";
-    return alert("Permission denied. Please allow notifications in your browser settings.");
-  }
-  
-  const reg = await navigator.serviceWorker.ready;
-  // You must replace this with your actual VAPID Public Key
-  const VAPID_PUBLIC_KEY = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8'; 
-  
-  function urlBase64ToUint8Array(base64String) {
-    const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
-    const rawData = window.atob(base64);
-    return Uint8Array.from([...rawData].map(char => char.charCodeAt(0)));
-  }
-
-  try {
-    const subscription = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-    });
-    
-    // Save to Supabase
-    await HDYC.sb.from('push_subscriptions').insert({
-      user_id: (await HDYC.sb.auth.getUser()).data.user?.id, 
-      subscription: subscription.toJSON()
-    });
-    b.textContent = "✅ Notifications Enabled";
-    b.classList.replace("btn-gold", "btn-navy");
-  } catch (e) {
-    b.disabled = false; b.textContent = "🔔 Enable Phone Notifications";
-    alert("Error: " + e.message);
-  }
-};
-  // Inside the (async function render(d)) block of pass.html:
-
-// 1. Fetch Announcements
-HDYC.sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(5).then(function (r) {
-  if (!r.data || !r.data.length) return;
-  document.getElementById("ann-list").innerHTML = r.data.map(function (a) {
-    return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>' + HDYC.esc(a.title) + '</b><div class="small muted">' + new Date(a.created_at).toLocaleDateString("en-GB") + "</div><p style=\"margin:4px 0 0;font-size:.9rem\">" + HDYC.esc(a.body || "") + "</p></div>";
-  }).join("");
-});
-
-// 2. Fetch Active Poll
-HDYC.sb.from("polls").select("*").eq("is_active", true).order("created_at", {ascending: false}).limit(1).then(async function(r) {
-  if (!r.data || !r.data.length) return;
-  var poll = r.data[0];
-  document.getElementById("live-poll").style.display = "block";
-  document.getElementById("poll-q").textContent = poll.question;
-
-  // Check if already voted
-  var hasVoted = await HDYC.sb.from("poll_votes").select("*").eq("poll_id", poll.id).eq("participant_id", d.id).single();
-  
-  if (hasVoted.data) {
-    document.getElementById("poll-options").innerHTML = '<div class="small muted">You have already voted.</div>';
-    return;
-  }
-
-  document.getElementById("poll-options").innerHTML = poll.options.map(function(opt, i){
-    return '<button class="btn btn-ghost dark btn-block" style="margin-bottom:6px; text-align:left" onclick="votePoll(\'' + poll.id + '\', ' + i + ', \'' + d.id + '\')">' + HDYC.esc(opt) + '</button>';
-  }).join("");
-});
-
-// Global function for poll voting
-window.votePoll = async function(pollId, index, pid) {
-  await HDYC.sb.from("poll_votes").insert({ poll_id: pollId, participant_id: pid, option_index: index });
-  document.getElementById("poll-msg").textContent = "✅ Vote recorded! Thank you.";
-  document.getElementById("poll-options").innerHTML = "";
-};
 </script>
 </body>
 </html>

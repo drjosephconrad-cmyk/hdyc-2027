@@ -61,29 +61,24 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
-  // 1. Get Ref from URL, OR fallback to session phone
+  // 1. STRICT URL REF CHECK
   var urlRef = new URLSearchParams(location.search).get("ref");
-  var phone = sessionStorage.getItem("hdyc_phone");
+  if (!urlRef) { 
+    alert("Please open the game from your Participant Portal so we know who you are.");
+    location.href = "/pass.html"; 
+    return; 
+  }
   
-  if (!urlRef && (!phone || phone === "email-login")) { location.href = "/signin.html"; return; }
-
-  var query = HDYC.sb.from("participants").select("id, full_name");
-  if (urlRef) query = query.eq("reg_number", urlRef);
-  else query = query.eq("phone", phone);
-  
-  var pQuery = await query.single();
-  if (!pQuery.data) { alert("Participant record not found. Please open the game from your portal."); location.href = "/pass.html"; return; }
+  // 2. FETCH PARTICIPANT ID
+  var pQuery = await HDYC.sb.from("participants").select("id").eq("reg_number", urlRef).single();
+  if (!pQuery.data) { 
+    alert("Invalid registration number."); 
+    location.href = "/pass.html"; 
+    return; 
+  }
   var pid = pQuery.data.id;
 
-  // ... (Keep the rest of the progress loading code exactly the same) ...
-  
-  var phone = sessionStorage.getItem("hdyc_phone");
-  if (!phone) { location.href = "/signin.html"; return; }
-  
-  var pQuery = await HDYC.sb.from("participants").select("id, full_name").eq("phone", phone).single();
-  if (!pQuery.data) { alert("Participant not found."); location.href = "/pass.html"; return; }
-  var pid = pQuery.data.id;
-
+  // 3. LOAD PROGRESS
   var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
   var prog = progQuery.data;
   

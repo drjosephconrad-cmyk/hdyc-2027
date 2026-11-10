@@ -53,7 +53,33 @@
     
     var r = await HDYC.sb.rpc("connect_participants", { p_scanner_phone: phone, p_scanned_code: code });
     if (r.error) return show("bad", "<h2>Error</h2><p>" + HDYC.esc(r.error.message) + "</p>");
-    
+      var urlRef = new URLSearchParams(location.search).get("ref");
+  var phone = sessionStorage.getItem("hdyc_phone");
+  
+  var r = await HDYC.sb.rpc('get_participant_id', {
+    p_reg: urlRef || null,
+    p_phone: phone || null
+  });
+    var urlRef = new URLSearchParams(location.search).get("ref");
+  var phone = sessionStorage.getItem("hdyc_phone");
+  
+  var r = await HDYC.sb.rpc('get_participant_id', {
+    p_reg: urlRef || null,
+    p_phone: phone || null
+  });
+  
+  if (!r.data) {
+    alert("Please open this page from your Participant Portal.");
+    location.href = "/signin.html"; 
+    return;
+  }
+  var pid = r.data;
+  if (!r.data) {
+    alert("Please open this page from your Participant Portal.");
+    location.href = "/signin.html"; 
+    return;
+  }
+  var pid = r.data;
     var d = r.data;
     if (d.result === "OK") {
       show("ok", "<h2>✅ Connected!</h2><p>You are now connected with <b>" + HDYC.esc(d.name) + "</b> from " + HDYC.esc(d.parish) + ".</p><small>+20 XP Earned!</small>");

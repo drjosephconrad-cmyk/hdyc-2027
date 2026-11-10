@@ -61,33 +61,22 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
-  // 1. Get the reference from the URL, OR fallback to the session phone number
+  // 1. Get Reference from URL or fallback to Phone from Session
   var urlRef = new URLSearchParams(location.search).get("ref");
   var phone = sessionStorage.getItem("hdyc_phone");
   
-  var query = HDYC.sb.from("participants").select("id");
-  
-  if (urlRef && urlRef !== "undefined") {
-    // Clean up the ref (remove spaces, force uppercase)
-    urlRef = urlRef.trim().toUpperCase();
-    query = query.eq("reg_number", urlRef);
-  } else if (phone && phone !== "email-login") {
-    query = query.eq("phone", phone);
-  } else {
-    alert("Please open the game from your Participant Portal so we know who you are.");
-    location.href = "/pass.html"; 
+  // 2. Use the secure RPC to find the ID (bypasses RLS safely)
+  var r = await HDYC.sb.rpc('get_participant_id', {
+    p_reg: urlRef || null,
+    p_phone: phone || null
+  });
+
+  if (!r.data) { 
+    alert("We could not find your registration in the system. Please sign out and sign back in to your Portal.");
+    location.href = "/signin.html"; 
     return; 
   }
-  
-  // 2. Fetch the participant
-  var pQuery = await query.single();
-  
-  if (!pQuery.data) { 
-    alert("We could not find your registration in the system. Please open the game directly from your Portal.");
-    location.href = "/pass.html"; 
-    return; 
-  }
-  var pid = pQuery.data.id;
+  var pid = r.data;
 
   // 3. Load or Create Progress
   var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
@@ -116,7 +105,6 @@
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
     
-    // Fetch question based on level
     var qQuery = await HDYC.sb.from("trivia_questions").select("*").eq("level", (prog.current_level % 10) + 1).limit(1).single();
     if (!qQuery.data) { $("q-text").textContent = "No questions available for this level yet."; return; }
     

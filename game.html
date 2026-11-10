@@ -61,24 +61,35 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
-  // 1. STRICT URL REF CHECK
+  // 1. Get the reference from the URL, OR fallback to the session phone number
   var urlRef = new URLSearchParams(location.search).get("ref");
-  if (!urlRef) { 
+  var phone = sessionStorage.getItem("hdyc_phone");
+  
+  var query = HDYC.sb.from("participants").select("id");
+  
+  if (urlRef && urlRef !== "undefined") {
+    // Clean up the ref (remove spaces, force uppercase)
+    urlRef = urlRef.trim().toUpperCase();
+    query = query.eq("reg_number", urlRef);
+  } else if (phone && phone !== "email-login") {
+    query = query.eq("phone", phone);
+  } else {
     alert("Please open the game from your Participant Portal so we know who you are.");
     location.href = "/pass.html"; 
     return; 
   }
   
-  // 2. FETCH PARTICIPANT ID
-  var pQuery = await HDYC.sb.from("participants").select("id").eq("reg_number", urlRef).single();
+  // 2. Fetch the participant
+  var pQuery = await query.single();
+  
   if (!pQuery.data) { 
-    alert("Invalid registration number."); 
+    alert("We could not find your registration in the system. Please open the game directly from your Portal.");
     location.href = "/pass.html"; 
     return; 
   }
   var pid = pQuery.data.id;
 
-  // 3. LOAD PROGRESS
+  // 3. Load or Create Progress
   var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
   var prog = progQuery.data;
   
@@ -105,6 +116,7 @@
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
     
+    // Fetch question based on level
     var qQuery = await HDYC.sb.from("trivia_questions").select("*").eq("level", (prog.current_level % 10) + 1).limit(1).single();
     if (!qQuery.data) { $("q-text").textContent = "No questions available for this level yet."; return; }
     

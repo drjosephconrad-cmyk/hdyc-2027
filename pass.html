@@ -174,7 +174,27 @@
       }).join("");
     });
   }
+// Inside the portal HTML string:
++ '<div class="btn-row" style="margin-top:14px">'
++ '<button class="btn btn-gold" id="dl-ticket">📥 Download Official Ticket</button>'
++ '</div>'
 
+// Add this JS logic at the bottom of render():
+$("dl-ticket").onclick = async function() {
+  var btn = this; btn.disabled = true; btn.textContent = "Generating...";
+  
+  // Call the Edge Function
+  var r = await HDYC.sb.functions.invoke('generate-ticket', {
+    body: { reg_number: d.reg_number }
+  });
+  
+  btn.disabled = false; btn.textContent = "📥 Download Official Ticket";
+  
+  if (r.error || !r.data.success) return alert("Could not generate ticket. Please try again.");
+  
+  // Open the PDF in a new tab
+  window.open(r.data.ticketUrl, '_blank');
+};
   if (!ref || !phone) { showLookup(); return; }
   if (!sb) { msg("The site is not connected to the database."); return; }
   load();

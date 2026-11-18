@@ -7,44 +7,79 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1f3a">
 <style>
-.hero2{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;border-radius:var(--radius);padding:24px 20px;text-align:center}
-.hero2 h1{color:#fff;font-size:1.6rem;margin:0 0 4px}
-.hero2 .sub{color:var(--gold-2);font-size:.9rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
-.pass-card{background:linear-gradient(135deg, #0b1f3a 0%, #13305a 100%);border:2px solid var(--gold);border-radius:20px;padding:24px;color:#fff;text-align:center;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(11,31,58,.3);margin-top:-20px}
-.pass-card::before, .pass-card::after {content:'';position:absolute;top:50%;width:30px;height:30px;background:var(--bg);border-radius:50%;transform:translateY(-50%)}
-.pass-card::before{left:-16px;border-right:2px solid var(--gold)}
-.pass-card::after{right:-16px;border-left:2px solid var(--gold)}
-.pass-qr{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:16px 0}
-.refbox{font-size:1.4rem;font-weight:800;color:var(--gold-2);letter-spacing:2px;margin-bottom:4px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
-.g3 div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.g3 b{display:block;font-size:1.1rem;color:var(--navy)}
-.g3 span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.mo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
-.mo b{font-size:1.1rem;color:var(--navy)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;text-decoration:none;color:var(--navy);font-weight:600;font-size:.9rem;transition:transform .2s}
-.tile:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.05)}
-.tile span{display:block;font-size:1.5rem;margin-bottom:4px}
-@media print{.noprint{display:none!important} .pass-card{border:1px solid #000;box-shadow:none}}
+/* --- CARD FLIP STYLES --- */
+.flip-container { perspective: 1000px; margin-top: 14px; width: 100%; max-width: 360px; margin-left: auto; margin-right: auto; }
+.flipper { transition: 0.6s; transform-style: preserve-3d; position: relative; min-height: 520px; }
+.flip-container.flipped .flipper { transform: rotateY(180deg); }
+.front, .back { backface-visibility: hidden; width: 100%; border-radius: 16px; overflow: hidden; position: absolute; top: 0; left: 0; }
+.front { z-index: 2; transform: rotateY(0deg); }
+.back { transform: rotateY(180deg); height: 100%; overflow-y: auto; }
+
+/* --- THE ID BADGE DESIGN (Front) --- */
+.id-badge {
+  background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%);
+  border: 4px solid #fff;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  padding: 20px;
+  text-align: center;
+  position: relative;
+  min-height: 510px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.id-header { border-bottom: 2px solid #0b1f3a; padding-bottom: 10px; margin-bottom: 15px; }
+.id-header h2 { color: #0b1f3a; margin: 0; font-size: 1.1rem; text-transform: uppercase; }
+.id-header p { color: #c0392b; margin: 4px 0 0 0; font-size: 0.75rem; font-weight: bold; letter-spacing: 1px; }
+.id-theme { font-style: italic; font-size: 0.8rem; color: #333; margin-bottom: 15px; }
+.id-photo-placeholder { width: 80px; height: 80px; background: #ccc; border-radius: 50%; margin: 0 auto 10px; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.id-name { font-size: 1.5rem; font-weight: 900; color: #0b1f3a; text-transform: uppercase; line-height: 1.1; margin-bottom: 6px; }
+.id-role { font-size: 0.85rem; font-weight: bold; color: #fff; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 10px; }
+.id-parish { font-size: 1rem; font-weight: bold; color: #333; margin-bottom: 15px; }
+
+/* ROLE COLORS */
+.role-participant { background: #2563eb; } /* Blue */
+.role-leader { background: #ca8a04; }      /* Gold */
+.role-organizer { background: #dc2626; }   /* Red */
+.role-clergy { background: #7c3aed; }      /* Purple */
+
+/* --- PROGRAMME (Back) --- */
+.prog-back {
+  background: #fff;
+  border: 4px solid #0b1f3a;
+  padding: 15px;
+  height: 100%;
+  border-radius: 16px;
+}
+.prog-item { border-bottom: 1px dashed #ccc; padding: 6px 0; font-size: 0.75rem; }
+.prog-item b { color: #0b1f3a; display: block; }
+
+/* General Utility */
+.hidden { display: none !important; }
+.btn-block { display: block; width: 100%; }
+@media print {
+  .noprint { display: none !important; }
+  body { background: #fff; }
+  .flip-container { perspective: none; max-width: 100%; }
+  .flipper { transform: none !important; min-height: auto; }
+  .front, .back { position: relative; transform: none; page-break-after: always; }
+  .back { margin-top: 20px; }
+}
 </style>
 </head>
 <body data-page="pass">
 <header id="site-header"></header>
-<main class="section"><div class="container" style="max-width:720px">
+<main class="section"><div class="container" style="max-width:400px">
   <div id="msg"></div>
 
-  <!-- LOOKUP FORM -->
   <form class="card hidden" id="f-l" autocomplete="off">
     <h2>My Portal</h2>
     <p class="small muted">Use the registration number you received and the phone number you registered with.</p>
     <div class="field"><label>Registration number</label><input id="l-ref" placeholder="HDYC27-I-0001" autocapitalize="characters"></div>
     <div class="field"><label>Phone number</label><input id="l-phone" type="tel" inputmode="tel" placeholder="07XXXXXXXX"></div>
     <button class="btn btn-gold btn-block" type="submit">Open my portal</button>
-    <p class="small muted center" style="margin:12px 0 0">Not registered yet? <a href="/register.html">Register here</a>.</p>
   </form>
 
-  <!-- PORTAL CONTENT -->
   <div id="portal" class="hidden"></div>
 </div></main>
 <footer id="site-footer"></footer>
@@ -59,6 +94,7 @@
   var E = HDYC.esc, sb = HDYC.sb;
   var ref = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
   var phone = ""; try { phone = sessionStorage.getItem("hdyc_phone") || ""; } catch (x) {}
+  var PROG_DATA = [];
 
   function msg(t, type) { $("msg").innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; }
   function n(v) { return Number(v || 0).toLocaleString("en-UG"); }
@@ -86,7 +122,6 @@
   });
 
   function qrText(d) { return d.qr_token ? "HDYC27:" + d.qr_token : d.reg_number; }
-  
   function drawQR(canvas, text, size, margin) {
     var q = qrcode(0, "M"); q.addData(text); q.make();
     var cnt = q.getModuleCount(), cell = Math.max(2, Math.floor(size / (cnt + margin * 2))), tot = cell * (cnt + margin * 2);
@@ -100,120 +135,114 @@
   async function load() {
     var r = await sb.rpc("get_portal", { p_reg: ref, p_phone: phone });
     if (r.error) { msg(r.error.message); showLookup(); return; }
-    if (!r.data) { msg("We could not find that registration. Check the details and try again."); showLookup(); return; }
+    if (!r.data) { msg("We could not find that registration. Check details."); showLookup(); return; }
+    
+    var p = await sb.from("programme_items").select("*").order("day_no").order("sort");
+    PROG_DATA = p.data || [];
+
     render(r.data);
   }
 
   async function render(d) {
     var bal = Number(d.balance) || 0;
     
-    // Top Alert Banner
-    var alertHtml = bal > 0 
-      ? '<div class="alert err" style="text-align:center;font-size:1.1rem"><b>⚠️ Payment Pending:</b> Please pay UGX ' + n(bal) + ' to secure your pass.<br><a href="#pay" class="btn btn-gold" style="margin-top:10px;padding:8px 16px">Pay Now</a></div>' 
-      : '<div class="alert ok" style="text-align:center"><b>✅ Fully Paid.</b> Thank you!</div>';
+    var role = d.role || "Participant";
+    var roleClass = "role-participant";
+    if (role.includes("Leader") || role.includes("Coordinator")) roleClass = "role-leader";
+    else if (role.includes("Organizing") || role.includes("Team")) roleClass = "role-organizer";
+    else if (role.includes("Clergy") || role.includes("Priest") || role.includes("Bishop")) roleClass = "role-clergy";
+
+    var days = [1,2,3,4,5];
+    var progHtml = days.map(function(day) {
+      var items = PROG_DATA.filter(function(x){ return x.day_no === day; });
+      if (!items.length) return "";
+      return '<div style="margin-bottom:10px"><h4 style="background:#0b1f3a;color:#fff;padding:4px;margin:0 0 4px;font-size:0.85rem;">Day ' + day + '</h4>' 
+        + items.map(function(x){ return '<div class="prog-item"><b>' + E(x.start_time) + ' - ' + E(x.title) + '</b></div>'; }).join("")
+        + '</div>';
+    }).join("");
 
     $("portal").classList.remove("hidden");
     $("f-l").classList.add("hidden");
 
-    // Navigation Tiles (FIXED WITH ?ref=)
-    var tiles = [
-      ["📖","Programme","/programme.html"],
-      ["🙏","Prayer Wall","/prayer.html"],
-      ["🎮","Bible Game","/game.html?ref=" + d.reg_number],        
-      ["📸","Hunt","/hunt.html?ref=" + d.reg_number],              
-      ["🤝","Networking","/network.html?ref=" + d.reg_number],     
-      ["ℹ️","Info","/info.html"],
-      ["📍","Venue","/venue.html"],
-      ["🙏","Donate","/donate.html"]
-    ];
-
     $("portal").innerHTML = 
-      '<div class="hero2"><div class="sub">Welcome</div><h1>' + E(d.full_name) + '</h1><div>DYC 2027 · Mpasaana</div></div>'
-      + alertHtml
+      '<div class="flip-container" id="flip-card">'
+      + '<div class="flipper">'
       
-      // DIGITAL PASS CARD
-      + '<div class="pass-card noprint" style="margin-top:14px">'
-      + '<div style="font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold-2);margin-bottom:8px">Official Pilgrim Pass</div>'
-      + '<div class="pass-qr"><canvas id="qr" style="width:200px;height:200px;display:block;image-rendering:pixelated"></canvas></div>'
-      + '<div class="refbox">' + E(d.reg_number) + '</div>'
-      + '<h2 style="margin:4px 0;font-size:1.4rem">' + E(d.full_name) + '</h2>'
-      + '<div style="color:#cfd8e8;font-size:.9rem;margin-bottom:12px">' + E(d.parish || "") + '</div>'
-      + '<div style="display:flex;justify-content:center;gap:8px">'
-      + '<span class="badge ' + bc(d.payment_status) + '">Payment: ' + E(d.payment_status) + '</span>'
-      + '<span class="badge ' + (d.checked_in ? "ok" : "warn") + '">' + (d.checked_in ? "✅ Checked In" : "Not Checked In") + '</span>'
+      // FRONT
+      + '<div class="front">'
+      + '<div class="id-badge">'
+      + '<div>'
+      + '<div class="id-header"><h2>Hoima Catholic Diocese</h2><p>National Youth Conference 2027</p></div>'
+      + '<div class="id-theme">"Take Courage, I Have Overcome the World" (Jn 16:33)</div>'
+      + '<div class="id-photo-placeholder">👤</div>'
+      + '<div class="id-name">' + E(d.full_name) + '</div>'
+      + '<div class="id-role ' + roleClass + '">' + E(role).toUpperCase() + '</div>'
+      + '<div class="id-parish">' + E(d.parish) + '</div>'
+      + '</div>'
+      + '<div>'
+      + '<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block;">'
+      + '<canvas id="qr" style="width:140px;height:140px;display:block"></canvas>'
+      + '</div>'
+      + '<div style="margin-top:10px; font-size:0.75rem; color:#555; font-weight:bold;">'
+      + E(d.reg_number) + '<br>5th - 9th January 2027<br>Mpasaana Parish, Kibaale'
       + '</div>'
       + '</div>'
-      
-      // PRINT BUTTON
+      + '</div>'
+      + '</div>'
+
+      // BACK
+      + '<div class="back">'
+      + '<div class="prog-back">'
+      + '<h3 style="text-align:center; margin-top:0; color:#0b1f3a; border-bottom:2px solid #0b1f3a; padding-bottom:4px;">PROGRAMME</h3>'
+      + progHtml
+      + '</div>'
+      + '</div>'
+
+      + '</div></div>'
+
       + '<div class="btn-row noprint" style="margin-top:14px">'
-      + '<button class="btn btn-ghost dark" onclick="window.print()">🖨️ Print Pass</button>'
+      + '<button class="btn btn-navy" id="flip-btn">🔄 Flip Card</button>'
+      + '<button class="btn btn-gold" onclick="window.print()">🖨️ Print</button>'
       + '</div>'
 
-      // LODGING
-      + '<div class="card" style="margin-top:20px"><h3>Where I Sleep</h3>'
-      + '<p style="margin:0;font-size:1.1rem">' + (d.hostel ? '<b>' + E(d.hostel) + '</b>' + (d.room ? " · Room " + E(d.room) : "") : '<span class="muted">Not assigned yet. Check back later.</span>') + '</p></div>'
+      + (bal > 0 ? '<div class="alert err" style="margin-top:14px"><b>Payment Pending: UGX ' + n(bal) + '</b><br>Pay via Mobile Money, then submit the ID below.</div>' : '<div class="alert ok" style="margin-top:14px"><b>✅ Fully Paid.</b> Thank you!</div>')
 
-      // ANNOUNCEMENTS
-      + '<div class="card" style="margin-top:14px" id="ann"><h3>📢 From the Secretariat</h3><p class="muted small">Loading updates...</p></div>'
-
-      // PAYMENT SECTION
-      + '<div class="card" style="margin-top:14px" id="pay">'
-      + '<h3>My Payment</h3>'
-      + '<div class="g3"><div><b>UGX ' + n(d.fee) + '</b><span>Fee</span></div><div><b>UGX ' + n(d.paid) + '</b><span>Paid</span></div><div><b>UGX ' + n(bal) + '</b><span>Balance</span></div></div>'
-      
       + (bal > 0 
-        ? '<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">'
-          + '<p class="small" style="margin-bottom:8px"><b>Option 1: Pay Online (MTN, Airtel, Card)</b></p>'
-          + '<a class="btn btn-gold btn-block" href="https://momoticketing.com/event/dyc-2027" target="_blank" rel="noopener" style="margin-bottom:16px;">🎟️ Pay with MoMo Ticketing</a>'
-          
-          + '<p class="small" style="margin-bottom:8px"><b>Option 2: Pay Manually via Mobile Money</b></p>'
-          + '<div class="mo"><div><div class="small muted">Airtel Money</div><b>0700 990 520</b></div><button class="sbtn" type="button" data-copy="0700990520">Copy</button></div>'
-          + '<div class="mo"><div><div class="small muted">MTN Mobile Money</div><b>0774 120 957</b></div><button class="sbtn" type="button" data-copy="0774120957">Copy</button></div>'
-          
-          + '<div class="field" style="margin-top:12px"><label>Amount paid (UGX)</label><input id="c-amt" type="number" value="' + bal + '"></div>'
-          + '<div class="field"><label>Paid with</label><select id="c-m"><option>Airtel Money</option><option>MTN Mobile Money</option></select></div>'
-          + '<div class="field"><label>Transaction ID</label><input id="c-t" placeholder="From payment message"></div>'
-          + '<button class="btn btn-navy btn-block" id="c-go" type="button">Submit Transaction ID</button>'
+        ? '<div class="card noprint" style="margin-top:14px">'
+          + '<h3>Pay via Mobile Money</h3>'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div><div class="small muted">Airtel</div><b>0700 990 520</b></div><button class="btn btn-navy" type="button" data-copy="0700990520" style="padding:6px 12px">Copy</button></div>'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div><div class="small muted">MTN</div><b>0774 120 957</b></div><button class="btn btn-navy" type="button" data-copy="0774120957" style="padding:6px 12px">Copy</button></div>'
+          + '<div class="field" style="margin-top:12px"><label>Transaction ID</label><input id="c-t" placeholder="From payment message"></div>'
+          + '<button class="btn btn-gold btn-block" id="c-go" type="button">Submit Payment</button>'
           + '</div>' 
-        : '' )
-      + '</div>'
+        : '')
 
-      // EXPLORE TILES
-      + '<div class="card" style="margin-top:14px"><h3>Explore</h3><div class="tiles">' + tiles.map(function(t){ return '<a class="tile" href="' + t[2] + '"><span>' + t[0] + '</span>' + t[1] + '</a>'; }).join("") + '</div></div>'
-      + '<div class="btn-row" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
+      + '<div class="card noprint" style="margin-top:14px"><h3>Explore</h3><div class="tiles">'
+      + '<a class="tile" href="/programme.html"><span>📖</span>Programme</a>'
+      + '<a class="tile" href="/game.html?ref=' + d.reg_number + '"><span>🎮</span>Bible Game</a>'
+      + '<a class="tile" href="/network.html?ref=' + d.reg_number + '"><span>🤝</span>Networking</a>'
+      + '<a class="tile" href="/info.html"><span>ℹ️</span>Info</a>'
+      + '</div></div>'
+      + '<div class="btn-row noprint" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
 
-    // Draw the QR code
-    drawQR($("qr"), qrText(d), 200, 1);
+    drawQR($("qr"), qrText(d), 140, 1);
 
-    // Sign Out Logic
+    $("flip-btn").onclick = function() { $("flip-card").classList.toggle("flipped"); };
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };
     
-    // Submit Payment Claim Logic
     if ($("c-go")) $("c-go").onclick = async function () {
-      var amt = parseInt($("c-amt").value, 10), txn = $("c-t").value.trim();
-      if (!(amt > 0)) return msg("Please enter the amount you paid.");
+      var txn = $("c-t").value.trim();
       if (txn.length < 6) return msg("Please enter the full transaction ID.");
       var btn = this; btn.disabled = true; btn.textContent = "Submitting...";
-      var r = await sb.rpc("submit_payment_claim", { p_reg: ref, p_phone: phone, p_amount: amt, p_method: $("c-m").value, p_txn: txn, p_note: null });
-      btn.disabled = false; btn.textContent = "Submit Transaction ID";
+      var r = await sb.rpc("submit_payment_claim", { p_reg: ref, p_phone: phone, p_amount: bal, p_method: "Mobile Money", p_txn: txn, p_note: null });
+      btn.disabled = false; btn.textContent = "Submit Payment";
       if (r.error) return msg(r.error.message);
-      msg("Thank you. The treasurer will confirm your payment shortly.", "ok"); window.scrollTo({ top: 0, behavior: "smooth" }); load();
+      msg("Thank you. The treasurer will confirm shortly.", "ok"); load();
     };
-
-    // Fetch Announcements
-    sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function (r) {
-      if (r.error || !r.data || !r.data.length) {
-        $("ann").innerHTML = "<h3>📢 From the Secretariat</h3><p class='small muted'>No announcements yet.</p>";
-        return;
-      }
-      $("ann").innerHTML = "<h3>📢 From the Secretariat</h3>" + r.data.map(function (a) {
-        return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>' + E(a.title) + '</b><div class="small muted">' + new Date(a.created_at).toLocaleDateString("en-GB") + "</div><p style=\"margin:4px 0 0;font-size:.9rem\">" + E(a.body || "") + "</p></div>";
-      }).join("");
-    });
   }
 
   if (!ref || !phone) { showLookup(); return; }
-  if (!sb) { msg("The site is not connected to the database."); return; }
+  if (!sb) { msg("Database not connected."); return; }
   load();
 })();
 </script>

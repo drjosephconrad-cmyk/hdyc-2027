@@ -48,6 +48,15 @@
 
 <div class="st-i hidden" data-s="3">
 <div class="field"><label>Parish <span class="req">*</span></label><select id="i-parish"><option value="">Loading…</option></select></div>
+<div class="field">
+  <label>I am registering as <span class="req">*</span></label>
+  <select id="i-role">
+    <option value="Participant">Ordinary Youth / Participant</option>
+    <option value="Parish Leader">Parish Youth Leader / Coordinator</option>
+    <option value="Organizing Team">Organizing Team</option>
+    <option value="Clergy">Clergy / Priest</option>
+  </select>
+</div>
 <div class="field"><label>Accommodation <span class="req">*</span></label><select id="i-acc"><option value="">Select</option><option>Sleep at the venue</option><option>Commute from home</option><option>Not sure yet</option></select></div>
 <div class="field"><label>Coming with <span class="req">*</span></label><select id="i-with"><option value="">Select</option><option>Alone</option><option>With my parish</option><option>Not sure</option></select></div>
 <div class="field"><label>Are you a youth leader?</label><select id="i-yl"><option>No</option><option>Yes</option></select></div>
@@ -176,6 +185,17 @@ function iShow(){
   $("i-next").textContent = iStep === 5 ? "Submit Registration" : "Next";
   if (iStep === 5) iSummary();
   window.scrollTo({top:0,behavior:"smooth"});
+      var r = await HDYC.sb.rpc("register_individual", { p: {
+      full_name: v("i-name"), phone: v("i-phone"), gender: v("i-gender"), age: a,
+      email: nn(v("i-email")), occupation: v("i-occ"),
+      emergency_name: v("i-ename"), emergency_relation: v("i-erel"), emergency_phone: v("i-ephone"),
+      parish: v("i-parish"), accommodation: v("i-acc"), coming_with: v("i-with"),
+      is_youth_leader: v("i-yl") === "Yes", leader_name: nn(v("i-lname")), leader_contact: nn(v("i-lphone")),
+      special_needs: nn(v("i-needs")), interests: nn(checked("i-int")),
+      volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,
+      prayer_request: nn(v("i-prayer")), heard_from: nn(v("i-heard")), payment_method: v("i-pay"), consent: true,
+      role: v("i-role") // <--- ADD THIS LINE
+    }});
 }
 function iSummary(){
   var rows = [["Name",v("i-name")],["Phone",v("i-phone")],["Gender / Age",v("i-gender")+", "+v("i-age")],["Occupation",v("i-occ")],["Emergency",v("i-ename")+" ("+v("i-erel")+") "+v("i-ephone")],["Parish",v("i-parish")],["Accommodation",v("i-acc")],["Fee",HDYC.fmtUGX(FEE)]];

@@ -189,6 +189,27 @@
     }
   });
 })();
+  // Inside the (function(){ ... })() block at the bottom of index.html:
+
+async function loadLeaderboard() {
+  var r = await HDYC.sb.from("parish_leaderboard").select("*").limit(10);
+  if (!r.data) return;
+  var medals = ["🥇", "🥈", "🥉"];
+  document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
+    return "<tr><td><b>" + (medals[i] || (i+1)) + "</b></td><td><b>" + HDYC.esc(x.parish) + "</b></td><td>" + HDYC.esc(x.vicariate) + "</td><td><b>" + x.registered + "</b> youth</td></tr>";
+  }).join("");
+}
+
+// 1. Load initially
+loadLeaderboard();
+
+// 2. Subscribe to changes in the 'participants' table
+HDYC.sb.channel('leaderboard-changes')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'participants' }, function() {
+    console.log("New registration detected, updating leaderboard...");
+    loadLeaderboard();
+  })
+  .subscribe();
 </script>
 </body>
 </html>

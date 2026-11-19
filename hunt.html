@@ -35,25 +35,19 @@
 <script>
 (async function(){
   var $ = function(i){return document.getElementById(i);};
-  var phone = sessionStorage.getItem("hdyc_phone");
-  if (!phone) { location.href = "/signin.html"; return; }
+  
+  // SECURE RPC FIX
   var urlRef = new URLSearchParams(location.search).get("ref");
   var phone = sessionStorage.getItem("hdyc_phone");
   
-  var r = await HDYC.sb.rpc('get_participant_id', {
-    p_reg: urlRef || null,
-    p_phone: phone || null
-  });
+  var r = await HDYC.sb.rpc('get_participant_id', { p_reg: urlRef || null, p_phone: phone || null });
   
   if (!r.data) {
-    alert("Please open this page from your Participant Portal.");
+    alert("We could not find your registration. Please open this page from your Participant Portal.");
     location.href = "/signin.html"; 
     return;
   }
   var pid = r.data;
-  var pQuery = await HDYC.sb.from("participants").select("id").eq("phone", phone).single();
-  if (!pQuery.data) return;
-  var pid = pQuery.data.id;
 
   async function loadTasks() {
     var t = await HDYC.sb.from("scavenger_tasks").select("*").order("points", { ascending: false });

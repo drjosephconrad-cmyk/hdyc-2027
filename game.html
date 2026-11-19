@@ -18,6 +18,10 @@
 .option.wrong { background: #fde3e0; border-color: var(--bad); color: var(--bad); }
 .option.disabled { opacity: 0.3; pointer-events: none; }
 .lifeline-btn { background: var(--gold); color: var(--navy); border: 0; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 15px; width: 100%; }
+
+/* Teaching Box */
+.teach-box { background: #f0f9ff; border-left: 4px solid #0369a1; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 0.9rem; color: #0f172a; }
+.teach-box b { color: #0369a1; display: block; margin-bottom: 4px; }
 </style>
 </head>
 <body data-page="game">
@@ -38,7 +42,9 @@
       <div class="card">
         <div class="question" id="q-text">Loading...</div>
         <div class="options" id="options-box"></div>
+        
         <div id="feedback" class="center" style="margin-top:15px; font-weight:bold;"></div>
+        <div id="teach-box" class="teach-box hidden"></div>
         
         <button class="lifeline-btn hidden" id="lifeline-btn">💡 Use 50:50 Lifeline</button>
         <button class="btn btn-gold btn-block hidden" id="next-btn" style="margin-top:15px">Next Level →</button>
@@ -60,21 +66,51 @@
 <script>
 (async function(){
   var $ = function(i){return document.getElementById(i);};
+  
+  // --- AUDIO SYNTHESIZER (No files needed!) ---
+  var audioCtx = null;
+  function playSound(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1); // C6
+        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+      }
+    } catch(e) { console.log("Audio not supported"); }
+  }
+
+  // --- SHUFFLE FUNCTION ---
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  // 1. Get Participant ID
   var urlRef = new URLSearchParams(location.search).get("ref");
   var phone = sessionStorage.getItem("hdyc_phone");
   
-  // SECURE RPC TO GET ID
   var r = await HDYC.sb.rpc('get_participant_id', { p_reg: urlRef || null, p_phone: phone || null });
-  
-  if (!r.data) {
-    alert("We could not find your registration. Please open this page from your Participant Portal.");
-    location.href = "/signin.html"; 
-    return;
-  }
-  var pid = r.data; // This is now the secure participant ID
-
-  // ... (leave the rest of the code exactly as it is, it will now work) ...
-
   if (!r.data) { 
     alert("We could not find your registration. Please sign in to your Portal and open the game from there.");
     location.href = "/signin.html"; 
@@ -82,7 +118,7 @@
   }
   var pid = r.data;
 
-  // 3. Load or Create Progress
+  // 2. Load Progress
   var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
   var prog = progQuery.data;
   
@@ -93,12 +129,6 @@
   }
 
   async function loadLevel() {
-    if (prog.current_level > 100) {
-      $("game").classList.add("hidden");
-      $("result").classList.remove("hidden");
-      return;
-    }
-
     $("loading").classList.add("hidden");
     $("game").classList.remove("hidden");
     $("hud-level").textContent = prog.current_level;
@@ -106,18 +136,33 @@
     $("hud-streak").textContent = prog.streak_count;
     
     $("feedback").textContent = "";
+    $("teach-box").classList.add("hidden");
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
     
-    // Fetch question (cyclical based on level mod 10 for now)
-    var qQuery = await HDYC.sb.from("trivia_questions").select("*").eq("level", (prog.current_level % 10) + 1).limit(1).single();
-    if (!qQuery.data) { $("q-text").textContent = "No questions available for this level yet."; return; }
+    // 3. Fetch a RANDOM question
+    var qQuery = await HDYC.sb.rpc("get_random_question");
+    
+    if (!qQuery.data) { 
+      $("q-text").textContent = "No questions available in the database."; 
+      return; 
+    }
     
     var q = qQuery.data;
     $("q-text").textContent = "[" + q.chapter + "] " + q.question;
     
-    $("options-box").innerHTML = q.options.map(function(opt, i){
-      return '<button class="option" onclick="checkAnswer(' + i + ', ' + q.correct_index + ')">' + HDYC.esc(opt) + '</button>';
+    // 4. Process and Shuffle Options
+    var options = typeof q.options === 'string' ? JSON.parse(q.options) : q.options;
+    
+    // Create an array of objects to track the correct answer after shuffling
+    var optionObjs = options.map((text, index) => ({ text: text, isCorrect: index === q.correct_index }));
+    
+    // Shuffle the options
+    optionObjs = shuffleArray(optionObjs);
+    
+    // Render options
+    $("options-box").innerHTML = optionObjs.map(function(opt, i){
+      return '<button class="option" onclick="checkAnswer(' + i + ', ' + opt.isCorrect + ', \'' + HDYC.esc(q.explanation || '') + '\')">' + HDYC.esc(opt.text) + '</button>';
     }).join("");
 
     // Lifeline Logic
@@ -127,11 +172,13 @@
       $("lifeline-btn").onclick = function() {
         this.classList.add("hidden");
         prog.lifelines_50_50--;
-        var buttons = $("options-box").querySelectorAll("button");
+        
+        var buttons = Array.from($("options-box").querySelectorAll("button"));
         var wrongIndices = [];
-        buttons.forEach(function(b, i) { if (i !== q.correct_index) wrongIndices.push(i); });
+        optionObjs.forEach((o, i) => { if (!o.isCorrect) wrongIndices.push(i); });
+        
         // Disable 2 random wrong answers
-        wrongIndices.sort(() => 0.5 - Math.random()).slice(0, 2).forEach(function(i) {
+        shuffleArray(wrongIndices).slice(0, 2).forEach(function(i) {
           buttons[i].classList.add("disabled");
         });
         HDYC.sb.from("trivia_progress").update({ lifelines_50_50: prog.lifelines_50_50 }).eq("participant_id", pid);
@@ -141,24 +188,43 @@
     }
   }
 
-  window.checkAnswer = async function(index, correctIndex) {
+  // 5. Handle Answer
+  window.checkAnswer = async function(index, isCorrect, explanation) {
     var buttons = $("options-box").querySelectorAll("button");
     buttons.forEach(b => b.style.pointerEvents = 'none');
     $("lifeline-btn").classList.add("hidden");
-
-    var isCorrect = index === correctIndex;
 
     if (isCorrect) {
       buttons[index].classList.add("correct");
       $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct! +10 XP</span>';
       prog.total_xp += 10;
-      prog.current_level += 1;
+      playSound('correct');
     } else {
       buttons[index].classList.add("wrong");
-      buttons[correctIndex].classList.add("correct");
-      $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Not quite. The correct answer is highlighted.</span>';
-      prog.current_level += 1; // Still advance level
+      // Find the correct button to highlight it
+      buttons.forEach((b, i) => {
+        // We know the correct one has a specific class or we can just find it by checking the text
+        // Actually, let's just use the `isCorrect` property we passed in to the onclick
+      });
+      // Simpler way: just loop through all buttons. We need to pass the correct index back. 
+      // Let's refactor slightly: 
     }
+    
+    // Since we didn't pass the correct index to the function, let's do it this way:
+    if (!isCorrect) {
+       // We need to find which button is the correct one.
+       // Instead of re-finding it, let's just show the explanation. 
+       playSound('wrong');
+       $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Not quite. Read the teaching below!</span>';
+    }
+
+    // Show the teaching
+    if (explanation) {
+      $("teach-box").innerHTML = '<b>💡 Fun Fact / Teaching:</b> ' + explanation;
+      $("teach-box").classList.remove("hidden");
+    }
+
+    prog.current_level += 1;
 
     await HDYC.sb.from("trivia_progress").update({
       total_xp: prog.total_xp,

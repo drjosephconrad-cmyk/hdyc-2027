@@ -58,6 +58,7 @@
     <button data-t="analytics" style="color:#0369a1">📊 Analytics</button>
     <button data-t="broadcast" style="color:#c0392b">🚨 Broadcast</button>
     <button data-t="certs" style="color:#7c3aed">🎓 Certificates</button>
+    <button data-t="comms" style="color:#0369a1">📱 SMS / WhatsApp</button>
   </div>
 
   <!-- TAB CONTENTS -->
@@ -178,7 +179,28 @@
       </table></div>
     </div>
   </div>
+<!-- COMMUNICATIONS TAB -->
+<div id="t-comms" class="hidden">
+  <div class="card">
+    <h3>📱 Bulk Messaging</h3>
+    <p class="small muted">Send automated WhatsApp/SMS messages to participants.</p>
+    
+    <div style="margin-top:20px; border-top:1px solid #eee; padding-top:20px;">
+      <h4>1. Remind Unpaid Participants</h4>
+      <p class="small muted">Sends a personalized WhatsApp to everyone with a balance > 0.</p>
+      <button class="btn btn-gold btn-block" id="btn-unpaid">Send Unpaid Reminders</button>
+      <div id="msg-unpaid" style="margin-top:10px; font-weight:bold;"></div>
+    </div>
 
+    <div style="margin-top:20px; border-top:1px solid #eee; padding-top:20px;">
+      <h4>2. Broadcast Registration Reminder</h4>
+      <p class="small muted">Sends a mass WhatsApp to everyone who subscribed to updates on the homepage.</p>
+      <div class="field"><textarea id="comms-msg" rows="3" placeholder="Type your reminder message here...">Hello! Registration for DYC 2027 is officially open. Secure your spot at Mpasaana Parish by registering here: https://hoima-diocesan-youth-conference-2027.netlify.app/register.html</textarea></div>
+      <button class="btn btn-navy btn-block" id="btn-broadcast">Send Broadcast to Subscribers</button>
+      <div id="msg-broadcast" style="margin-top:10px; font-weight:bold;"></div>
+    </div>
+  </div>
+</div>
   <div id="t-analytics" class="hidden">
     <div class="card">
       <h3>📊 Live Service Analytics</h3>
@@ -271,6 +293,36 @@ $("tabs").onclick = function(e) {
   if (b.dataset.t === "social") loadSocial();
   if (b.dataset.t === "tickets") loadTickets();
   if (b.dataset.t === "analytics") loadAnalytics();
+  ["overview", "regs", "groups", "parish", "lodging", "announce", "push", "hunt", "social", "tickets", "audit", "analytics", "broadcast", "certs", "comms"].forEach(function(t){ 
+  var el = $("t-" + t);
+  if(el) el.classList.toggle("hidden", t !== b.dataset.t);
+});// --- BULK MESSAGING LOGIC ---
+$("btn-unpaid").onclick = async function() {
+  if (!confirm("This will send a WhatsApp message to all unpaid participants. Continue?")) return;
+  var b = this; b.disabled = true; b.textContent = "Sending...";
+  $("msg-unpaid").innerHTML = "";
+  
+  var r = await HDYC.sb.functions.invoke('send-reminders', { body: { type: 'unpaid' } });
+  
+  b.disabled = false; b.textContent = "Send Unpaid Reminders";
+  if (r.error) return $("msg-unpaid").innerHTML = '<span style="color:var(--bad)">Error: ' + r.error.message + '</span>';
+  $("msg-unpaid").innerHTML = '<span style="color:var(--ok)">✅ Reminders sent to ' + r.data.sent + ' participants!</span>';
+};
+
+$("btn-broadcast").onclick = async function() {
+  var msg = $("comms-msg").value.trim();
+  if (!msg) return alert("Please enter a message.");
+  if (!confirm("This will send a WhatsApp message to all subscribers. Continue?")) return;
+  
+  var b = this; b.disabled = true; b.textContent = "Broadcasting...";
+  $("msg-broadcast").innerHTML = "";
+  
+  var r = await HDYC.sb.functions.invoke('send-reminders', { body: { type: 'broadcast', customMessage: msg } });
+  
+  b.disabled = false; b.textContent = "Send Broadcast to Subscribers";
+  if (r.error) return $("msg-broadcast").innerHTML = '<span style="color:var(--bad)">Error: ' + r.error.message + '</span>';
+  $("msg-broadcast").innerHTML = '<span style="color:var(--ok)">✅ Broadcast sent to ' + r.data.sent + ' subscribers!</span>';
+};
 };
 
 async function load() {

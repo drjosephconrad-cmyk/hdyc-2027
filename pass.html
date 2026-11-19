@@ -7,27 +7,13 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1f3a">
 <style>
-/* --- CARD FLIP STYLES --- */
 .flip-container { perspective: 1000px; margin-top: 14px; width: 100%; max-width: 360px; margin-left: auto; margin-right: auto; }
 .flipper { transition: 0.6s; transform-style: preserve-3d; position: relative; min-height: 520px; }
 .flip-container.flipped .flipper { transform: rotateY(180deg); }
 .front, .back { backface-visibility: hidden; width: 100%; border-radius: 16px; overflow: hidden; position: absolute; top: 0; left: 0; }
 .front { z-index: 2; transform: rotateY(0deg); }
 .back { transform: rotateY(180deg); height: 100%; overflow-y: auto; }
-
-/* --- THE ID BADGE DESIGN (Front) --- */
-.id-badge {
-  background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%);
-  border: 4px solid #fff;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-  padding: 20px;
-  text-align: center;
-  position: relative;
-  min-height: 510px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
+.id-badge { background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%); border: 4px solid #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 20px; text-align: center; position: relative; min-height: 510px; display: flex; flex-direction: column; justify-content: space-between; }
 .id-header { border-bottom: 2px solid #0b1f3a; padding-bottom: 10px; margin-bottom: 15px; }
 .id-header h2 { color: #0b1f3a; margin: 0; font-size: 1.1rem; text-transform: uppercase; }
 .id-header p { color: #c0392b; margin: 4px 0 0 0; font-size: 0.75rem; font-weight: bold; letter-spacing: 1px; }
@@ -36,42 +22,17 @@
 .id-name { font-size: 1.5rem; font-weight: 900; color: #0b1f3a; text-transform: uppercase; line-height: 1.1; margin-bottom: 6px; }
 .id-role { font-size: 0.85rem; font-weight: bold; color: #fff; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 10px; }
 .id-parish { font-size: 1rem; font-weight: bold; color: #333; margin-bottom: 15px; }
-
-/* ROLE COLORS */
-.role-participant { background: #2563eb; } /* Blue */
-.role-leader { background: #ca8a04; }      /* Gold */
-.role-organizer { background: #dc2626; }   /* Red */
-.role-clergy { background: #7c3aed; }      /* Purple */
-
-/* --- PROGRAMME (Back) --- */
-.prog-back {
-  background: #fff;
-  border: 4px solid #0b1f3a;
-  padding: 15px;
-  height: 100%;
-  border-radius: 16px;
-}
+.role-participant { background: #2563eb; } .role-leader { background: #ca8a04; } .role-organizer { background: #dc2626; } .role-clergy { background: #7c3aed; }
+.prog-back { background: #fff; border: 4px solid #0b1f3a; padding: 15px; height: 100%; border-radius: 16px; }
 .prog-item { border-bottom: 1px dashed #ccc; padding: 6px 0; font-size: 0.75rem; }
 .prog-item b { color: #0b1f3a; display: block; }
-
-/* General Utility */
-.hidden { display: none !important; }
-.btn-block { display: block; width: 100%; }
-@media print {
-  .noprint { display: none !important; }
-  body { background: #fff; }
-  .flip-container { perspective: none; max-width: 100%; }
-  .flipper { transform: none !important; min-height: auto; }
-  .front, .back { position: relative; transform: none; page-break-after: always; }
-  .back { margin-top: 20px; }
-}
+@media print { .noprint { display: none !important; } body { background: #fff; } .flip-container { perspective: none; max-width: 100%; } .flipper { transform: none !important; min-height: auto; } .front, .back { position: relative; transform: none; page-break-after: always; } .back { margin-top: 20px; } }
 </style>
 </head>
 <body data-page="pass">
 <header id="site-header"></header>
 <main class="section"><div class="container" style="max-width:400px">
   <div id="msg"></div>
-
   <form class="card hidden" id="f-l" autocomplete="off">
     <h2>My Portal</h2>
     <p class="small muted">Use the registration number you received and the phone number you registered with.</p>
@@ -79,7 +40,6 @@
     <div class="field"><label>Phone number</label><input id="l-phone" type="tel" inputmode="tel" placeholder="07XXXXXXXX"></div>
     <button class="btn btn-gold btn-block" type="submit">Open my portal</button>
   </form>
-
   <div id="portal" class="hidden"></div>
 </div></main>
 <footer id="site-footer"></footer>
@@ -99,53 +59,26 @@
   function msg(t, type) { $("msg").innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; }
   function n(v) { return Number(v || 0).toLocaleString("en-UG"); }
   function bc(s) { return s === "Paid" || s === "Confirmed" ? "ok" : (s === "Partial" || s === "Pending" ? "warn" : "bad"); }
-  
-  function copy(t) {
-    function ok() { HDYC.toast("Copied: " + t, "ok"); }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, ok);
-    else { var x = document.createElement("textarea"); x.value = t; x.style.position = "fixed"; x.style.opacity = "0"; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(x); ok(); }
-  }
+  function copy(t) { function ok() { HDYC.toast("Copied: " + t, "ok"); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, ok); else { var x = document.createElement("textarea"); x.value = t; x.style.position = "fixed"; x.style.opacity = "0"; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(x); ok(); } }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (b) copy(b.getAttribute("data-copy")); });
 
-  function showLookup() {
-    $("f-l").classList.remove("hidden");
-    if (ref) $("l-ref").value = ref;
-    if (phone) $("l-phone").value = phone;
-  }
-
-  $("f-l").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var r = $("l-ref").value.trim().toUpperCase(), p = $("l-phone").value.trim();
-    if (!r || p.replace(/[^0-9]/g, "").length < 9) return msg("Please enter your registration number and phone number.");
-    try { sessionStorage.setItem("hdyc_phone", p); } catch (x) {}
-    location.href = "/pass.html?ref=" + encodeURIComponent(r);
-  });
+  function showLookup() { $("f-l").classList.remove("hidden"); if (ref) $("l-ref").value = ref; if (phone) $("l-phone").value = phone; }
+  $("f-l").addEventListener("submit", function (e) { e.preventDefault(); var r = $("l-ref").value.trim().toUpperCase(), p = $("l-phone").value.trim(); if (!r || p.replace(/[^0-9]/g, "").length < 9) return msg("Please enter your registration number and phone number."); try { sessionStorage.setItem("hdyc_phone", p); } catch (x) {} location.href = "/pass.html?ref=" + encodeURIComponent(r); });
 
   function qrText(d) { return d.qr_token ? "HDYC27:" + d.qr_token : d.reg_number; }
-  function drawQR(canvas, text, size, margin) {
-    var q = qrcode(0, "M"); q.addData(text); q.make();
-    var cnt = q.getModuleCount(), cell = Math.max(2, Math.floor(size / (cnt + margin * 2))), tot = cell * (cnt + margin * 2);
-    canvas.width = tot; canvas.height = tot;
-    var g = canvas.getContext("2d");
-    g.fillStyle = "#fff"; g.fillRect(0, 0, tot, tot); g.fillStyle = "#000";
-    for (var r = 0; r < cnt; r++) for (var k = 0; k < cnt; k++) if (q.isDark(r, k)) g.fillRect((k + margin) * cell, (r + margin) * cell, cell, cell);
-    return tot;
-  }
+  function drawQR(canvas, text, size, margin) { var q = qrcode(0, "M"); q.addData(text); q.make(); var cnt = q.getModuleCount(), cell = Math.max(2, Math.floor(size / (cnt + margin * 2))), tot = cell * (cnt + margin * 2); canvas.width = tot; canvas.height = tot; var g = canvas.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, tot, tot); g.fillStyle = "#000"; for (var r = 0; r < cnt; r++) for (var k = 0; k < cnt; k++) if (q.isDark(r, k)) g.fillRect((k + margin) * cell, (r + margin) * cell, cell, cell); return tot; }
 
   async function load() {
     var r = await sb.rpc("get_portal", { p_reg: ref, p_phone: phone });
     if (r.error) { msg(r.error.message); showLookup(); return; }
     if (!r.data) { msg("We could not find that registration. Check details."); showLookup(); return; }
-    
     var p = await sb.from("programme_items").select("*").order("day_no").order("sort");
     PROG_DATA = p.data || [];
-
     render(r.data);
   }
 
   async function render(d) {
     var bal = Number(d.balance) || 0;
-    
     var role = d.role || "Participant";
     var roleClass = "role-participant";
     if (role.includes("Leader") || role.includes("Coordinator")) roleClass = "role-leader";
@@ -156,67 +89,35 @@
     var progHtml = days.map(function(day) {
       var items = PROG_DATA.filter(function(x){ return x.day_no === day; });
       if (!items.length) return "";
-      return '<div style="margin-bottom:10px"><h4 style="background:#0b1f3a;color:#fff;padding:4px;margin:0 0 4px;font-size:0.85rem;">Day ' + day + '</h4>' 
-        + items.map(function(x){ return '<div class="prog-item"><b>' + E(x.start_time) + ' - ' + E(x.title) + '</b></div>'; }).join("")
-        + '</div>';
+      return '<div style="margin-bottom:10px"><h4 style="background:#0b1f3a;color:#fff;padding:4px;margin:0 0 4px;font-size:0.85rem;">Day ' + day + '</h4>' + items.map(function(x){ return '<div class="prog-item"><b>' + E(x.start_time) + ' - ' + E(x.title) + '</b></div>'; }).join("") + '</div>';
     }).join("");
 
     $("portal").classList.remove("hidden");
     $("f-l").classList.add("hidden");
 
     $("portal").innerHTML = 
-      '<div class="flip-container" id="flip-card">'
-      + '<div class="flipper">'
-      
-      // FRONT
-      + '<div class="front">'
-      + '<div class="id-badge">'
-      + '<div>'
+      '<div class="flip-container" id="flip-card"><div class="flipper">'
+      + '<div class="front"><div class="id-badge"><div>'
       + '<div class="id-header"><h2>Hoima Catholic Diocese</h2><p>National Youth Conference 2027</p></div>'
       + '<div class="id-theme">"Take Courage, I Have Overcome the World" (Jn 16:33)</div>'
       + '<div class="id-photo-placeholder">👤</div>'
       + '<div class="id-name">' + E(d.full_name) + '</div>'
       + '<div class="id-role ' + roleClass + '">' + E(role).toUpperCase() + '</div>'
       + '<div class="id-parish">' + E(d.parish) + '</div>'
-      + '</div>'
-      + '<div>'
-      + '<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block;">'
-      + '<canvas id="qr" style="width:140px;height:140px;display:block"></canvas>'
-      + '</div>'
-      + '<div style="margin-top:10px; font-size:0.75rem; color:#555; font-weight:bold;">'
-      + E(d.reg_number) + '<br>5th - 9th January 2027<br>Mpasaana Parish, Kibaale'
-      + '</div>'
-      + '</div>'
-      + '</div>'
-      + '</div>'
-
-      // BACK
-      + '<div class="back">'
-      + '<div class="prog-back">'
-      + '<h3 style="text-align:center; margin-top:0; color:#0b1f3a; border-bottom:2px solid #0b1f3a; padding-bottom:4px;">PROGRAMME</h3>'
-      + progHtml
-      + '</div>'
-      + '</div>'
-
+      + '</div><div>'
+      + '<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block;"><canvas id="qr" style="width:140px;height:140px;display:block"></canvas></div>'
+      + '<div style="margin-top:10px; font-size:0.75rem; color:#555; font-weight:bold;">' + E(d.reg_number) + '<br>5th - 9th January 2027<br>Mpasaana Parish, Kibaale</div>'
+      + '</div></div></div>'
+      + '<div class="back"><div class="prog-back"><h3 style="text-align:center; margin-top:0; color:#0b1f3a; border-bottom:2px solid #0b1f3a; padding-bottom:4px;">PROGRAMME</h3>' + progHtml + '</div></div>'
       + '</div></div>'
 
-      + '<div class="btn-row noprint" style="margin-top:14px">'
-      + '<button class="btn btn-navy" id="flip-btn">🔄 Flip Card</button>'
-      + '<button class="btn btn-gold" onclick="window.print()">🖨️ Print</button>'
-      + '</div>'
-
+      + '<div class="btn-row noprint" style="margin-top:14px"><button class="btn btn-navy" id="flip-btn">🔄 Flip Card</button><button class="btn btn-gold" onclick="window.print()">🖨️ Print</button></div>'
       + (bal > 0 ? '<div class="alert err" style="margin-top:14px"><b>Payment Pending: UGX ' + n(bal) + '</b><br>Pay via Mobile Money, then submit the ID below.</div>' : '<div class="alert ok" style="margin-top:14px"><b>✅ Fully Paid.</b> Thank you!</div>')
-
-      + (bal > 0 
-        ? '<div class="card noprint" style="margin-top:14px">'
-          + '<h3>Pay via Mobile Money</h3>'
+      + (bal > 0 ? '<div class="card noprint" style="margin-top:14px"><h3>Pay via Mobile Money</h3>'
           + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div><div class="small muted">Airtel</div><b>0700 990 520</b></div><button class="btn btn-navy" type="button" data-copy="0700990520" style="padding:6px 12px">Copy</button></div>'
           + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div><div class="small muted">MTN</div><b>0774 120 957</b></div><button class="btn btn-navy" type="button" data-copy="0774120957" style="padding:6px 12px">Copy</button></div>'
           + '<div class="field" style="margin-top:12px"><label>Transaction ID</label><input id="c-t" placeholder="From payment message"></div>'
-          + '<button class="btn btn-gold btn-block" id="c-go" type="button">Submit Payment</button>'
-          + '</div>' 
-        : '')
-
+          + '<button class="btn btn-gold btn-block" id="c-go" type="button">Submit Payment</button></div>' : '')
       + '<div class="card noprint" style="margin-top:14px"><h3>Explore</h3><div class="tiles">'
       + '<a class="tile" href="/programme.html"><span>📖</span>Programme</a>'
       + '<a class="tile" href="/game.html?ref=' + d.reg_number + '"><span>🎮</span>Bible Game</a>'
@@ -226,10 +127,8 @@
       + '<div class="btn-row noprint" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
 
     drawQR($("qr"), qrText(d), 140, 1);
-
     $("flip-btn").onclick = function() { $("flip-card").classList.toggle("flipped"); };
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };
-    
     if ($("c-go")) $("c-go").onclick = async function () {
       var txn = $("c-t").value.trim();
       if (txn.length < 6) return msg("Please enter the full transaction ID.");
@@ -240,7 +139,6 @@
       msg("Thank you. The treasurer will confirm shortly.", "ok"); load();
     };
   }
-
   if (!ref || !phone) { showLookup(); return; }
   if (!sb) { msg("Database not connected."); return; }
   load();

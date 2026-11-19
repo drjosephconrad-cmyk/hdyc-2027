@@ -60,16 +60,20 @@
 <script>
 (async function(){
   var $ = function(i){return document.getElementById(i);};
-  
-  // 1. Get Reference from URL or fallback to Phone from Session
   var urlRef = new URLSearchParams(location.search).get("ref");
   var phone = sessionStorage.getItem("hdyc_phone");
   
-  // 2. Use the secure RPC to find the ID (bypasses RLS safely)
-  var r = await HDYC.sb.rpc('get_participant_id', {
-    p_reg: urlRef || null,
-    p_phone: phone || null
-  });
+  // SECURE RPC TO GET ID
+  var r = await HDYC.sb.rpc('get_participant_id', { p_reg: urlRef || null, p_phone: phone || null });
+  
+  if (!r.data) {
+    alert("We could not find your registration. Please open this page from your Participant Portal.");
+    location.href = "/signin.html"; 
+    return;
+  }
+  var pid = r.data; // This is now the secure participant ID
+
+  // ... (leave the rest of the code exactly as it is, it will now work) ...
 
   if (!r.data) { 
     alert("We could not find your registration. Please sign in to your Portal and open the game from there.");

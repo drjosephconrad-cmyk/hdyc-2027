@@ -14,6 +14,11 @@
 .kpi b{display:block;font-size:1.9rem;color:var(--navy)}.kpi span{font-size:.8rem;color:var(--muted)}
 .prog{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0}
 .prog>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width 1s}
+  @keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+  }
 </style>
 </head>
 <body data-page="home">
@@ -57,57 +62,10 @@
 <section class="section"><div class="container">
   <h2 class="center">🚌 Road to DYC 2027</h2>
   <p class="center muted">Preparatory meetings held in Mpasaana Parish, Kibaale Vicariate for the better planning of our conference.</p>
-  
-  <div class="grid c2" style="margin-top:20px; max-width:800px; margin-left:auto; margin-right:auto;">
-    
-    <div class="card" style="border-left: 4px solid var(--ok);">
-      <span class="badge ok" style="margin-bottom:8px;">Completed ✅</span>
-      <b>25th Sept 2026</b>
-      <p class="small" style="margin:4px 0 0">Kasambya and Bukuumi Parishes</p>
-    </div>
-
-    <div class="card" style="border-left: 4px solid var(--ok);">
-      <span class="badge ok" style="margin-bottom:8px;">Completed ✅</span>
-      <b>10th Oct 2026</b>
-      <p class="small" style="margin:4px 0 0">Kakumiro and Kooki Parishes</p>
-    </div>
-
-    <div class="card" style="border-left: 4px solid var(--ok);">
-      <span class="badge ok" style="margin-bottom:8px;">Completed ✅</span>
-      <b>30th Oct 2026</b>
-      <p class="small" style="margin:4px 0 0">Nalweyo and Kisiita (Proposed) Parishes</p>
-    </div>
-
-    <div class="card" style="border-left: 4px solid var(--gold);">
-      <span class="badge warn" style="margin-bottom:8px;">Up Next</span>
-      <b>14th Nov 2026</b>
-      <p class="small" style="margin:4px 0 0">Kakindo and Birembo Parishes</p>
-    </div>
-
-    <div class="card" style="border-left: 4px solid var(--gold);">
-      <span class="badge warn" style="margin-bottom:8px;">Upcoming</span>
-      <b>27th Nov 2026</b>
-      <p class="small" style="margin:4px 0 0">Mwitanzige, Igayaza and Magoma Parishes</p>
-    </div>
-
-    <div class="card" style="border-left: 4px solid var(--gold);">
-      <span class="badge warn" style="margin-bottom:8px;">Upcoming</span>
-      <b>12th Dec 2026</b>
-      <p class="small" style="margin:4px 0 0">Bukonda, Kibeedi and Nkooko Parishes</p>
-    </div>
-
-    <div class="card" style="border-left: 4px solid var(--navy);">
-      <span class="badge" style="margin-bottom:8px;">Upcoming</span>
-      <b>29th Dec 2026</b>
-      <p class="small" style="margin:4px 0 0">Karama and Buseesa Parishes</p>
-    </div>
-
-    <div class="card" style="border-left: 4px solid var(--navy);">
-      <span class="badge" style="margin-bottom:8px;">Final Meeting</span>
-      <b>2nd Jan 2027</b>
-      <p class="small" style="margin:4px 0 0">Bujuni, Kasimbi and Kicucura Parishes</p>
-    </div>
-
+  <div class="grid c2" id="prep-meetings-list" style="margin-top:20px; max-width:800px; margin-left:auto; margin-right:auto;">
+    <p class="center muted">Loading timeline...</p>
+  </div>
+</div></section>
   </div>
 </div></section>
 <section class="section alt"><div class="container">
@@ -210,6 +168,45 @@ HDYC.sb.channel('leaderboard-changes')
     loadLeaderboard();
   })
   .subscribe();
+  // --- AUTO TIMELINE LOGIC ---
+async function loadPrepMeetings() {
+  var r = await HDYC.sb.from("prep_meetings").select("*").order("meeting_date", { ascending: true });
+  if (r.error || !r.data) return;
+  
+  var today = new Date();
+  today.setHours(0,0,0,0); // Normalize to midnight for accurate comparison
+
+  document.getElementById("prep-meetings-list").innerHTML = r.data.map(function(x){
+    var d = new Date(x.meeting_date + "T00:00:00");
+    var isPast = d < today;
+    var isToday = d.getTime() === today.getTime();
+    
+    var badge = "";
+    var borderColor = "";
+    
+    if (isPast) {
+      badge = '<span class="badge ok" style="margin-bottom:8px;">Completed ✅</span>';
+      borderColor = 'var(--ok)';
+    } else if (isToday) {
+      badge = '<span class="badge bad" style="margin-bottom:8px; animation: pulse 1.5s infinite;">HAPPENING TODAY 🔴</span>';
+      borderColor = 'var(--bad)';
+    } else {
+      badge = '<span class="badge warn" style="margin-bottom:8px;">Upcoming ⏳</span>';
+      borderColor = 'var(--gold)';
+    }
+
+    var dateStr = d.toLocaleDateString("en-GB", { day: 'numeric', month: 'short', year: 'numeric' });
+
+    return '<div class="card" style="border-left: 4px solid ' + borderColor + ';">'
+      + badge
+      + '<b>' + dateStr + '</b>'
+      + '<p class="small" style="margin:4px 0 0">' + HDYC.esc(x.title) + '</p>'
+      + '</div>';
+  }).join("");
+}
+
+// Call the function on load
+loadPrepMeetings();
 </script>
 </body>
 </html>

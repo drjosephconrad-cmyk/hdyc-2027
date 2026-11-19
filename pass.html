@@ -55,6 +55,10 @@
   var ref = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
   var phone = ""; try { phone = sessionStorage.getItem("hdyc_phone") || ""; } catch (x) {}
   var PROG_DATA = [];
+  var currentParticipant = null;
+
+  // VAPID PUBLIC KEY
+  var VAPID_PUBLIC_KEY = "BNe1zzXVcPQpt8wt-i3xHJsgb7rYDKTO7U1AV-jAlzd8hUQ9zfrbB3vxaA9xX3Cc6jBhFzk8v61w6t7fDn_cw3A";
 
   function msg(t, type) { $("msg").innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; }
   function n(v) { return Number(v || 0).toLocaleString("en-UG"); }
@@ -72,9 +76,47 @@
     var r = await sb.rpc("get_portal", { p_reg: ref, p_phone: phone });
     if (r.error) { msg(r.error.message); showLookup(); return; }
     if (!r.data) { msg("We could not find that registration. Check details."); showLookup(); return; }
+    currentParticipant = r.data;
     var p = await sb.from("programme_items").select("*").order("day_no").order("sort");
     PROG_DATA = p.data || [];
     render(r.data);
+  }
+
+  // PUSH NOTIFICATION SUBSCRIPTION LOGIC
+  async function subscribeToPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return alert("Push notifications are not supported on this browser.");
+    
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') return alert("Permission denied. Please allow notifications in your browser settings.");
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+
+      // Get participant ID to link the subscription
+      var pQuery = await HDYC.sb.from("participants").select("id").eq("reg_number", currentParticipant.reg_number).single();
+      
+      await HDYC.sb.from('push_subscriptions').insert({
+        participant_id: pQuery.data?.id,
+        subscription: subscription.toJSON()
+      });
+      
+      HDYC.toast("Notifications enabled successfully!", "ok");
+      document.getElementById("push-btn").textContent = "✅ Notifications Enabled";
+      document.getElementById("push-btn").disabled = true;
+    } catch (e) {
+      alert("Error enabling notifications: " + e.message);
+    }
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    return Uint8Array.from([...rawData].map(char => char.charCodeAt(0)));
   }
 
   async function render(d) {
@@ -111,7 +153,18 @@
       + '<div class="back"><div class="prog-back"><h3 style="text-align:center; margin-top:0; color:#0b1f3a; border-bottom:2px solid #0b1f3a; padding-bottom:4px;">PROGRAMME</h3>' + progHtml + '</div></div>'
       + '</div></div>'
 
-      + '<div class="btn-row noprint" style="margin-top:14px"><button class="btn btn-navy" id="flip-btn">🔄 Flip Card</button><button class="btn btn-gold" onclick="window.print()">🖨️ Print</button></div>'
+      + '<div class="btn-row noprint" style="margin-top:14px">'
+      + '<button class="btn btn-navy" id="flip-btn">🔄 Flip Card</button>'
+      + '<button class="btn btn-gold" onclick="window.print()">🖨️ Print</button>'
+      + '</div>'
+
+      // ENABLE NOTIFICATIONS BUTTON
+      + '<div class="card noprint" style="margin-top:14px; text-align:center; background:#f0f9ff; border-color:#bae6fd;">'
+      + '<h3 style="color:#0369a1; margin-top:0">🔔 Stay Updated</h3>'
+      + '<p class="small muted" style="margin-bottom:12px">Enable push notifications to get alerts for meals, sessions, and emergency updates on your phone screen.</p>'
+      + '<button class="btn btn-navy btn-block" id="push-btn" onclick="subscribeToPush()">Enable Notifications</button>'
+      + '</div>'
+
       + (bal > 0 ? '<div class="alert err" style="margin-top:14px"><b>Payment Pending: UGX ' + n(bal) + '</b><br>Pay via Mobile Money, then submit the ID below.</div>' : '<div class="alert ok" style="margin-top:14px"><b>✅ Fully Paid.</b> Thank you!</div>')
       + (bal > 0 ? '<div class="card noprint" style="margin-top:14px"><h3>Pay via Mobile Money</h3>'
           + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><div><div class="small muted">Airtel</div><b>0700 990 520</b></div><button class="btn btn-navy" type="button" data-copy="0700990520" style="padding:6px 12px">Copy</button></div>'
@@ -129,6 +182,7 @@
     drawQR($("qr"), qrText(d), 140, 1);
     $("flip-btn").onclick = function() { $("flip-card").classList.toggle("flipped"); };
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };
+    
     if ($("c-go")) $("c-go").onclick = async function () {
       var txn = $("c-t").value.trim();
       if (txn.length < 6) return msg("Please enter the full transaction ID.");

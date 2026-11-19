@@ -72,7 +72,7 @@
   });
 
   if (!r.data) { 
-    alert("We could not find your registration in the system. Please sign out and sign back in to your Portal.");
+    alert("We could not find your registration. Please sign in to your Portal and open the game from there.");
     location.href = "/signin.html"; 
     return; 
   }
@@ -105,6 +105,7 @@
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
     
+    // Fetch question (cyclical based on level mod 10 for now)
     var qQuery = await HDYC.sb.from("trivia_questions").select("*").eq("level", (prog.current_level % 10) + 1).limit(1).single();
     if (!qQuery.data) { $("q-text").textContent = "No questions available for this level yet."; return; }
     
@@ -115,6 +116,7 @@
       return '<button class="option" onclick="checkAnswer(' + i + ', ' + q.correct_index + ')">' + HDYC.esc(opt) + '</button>';
     }).join("");
 
+    // Lifeline Logic
     if (prog.lifelines_50_50 > 0) {
       $("lifeline-btn").classList.remove("hidden");
       $("lifeline-btn").textContent = "💡 Use 50:50 (" + prog.lifelines_50_50 + " left)";
@@ -124,6 +126,7 @@
         var buttons = $("options-box").querySelectorAll("button");
         var wrongIndices = [];
         buttons.forEach(function(b, i) { if (i !== q.correct_index) wrongIndices.push(i); });
+        // Disable 2 random wrong answers
         wrongIndices.sort(() => 0.5 - Math.random()).slice(0, 2).forEach(function(i) {
           buttons[i].classList.add("disabled");
         });
@@ -150,7 +153,7 @@
       buttons[index].classList.add("wrong");
       buttons[correctIndex].classList.add("correct");
       $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Not quite. The correct answer is highlighted.</span>';
-      prog.current_level += 1;
+      prog.current_level += 1; // Still advance level
     }
 
     await HDYC.sb.from("trivia_progress").update({

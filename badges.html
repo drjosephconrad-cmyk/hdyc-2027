@@ -13,6 +13,7 @@
 #sheet{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
 .pb{padding:4mm;border:1px dashed #999;background:#fff;text-align:center;font-family:Arial;page-break-after:always;width:70mm}
 .pb h3{margin:0;font-size:14pt}
+.pb .role{font-size:10pt;font-weight:bold;text-transform:uppercase;color:#c0392b;margin-bottom:4px}
 .pb b{font-size:12pt}
 @media print{.hd,.ft,.noprint{display:none!important}.pb{border:0}}
 </style>
@@ -60,9 +61,16 @@ function render(){
     return '<div class="mrow"><div><b>'+HDYC.esc(d.full_name)+'</b> <span class="small muted">'+HDYC.esc(d.reg_number)+'</span></div><button class="sbtn" data-rm="'+i+'">✕</button></div>';
   }).join("") || '<p class="small muted">Empty.</p>';
   $("list").querySelectorAll("[data-rm]").forEach(function(b){ b.onclick = function(){ LIST.splice(+b.dataset.rm, 1); render(); }; });
+  
   $("sheet").innerHTML = LIST.map(function(d){
     if (!d.qr_token) return '<div class="pb"><h3>No QR</h3><b>'+HDYC.esc(d.full_name)+'</b></div>';
-    return '<div class="pb"><h3>HDYC 2027</h3><img src="'+qrURL(d.qr_token)+'" style="width:55mm;height:55mm"><br><b>'+HDYC.esc(d.full_name)+'</b><br><span>'+HDYC.esc(d.reg_number)+'</span><br><small>'+HDYC.esc(d.parish||"")+'</small></div>';
+    return '<div class="pb">'
+      + '<h3>HDYC 2027</h3>'
+      + '<div class="role">' + HDYC.esc(d.role || 'Participant') + '</div>'
+      + '<img src="'+qrURL(d.qr_token)+'" style="width:55mm;height:55mm">'
+      + '<br><b>'+HDYC.esc(d.full_name)+'</b>'
+      + '<br><span>'+HDYC.esc(d.reg_number)+'</span>'
+      + '<br><small>'+HDYC.esc(d.parish||"")+'</small></div>';
   }).join("");
 }
 

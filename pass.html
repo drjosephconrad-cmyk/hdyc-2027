@@ -75,7 +75,6 @@
     if (r.error) { msg(r.error.message); showLookup(); return; }
     if (!r.data) { msg("We could not find that registration. Check details."); showLookup(); return; }
     
-    // Fetch ID for features
     var idQuery = await sb.rpc('get_participant_id', { p_reg: ref, p_phone: phone });
     PID = idQuery.data;
 
@@ -123,7 +122,6 @@
     $("portal").classList.remove("hidden");
     $("f-l").classList.add("hidden");
 
-    // MY GROUP LOGIC (Feature D)
     var groupHtml = "";
     if (d.group_members && d.group_members.length > 0) {
       var gp = d.group_members.filter(function(x){ return x.payment_status === "Paid"; }).length;
@@ -153,8 +151,9 @@
       + '</div></div>'
 
       + '<div class="btn-row noprint" style="margin-top:14px">'
-      + '<button class="btn btn-navy" id="flip-btn">🔄 Flip Card</button>'
+      + '<button class="btn btn-navy" id="flip-btn">🔄 Flip</button>'
       + '<button class="btn btn-gold" onclick="window.print()">🖨️ Print</button>'
+      + '<button class="btn btn-ghost dark" id="share-btn">📣 Share</button>' // NEW SHARE BUTTON
       + '</div>'
 
       + groupHtml
@@ -165,7 +164,6 @@
       + '<button class="btn btn-navy btn-block" id="push-btn" onclick="subscribeToPush()">Enable Notifications</button>'
       + '</div>'
 
-      // SUPPORT & SOCIAL UPLOAD (Features A & C)
       + '<div class="card noprint" style="margin-top:14px">'
       + '<h3>🆘 Need Help or Share a Photo?</h3>'
       + '<div style="display:flex; gap:10px; margin-top:10px">'
@@ -173,7 +171,6 @@
       + '<button class="btn btn-ghost dark" onclick="document.getElementById(\'social-box\').classList.remove(\'hidden\')" style="flex:1; padding:8px">Upload Photo</button>'
       + '</div>'
       
-      // SUPPORT BOX
       + '<div id="support-box" class="hidden" style="margin-top:14px; border-top:1px solid #eee; padding-top:14px">'
       + '<h4>Submit a Support Ticket</h4>'
       + '<div class="field"><input id="s-sub" placeholder="Subject (e.g. Payment not showing)"></div>'
@@ -181,7 +178,6 @@
       + '<button class="btn btn-gold btn-block" id="s-go" onclick="submitTicket()">Send to Secretariat</button>'
       + '</div>'
       
-      // SOCIAL UPLOAD BOX
       + '<div id="social-box" class="hidden" style="margin-top:14px; border-top:1px solid #eee; padding-top:14px">'
       + '<h4>Upload to Social Wall</h4>'
       + '<div class="field"><input type="file" id="soc-file" accept="image/*" style="font-size:0.8rem"></div>'
@@ -201,40 +197,49 @@
       + '<div class="btn-row noprint" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
 
     drawQR($("qr"), qrText(d), 140, 1);
+    
     $("flip-btn").onclick = function() { $("flip-card").classList.toggle("flipped"); };
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };
+    
+    // --- SHARE BUTTON LOGIC ---
+    $("share-btn").onclick = function() {
+      var shareText = "I'm officially registered for the Hoima Diocesan Youth Conference 2027! Join me at Mpasaana Parish from 5th-9th Jan 2027. Register here: " + location.origin + "/register.html";
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'DYC 2027',
+          text: shareText,
+          url: location.origin
+        }).catch(console.error);
+      } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), '_blank');
+      }
+    };
   }
 
-  // --- FEATURE A: SUBMIT SUPPORT TICKET ---
   window.submitTicket = async function() {
     var sub = $("s-sub").value.trim(), msg = $("s-msg").value.trim();
     if (!sub || !msg) return HDYC.toast("Please fill in both fields", "err");
     var btn = $("s-go"); btn.disabled = true; btn.textContent = "Sending...";
-    
     var r = await HDYC.sb.from("support_tickets").insert({ participant_id: PID, subject: sub, message: msg });
     btn.disabled = false; btn.textContent = "Send to Secretariat";
-    
     if (r.error) return HDYC.toast(r.error.message, "err");
     $("support-box").classList.add("hidden");
     $("s-sub").value = ""; $("s-msg").value = "";
     HDYC.toast("Ticket sent! The team will reply soon.", "ok");
   };
 
-  // --- FEATURE C: UPLOAD SOCIAL PHOTO ---
   window.uploadSocial = async function() {
     var file = $("soc-file").files[0], cap = $("soc-cap").value.trim();
     if (!file) return HDYC.toast("Please select a photo", "err");
     var btn = $("soc-go"); btn.disabled = true; btn.textContent = "Uploading...";
-    
     try {
       var ext = file.name.split('.').pop();
       var fileName = 'social_' + PID + '_' + Date.now() + '.' + ext;
-      var up = await HDYC.sb.storage.from('scavenger_photos').upload(fileName, file); // Reusing the same bucket
+      var up = await HDYC.sb.storage.from('scavenger_photos').upload(fileName, file);
       if (up.error) throw up.error;
-      
       var url = HDYC.sb.storage.from('scavenger_photos').getPublicUrl(fileName).data.publicUrl;
       await HDYC.sb.from("social_photos").insert({ participant_id: PID, photo_url: url, caption: cap });
-      
       btn.disabled = false; btn.textContent = "Upload Photo";
       $("social-box").classList.add("hidden");
       $("soc-cap").value = "";

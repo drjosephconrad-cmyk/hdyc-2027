@@ -194,6 +194,16 @@ function iShow(){
       special_needs: nn(v("i-needs")), interests: nn(checked("i-int")),
       volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,
       prayer_request: nn(v("i-prayer")), heard_from: nn(v("i-heard")), payment_method: v("i-pay"), consent: true,
+      role: v("i-role") // <--- ADD THIS
+    }}); { p: {
+      full_name: v("i-name"), phone: v("i-phone"), gender: v("i-gender"), age: a,
+      email: nn(v("i-email")), occupation: v("i-occ"),
+      emergency_name: v("i-ename"), emergency_relation: v("i-erel"), emergency_phone: v("i-ephone"),
+      parish: v("i-parish"), accommodation: v("i-acc"), coming_with: v("i-with"),
+      is_youth_leader: v("i-yl") === "Yes", leader_name: nn(v("i-lname")), leader_contact: nn(v("i-lphone")),
+      special_needs: nn(v("i-needs")), interests: nn(checked("i-int")),
+      volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,
+      prayer_request: nn(v("i-prayer")), heard_from: nn(v("i-heard")), payment_method: v("i-pay"), consent: true,
       role: v("i-role") // <--- ADD THIS LINE
     }});
 }

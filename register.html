@@ -31,6 +31,7 @@
 <div id="ind" class="card">
 <div class="stepper" id="i-stepper"><div>1. You</div><div>2. Contacts</div><div>3. Church</div><div>4. Extras</div><div>5. Confirm</div></div>
 
+<!-- STEP 1 -->
 <div class="st-i" data-s="1">
 <div class="field"><label>Full Name <span class="req">*</span></label><input id="i-name" placeholder="First and surname"></div>
 <div class="field"><label>Phone <span class="req">*</span></label><input id="i-phone" type="tel" placeholder="07XXXXXXXX"><div class="hint">Needed to open your portal</div></div>
@@ -38,6 +39,7 @@
 <div class="field"><label>Age <span class="req">*</span></label><input id="i-age" type="number" min="10" max="40"></div>
 </div>
 
+<!-- STEP 2 -->
 <div class="st-i hidden" data-s="2">
 <div class="field"><label>Email (optional)</label><input id="i-email" type="email"></div>
 <div class="field"><label>Occupation <span class="req">*</span></label><input id="i-occ" placeholder="Student, farmer…"></div>
@@ -46,8 +48,10 @@
 <div class="field"><label>Emergency Phone <span class="req">*</span></label><input id="i-ephone" type="tel"></div>
 </div>
 
+<!-- STEP 3 (CHURCH & ROLE) -->
 <div class="st-i hidden" data-s="3">
 <div class="field"><label>Parish <span class="req">*</span></label><select id="i-parish"><option value="">Loading…</option></select></div>
+
 <div class="field">
   <label>I am registering as <span class="req">*</span></label>
   <select id="i-role">
@@ -57,6 +61,7 @@
     <option value="Clergy">Clergy / Priest</option>
   </select>
 </div>
+
 <div class="field"><label>Accommodation <span class="req">*</span></label><select id="i-acc"><option value="">Select</option><option>Sleep at the venue</option><option>Commute from home</option><option>Not sure yet</option></select></div>
 <div class="field"><label>Coming with <span class="req">*</span></label><select id="i-with"><option value="">Select</option><option>Alone</option><option>With my parish</option><option>Not sure</option></select></div>
 <div class="field"><label>Are you a youth leader?</label><select id="i-yl"><option>No</option><option>Yes</option></select></div>
@@ -65,6 +70,7 @@
 <div class="field"><label>Special Needs (optional)</label><textarea id="i-needs" rows="2"></textarea></div>
 </div>
 
+<!-- STEP 4 (EXTRAS) -->
 <div class="st-i hidden" data-s="4">
 <label style="font-weight:600">What are you looking forward to? (optional)</label><div class="cbg" id="i-int"></div>
 <div class="field"><label>Would you like to volunteer?</label><select id="i-vol"><option>No</option><option>Yes</option></select></div>
@@ -73,6 +79,7 @@
 <div class="field"><label>How did you hear about us? (optional)</label><select id="i-heard"><option value="">Select…</option><option>Church announcement</option><option>Youth group / parish</option><option>WhatsApp / social media</option><option>Friend / family</option><option>Radio</option><option>School</option><option>Other</option></select></div>
 </div>
 
+<!-- STEP 5 (CONFIRM) -->
 <div class="st-i hidden" data-s="5">
 <div class="field"><label>How will you pay? <span class="req">*</span></label><select id="i-pay"><option value="">Select</option><option>Through my parish</option><option>At the conference</option></select></div>
 <h3>Review</h3>
@@ -185,36 +192,29 @@ function iShow(){
   $("i-next").textContent = iStep === 5 ? "Submit Registration" : "Next";
   if (iStep === 5) iSummary();
   window.scrollTo({top:0,behavior:"smooth"});
-      var r = await HDYC.sb.rpc("register_individual", { p: {
-      full_name: v("i-name"), phone: v("i-phone"), gender: v("i-gender"), age: a,
-      email: nn(v("i-email")), occupation: v("i-occ"),
-      emergency_name: v("i-ename"), emergency_relation: v("i-erel"), emergency_phone: v("i-ephone"),
-      parish: v("i-parish"), accommodation: v("i-acc"), coming_with: v("i-with"),
-      is_youth_leader: v("i-yl") === "Yes", leader_name: nn(v("i-lname")), leader_contact: nn(v("i-lphone")),
-      special_needs: nn(v("i-needs")), interests: nn(checked("i-int")),
-      volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,
-      prayer_request: nn(v("i-prayer")), heard_from: nn(v("i-heard")), payment_method: v("i-pay"), consent: true,
-      role: v("i-role") // <--- ADD THIS
-    }}); { p: {
-      full_name: v("i-name"), phone: v("i-phone"), gender: v("i-gender"), age: a,
-      email: nn(v("i-email")), occupation: v("i-occ"),
-      emergency_name: v("i-ename"), emergency_relation: v("i-erel"), emergency_phone: v("i-ephone"),
-      parish: v("i-parish"), accommodation: v("i-acc"), coming_with: v("i-with"),
-      is_youth_leader: v("i-yl") === "Yes", leader_name: nn(v("i-lname")), leader_contact: nn(v("i-lphone")),
-      special_needs: nn(v("i-needs")), interests: nn(checked("i-int")),
-      volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,
-      prayer_request: nn(v("i-prayer")), heard_from: nn(v("i-heard")), payment_method: v("i-pay"), consent: true,
-      role: v("i-role") // <--- ADD THIS LINE
-    }});
 }
+
 function iSummary(){
-  var rows = [["Name",v("i-name")],["Phone",v("i-phone")],["Gender / Age",v("i-gender")+", "+v("i-age")],["Occupation",v("i-occ")],["Emergency",v("i-ename")+" ("+v("i-erel")+") "+v("i-ephone")],["Parish",v("i-parish")],["Accommodation",v("i-acc")],["Fee",HDYC.fmtUGX(FEE)]];
+  var rows = [
+    ["Name",v("i-name")],
+    ["Phone",v("i-phone")],
+    ["Gender / Age",v("i-gender")+", "+v("i-age")],
+    ["Role",v("i-role")],
+    ["Occupation",v("i-occ")],
+    ["Emergency",v("i-ename")+" ("+v("i-erel")+") "+v("i-ephone")],
+    ["Parish",v("i-parish")],
+    ["Accommodation",v("i-acc")],
+    ["Fee",HDYC.fmtUGX(FEE)]
+  ];
   $("i-sum").innerHTML = rows.map(function(r){ return "<dt>" + r[0] + "</dt><dd>" + HDYC.esc(r[1]) + "</dd>"; }).join("");
 }
+
 $("i-back").onclick = function(){ msg(""); iStep--; iShow(); };
+
 $("i-next").onclick = async function(){
   msg("");
   var a = parseInt(v("i-age"), 10);
+  
   if (iStep === 1) {
     if (v("i-name").split(/\s+/).length < 2) return msg("Enter your full name.");
     if (!goodPhone(v("i-phone"))) return msg("Valid phone number required.");
@@ -229,29 +229,56 @@ $("i-next").onclick = async function(){
   }
   if (iStep === 3) {
     if (!v("i-parish")) return msg("Choose parish.");
+    if (!v("i-role")) return msg("Choose your role.");
     if (!v("i-acc")) return msg("Choose accommodation.");
     if (!v("i-with")) return msg("Choose coming with.");
   }
+  
   if (iStep < 5) { iStep++; return iShow(); }
+  
   if (!v("i-pay")) return msg("Choose payment method.");
   if (!$("i-consent").checked) return msg("Accept the privacy policy.");
   if (!HDYC.sb) return msg("Not connected to database.");
+  
   var btn = this; btn.disabled = true; btn.textContent = "Submitting…";
+  
   try {
     var r = await HDYC.sb.rpc("register_individual", { p: {
-      full_name: v("i-name"), phone: v("i-phone"), gender: v("i-gender"), age: a,
-      email: nn(v("i-email")), occupation: v("i-occ"),
-      emergency_name: v("i-ename"), emergency_relation: v("i-erel"), emergency_phone: v("i-ephone"),
-      parish: v("i-parish"), accommodation: v("i-acc"), coming_with: v("i-with"),
-      is_youth_leader: v("i-yl") === "Yes", leader_name: nn(v("i-lname")), leader_contact: nn(v("i-lphone")),
-      special_needs: nn(v("i-needs")), interests: nn(checked("i-int")),
-      volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,
-      prayer_request: nn(v("i-prayer")), heard_from: nn(v("i-heard")), payment_method: v("i-pay"), consent: true
+      full_name: v("i-name"), 
+      phone: v("i-phone"), 
+      gender: v("i-gender"), 
+      age: a,
+      email: nn(v("i-email")), 
+      occupation: v("i-occ"),
+      emergency_name: v("i-ename"), 
+      emergency_relation: v("i-erel"), 
+      emergency_phone: v("i-ephone"),
+      parish: v("i-parish"), 
+      accommodation: v("i-acc"), 
+      coming_with: v("i-with"),
+      is_youth_leader: v("i-yl") === "Yes", 
+      leader_name: nn(v("i-lname")), 
+      leader_contact: nn(v("i-lphone")),
+      special_needs: nn(v("i-needs")), 
+      interests: nn(checked("i-int")),
+      volunteer_interest: v("i-vol") === "Yes" ? "Yes" : null, 
+      volunteer_areas: v("i-vol") === "Yes" ? nn(checked("i-areas")) : null,
+      prayer_request: nn(v("i-prayer")), 
+      heard_from: nn(v("i-heard")), 
+      payment_method: v("i-pay"), 
+      consent: true,
+      role: v("i-role") // <--- CRUCIAL ADDITION
     }});
+    
     if (r.error) throw r.error;
+    
     try { sessionStorage.setItem("hdyc_phone", v("i-phone")); } catch(x){}
-    $("ind").classList.add("hidden"); $("tabs").classList.add("hidden");
-    var box = $("ind-done"); box.classList.remove("hidden");
+    
+    $("ind").classList.add("hidden"); 
+    $("tabs").classList.add("hidden");
+    
+    var box = $("ind-done"); 
+    box.classList.remove("hidden");
     box.innerHTML = '<h2 class="center">✅ Registration Complete!</h2><p class="center">Registration number:</p>'
       + '<div class="refbox">' + HDYC.esc(r.data.reg_number) + '</div>'
       + '<p class="center" style="margin-top:14px">Fee: <b>' + HDYC.fmtUGX(r.data.fee) + '</b></p>'
@@ -259,14 +286,20 @@ $("i-next").onclick = async function(){
       + '<div class="btn-row"><a class="btn btn-gold" href="/pass.html?ref=' + encodeURIComponent(r.data.reg_number) + '">Open My Portal</a></div>'
       + '<p class="center small muted" style="margin-top:14px">📸 Screenshot this page as backup.</p>';
     window.scrollTo({top:0,behavior:"smooth"});
-  } catch(e) { msg(e.message || "Registration failed."); }
-  btn.disabled = false; btn.textContent = "Submit Registration";
+    
+  } catch(e) { 
+    msg(e.message || "Registration failed."); 
+  }
+  
+  btn.disabled = false; 
+  btn.textContent = "Submit Registration";
 };
 iShow();
 
 // GROUP
 var gStep = 1;
 $("g-lead").onchange = function(){ $("g-lg-box").classList.toggle("hidden", !this.checked); };
+
 function gShow(){
   document.querySelectorAll(".st-g").forEach(function(e){ e.classList.toggle("hidden", +e.dataset.s !== gStep); });
   document.querySelectorAll("#g-stepper div").forEach(function(e,i){ e.className = i+1 === gStep ? "on" : (i+1 < gStep ? "done" : ""); });
@@ -275,6 +308,7 @@ function gShow(){
   if (gStep === 3) gReview();
   window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function renderMembers(){
   $("m-count").textContent = members.length;
   $("m-list").innerHTML = members.map(function(m, i){
@@ -284,6 +318,7 @@ function renderMembers(){
     b.onclick = function(){ members.splice(+b.dataset.i, 1); renderMembers(); };
   });
 }
+
 $("m-add").onclick = function(){
   msg("");
   var a = parseInt(v("m-age"), 10);
@@ -295,12 +330,15 @@ $("m-add").onclick = function(){
   ["m-name","m-age","m-phone"].forEach(function(id){ $(id).value = ""; });
   renderMembers(); HDYC.toast("Member added", "ok");
 };
+
 function gReview(){
   var lead = $("g-lead").checked;
   $("g-review").innerHTML = '<h3>Review</h3><p class="small"><b>' + HDYC.esc(v("g-name")) + "</b> · " + HDYC.esc(v("g-parish")) + "</p>"
     + '<p class="small">Total: <b>' + (members.length + (lead ? 1 : 0)) + "</b> people · <b>" + HDYC.fmtUGX((members.length + (lead ? 1 : 0)) * FEE) + "</b></p>";
 }
+
 $("g-back").onclick = function(){ msg(""); gStep--; gShow(); };
+
 $("g-next").onclick = async function(){
   msg("");
   if (gStep === 1) {
@@ -318,13 +356,16 @@ $("g-next").onclick = async function(){
   if (!v("g-u18")) return msg("Under 18 status required.");
   if (!$("g-consent").checked) return msg("Accept privacy policy.");
   if (!HDYC.sb) return msg("Not connected.");
+  
   var btn = this; btn.disabled = true; btn.textContent = "Submitting…";
+  
   try {
     var r = await HDYC.sb.rpc("register_group", {
       g: { name: v("g-name"), parish: v("g-parish"), leader_name: v("g-lname"), leader_role: v("g-role"), leader_phone: v("g-lphone"), leader_attending: $("g-lead").checked, leader_gender: $("g-lead").checked ? v("g-lgender") : null, needs_accommodation: v("g-acc"), has_under_18: v("g-u18"), special_requirements: nn(v("g-needs")), payment_method: v("g-pay") },
       members: members
     });
     if (r.error) throw r.error;
+    
     $("grp").classList.add("hidden"); $("tabs").classList.add("hidden");
     var box = $("grp-done"); box.classList.remove("hidden");
     box.innerHTML = '<h2 class="center">✅ Group Registered!</h2><p class="center">Group reference:</p>'
@@ -335,8 +376,13 @@ $("g-next").onclick = async function(){
       + '</table></div>'
       + '<div class="btn-row" style="margin-top:16px"><button class="btn btn-gold" onclick="window.print()">Print List</button></div>';
     window.scrollTo({top:0,behavior:"smooth"});
-  } catch(e) { msg(e.message || "Failed."); }
-  btn.disabled = false; btn.textContent = "Submit Group";
+    
+  } catch(e) { 
+    msg(e.message || "Failed."); 
+  }
+  
+  btn.disabled = false; 
+  btn.textContent = "Submit Group";
 };
 gShow();
 })();

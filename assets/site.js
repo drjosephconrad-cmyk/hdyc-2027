@@ -159,14 +159,36 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
     }
     tick(); setInterval(tick, 1000);
   };
-  HDYC.getSettings = (function () {
+    HDYC.getSettings = (function () {
     var p = null;
     return function () {
       if (p) return p;
       p = (async function () {
-        var D = { theme: "Take Courage, I Have Overcome the World", bible_verse: "John 16:33", start_date: "2027-01-05", end_date: "2027-01-09", venue: "Mpasaana Parish", vicariate: "Kibaale Vicariate", fee: 10000 };
+        var D = { 
+          theme: "Take Courage, I Have Overcome the World", 
+          bible_verse: "John 16:33", 
+          start_date: "2027-01-05", 
+          end_date: "2027-01-09", 
+          venue: "Mpasaana Parish", 
+          vicariate: "Kibaale Vicariate", 
+          fee: 10000 
+        };
         if (!HDYC.sb) return D;
-        try { var r = await HDYC.sb.from("event_settings").select("*").eq("id", 1).single(); return r.data ? Object.assign({}, D, r.data) : D; } catch (e) { return D; }
+        try { 
+          var r = await HDYC.sb.from("event_settings").select("*").eq("id", 1).single(); 
+          if (!r.data) return D;
+          
+          // Filter out any null values so they don't overwrite the defaults
+          var cleanData = {};
+          for (var key in r.data) {
+            if (r.data[key] !== null && r.data[key] !== "") {
+              cleanData[key] = r.data[key];
+            }
+          }
+          return Object.assign({}, D, cleanData); 
+        } catch (e) { 
+          return D; 
+        }
       })();
       return p;
     };

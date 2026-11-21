@@ -115,10 +115,11 @@
       document.getElementById("prog-label").textContent = pct + "% to 4,000";
       document.getElementById("prog-sub").textContent = reg.toLocaleString() + " of 4,000 target";
     }
-  });
-
-  HDYC.sb.from("parish_leaderboard").select("*").limit(10).then(function(r){
-    if (!r.data) return;
+    HDYC.sb.rpc("get_public_leaderboard").then(function(r){
+    if (r.error || !r.data) {
+      document.getElementById("leaderboard-body").innerHTML = '<tr><td colspan="4" class="muted">No registrations yet.</td></tr>';
+      return;
+    }
     var medals = ["🥇", "🥈", "🥉"];
     document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
       return "<tr><td><b>" + (medals[i] || (i+1)) + "</b></td><td><b>" + HDYC.esc(x.parish) + "</b></td><td>" + HDYC.esc(x.vicariate) + "</td><td><b>" + x.registered + "</b> youth</td></tr>";

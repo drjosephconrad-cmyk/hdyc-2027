@@ -14,11 +14,7 @@
 .kpi b{display:block;font-size:1.9rem;color:var(--navy)}.kpi span{font-size:.8rem;color:var(--muted)}
 .prog{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0}
 .prog>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width 1s}
-  @keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.5; }
-  100% { opacity: 1; }
-  }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 </style>
 </head>
 <body data-page="home">
@@ -58,6 +54,7 @@
     <span class="small muted" id="prog-sub">of 4,000 target</span>
   </div>
 </div></section>
+
 <!-- ROAD TO DYC PREPARATORY MEETINGS -->
 <section class="section"><div class="container">
   <h2 class="center">🚌 Road to DYC 2027</h2>
@@ -66,8 +63,8 @@
     <p class="center muted">Loading timeline...</p>
   </div>
 </div></section>
-  </div>
-</div></section>
+
+<!-- PARISH LEADERBOARD -->
 <section class="section alt"><div class="container">
   <h2 class="center">🏆 Parish Leaderboard</h2>
   <p class="center muted">Which parish is leading the way to Mpasaana?</p>
@@ -81,6 +78,7 @@
   </div>
 </div></section>
 
+<!-- LATEST ANNOUNCEMENTS -->
 <section class="section"><div class="container center">
   <h2>📢 Latest Announcements</h2>
   <div id="announcements" style="max-width:640px;margin:14px auto">
@@ -88,6 +86,7 @@
   </div>
 </div></section>
 
+<!-- STAY CONNECTED -->
 <section class="section alt"><div class="container center">
   <h2>Stay Connected</h2>
   <p class="muted">Join our WhatsApp group for real-time updates.</p>
@@ -99,33 +98,92 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
-(function(){
+(async function(){
+  // 1. Initialize basic features
   HDYC.countdown(document.getElementById("countdown"));
   document.getElementById("wa").href = HDYC.whatsapp;
 
-  if (!HDYC.sb) { document.getElementById("ticker").textContent = "Welcome to DYC 2027!"; return; }
+  if (!HDYC.sb) { 
+    document.getElementById("ticker").textContent = "Welcome to DYC 2027!"; 
+    return; 
+  }
 
-  HDYC.sb.rpc("conference_stats").then(function(r){
-    if (r.data) {
-      var reg = Number(r.data.registrations || 0);
-      document.getElementById("k-reg").textContent = reg.toLocaleString();
-      document.getElementById("k-par").textContent = Number(r.data.parishes_registered || 0).toLocaleString();
-      var pct = Math.min(100, Math.round(reg / 4000 * 100));
-      document.getElementById("prog-bar").style.width = pct + "%";
-      document.getElementById("prog-label").textContent = pct + "% to 4,000";
-      document.getElementById("prog-sub").textContent = reg.toLocaleString() + " of 4,000 target";
-    }
-    HDYC.sb.rpc("get_public_leaderboard").then(function(r){
-    if (r.error || !r.data) {
-      document.getElementById("leaderboard-body").innerHTML = '<tr><td colspan="4" class="muted">No registrations yet.</td></tr>';
+  // 2. Load Conference Stats (KPIs)
+  var stats = await HDYC.sb.rpc("conference_stats");
+  if (stats.data) {
+    var reg = Number(stats.data.registrations || 0);
+    document.getElementById("k-reg").textContent = reg.toLocaleString();
+    document.getElementById("k-par").textContent = Number(stats.data.parishes_registered || 0).toLocaleString();
+    var pct = Math.min(100, Math.round(reg / 4000 * 100));
+    document.getElementById("prog-bar").style.width = pct + "%";
+    document.getElementById("prog-label").textContent = pct + "% to 4,000";
+    document.getElementById("prog-sub").textContent = reg.toLocaleString() + " of 4,000 target";
+  }
+
+  // 3. Load Leaderboard
+  async function loadLeaderboard() {
+    var r = await HDYC.sb.rpc("get_public_leaderboard");
+    var el = document.getElementById("leaderboard-body");
+    if (r.error || !r.data || r.data.length === 0) {
+      el.innerHTML = '<tr><td colspan="4" class="center muted">No registrations yet.</td></tr>';
       return;
     }
     var medals = ["🥇", "🥈", "🥉"];
-    document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
+    el.innerHTML = r.data.map(function(x, i){
       return "<tr><td><b>" + (medals[i] || (i+1)) + "</b></td><td><b>" + HDYC.esc(x.parish) + "</b></td><td>" + HDYC.esc(x.vicariate) + "</td><td><b>" + x.registered + "</b> youth</td></tr>";
     }).join("");
-  });
+  }
+  loadLeaderboard();
 
+  // 3b. Real-time Leaderboard updates
+  HDYC.sb.channel('leaderboard-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'participants' }, function() {
+      loadLeaderboard();
+    }).subscribe();
+
+  // 4. Load Prep Meetings Timeline
+  async function loadPrepMeetings() {
+    var r = await HDYC.sb.from("prep_meetings").select("*").order("meeting_date", { ascending: true });
+    var el = document.getElementById("prep-meetings-list");
+    if (r.error || !r.data) {
+      el.innerHTML = '<p class="center muted">Could not load timeline.</p>';
+      return;
+    }
+    
+    var today = new Date();
+    today.setHours(0,0,0,0);
+
+    el.innerHTML = r.data.map(function(x){
+      var d = new Date(x.meeting_date + "T00:00:00");
+      var isPast = d < today;
+      var isToday = d.getTime() === today.getTime();
+      
+      var badge = "";
+      var borderColor = "";
+      
+      if (isPast) {
+        badge = '<span class="badge ok" style="margin-bottom:8px;">Completed ✅</span>';
+        borderColor = 'var(--ok)';
+      } else if (isToday) {
+        badge = '<span class="badge bad" style="margin-bottom:8px; animation: pulse 1.5s infinite;">HAPPENING TODAY 🔴</span>';
+        borderColor = 'var(--bad)';
+      } else {
+        badge = '<span class="badge warn" style="margin-bottom:8px;">Upcoming ⏳</span>';
+        borderColor = 'var(--gold)';
+      }
+
+      var dateStr = d.toLocaleDateString("en-GB", { day: 'numeric', month: 'short', year: 'numeric' });
+
+      return '<div class="card" style="border-left: 4px solid ' + borderColor + ';">'
+        + badge
+        + '<b>' + dateStr + '</b>'
+        + '<p class="small" style="margin:4px 0 0">' + HDYC.esc(x.title) + '</p>'
+        + '</div>';
+    }).join("");
+  }
+  loadPrepMeetings();
+
+  // 5. Load Announcements
   function loadAnnouncements() {
     HDYC.sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function(r){
       var el = document.getElementById("announcements");
@@ -133,12 +191,19 @@
         el.innerHTML = r.data.map(function(a){
           return '<div class="card" style="margin-bottom:10px;text-align:left"><b>' + HDYC.esc(a.title) + '</b><div class="small muted">' + HDYC.esc(new Date(a.created_at).toLocaleDateString("en-GB")) + '</div><p class="small" style="margin:6px 0 0">' + HDYC.esc(a.body || "") + "</p></div>";
         }).join("");
-      } else el.innerHTML = '<p class="muted small">No announcements yet.</p>';
+      } else {
+        el.innerHTML = '<p class="muted small">No announcements yet.</p>';
+      }
     });
   }
   loadAnnouncements();
-  HDYC.sb.channel("announcements-rt").on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, function(){ loadAnnouncements(); }).subscribe();
+  
+  // 5b. Real-time Announcements
+  HDYC.sb.channel("announcements-rt")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, function(){ loadAnnouncements(); })
+    .subscribe();
 
+  // 6. Live Ticker (Recent Registrations)
   HDYC.sb.from("participants").select("full_name,parish").order("created_at", { ascending: false }).limit(5).then(function(r){
     if (r.data && r.data.length) {
       var items = r.data.map(function(p){ return "👋 " + p.full_name.split(" ")[0] + " from " + (p.parish || "somewhere") + " just registered!"; });
@@ -147,67 +212,8 @@
       document.getElementById("ticker").textContent = "🎉 Welcome to DYC 2027 — Register today to secure your place!";
     }
   });
+
 })();
-  // Inside the (function(){ ... })() block at the bottom of index.html:
-
-async function loadLeaderboard() {
-  var r = await HDYC.sb.from("parish_leaderboard").select("*").limit(10);
-  if (!r.data) return;
-  var medals = ["🥇", "🥈", "🥉"];
-  document.getElementById("leaderboard-body").innerHTML = r.data.map(function(x, i){
-    return "<tr><td><b>" + (medals[i] || (i+1)) + "</b></td><td><b>" + HDYC.esc(x.parish) + "</b></td><td>" + HDYC.esc(x.vicariate) + "</td><td><b>" + x.registered + "</b> youth</td></tr>";
-  }).join("");
-}
-
-// 1. Load initially
-loadLeaderboard();
-
-// 2. Subscribe to changes in the 'participants' table
-HDYC.sb.channel('leaderboard-changes')
-  .on('postgres_changes', { event: '*', schema: 'public', table: 'participants' }, function() {
-    console.log("New registration detected, updating leaderboard...");
-    loadLeaderboard();
-  })
-  .subscribe();
-  // --- AUTO TIMELINE LOGIC ---
-async function loadPrepMeetings() {
-  var r = await HDYC.sb.from("prep_meetings").select("*").order("meeting_date", { ascending: true });
-  if (r.error || !r.data) return;
-  
-  var today = new Date();
-  today.setHours(0,0,0,0); // Normalize to midnight for accurate comparison
-
-  document.getElementById("prep-meetings-list").innerHTML = r.data.map(function(x){
-    var d = new Date(x.meeting_date + "T00:00:00");
-    var isPast = d < today;
-    var isToday = d.getTime() === today.getTime();
-    
-    var badge = "";
-    var borderColor = "";
-    
-    if (isPast) {
-      badge = '<span class="badge ok" style="margin-bottom:8px;">Completed ✅</span>';
-      borderColor = 'var(--ok)';
-    } else if (isToday) {
-      badge = '<span class="badge bad" style="margin-bottom:8px; animation: pulse 1.5s infinite;">HAPPENING TODAY 🔴</span>';
-      borderColor = 'var(--bad)';
-    } else {
-      badge = '<span class="badge warn" style="margin-bottom:8px;">Upcoming ⏳</span>';
-      borderColor = 'var(--gold)';
-    }
-
-    var dateStr = d.toLocaleDateString("en-GB", { day: 'numeric', month: 'short', year: 'numeric' });
-
-    return '<div class="card" style="border-left: 4px solid ' + borderColor + ';">'
-      + badge
-      + '<b>' + dateStr + '</b>'
-      + '<p class="small" style="margin:4px 0 0">' + HDYC.esc(x.title) + '</p>'
-      + '</div>';
-  }).join("");
-}
-
-// Call the function on load
-loadPrepMeetings();
 </script>
 </body>
 </html>

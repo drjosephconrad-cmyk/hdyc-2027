@@ -403,7 +403,10 @@ $("g-next").onclick = async function(){
   } catch(e) { 
     msg(e.message || "Failed."); 
   }
-  
+        + '<div class="btn-row" style="margin-top:16px">'
+      + '<button class="btn btn-gold" onclick="window.print()">Print List</button>'
+      + '<a class="btn btn-navy" href="/group-portal.html">Manage Group / Add More People</a>' // <--- ADD THIS
+      + '</div>';
   btn.disabled = false; 
   btn.textContent = "Submit Group";
 };

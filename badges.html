@@ -6,24 +6,48 @@
 <title>Badges · HDYC 2027</title>
 <meta name="robots" content="noindex">
 <style>
+<style>
 .mrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 .sbtn{padding:6px 12px;border:0;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;background:var(--navy);color:#fff}
 .sbtn.g{background:var(--gold);color:var(--navy)}
 .sbtn.dis{background:#ccc;cursor:not-allowed}
 #sheet{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
-.pb{padding:4mm;border:1px dashed #999;background:#fff;text-align:center;font-family:Arial;page-break-after:always;width:70mm}
-.pb h3{margin:0;font-size:14pt}
-.pb .role{font-size:10pt;font-weight:bold;text-transform:uppercase;color:#c0392b;margin-bottom:4px}
-.pb b{font-size:12pt}
-@media print{.hd,.ft,.noprint{display:none!important}.pb{border:0}}
-</style>
-</head>
-<body data-page="badges">
-<header id="site-header"></header>
-<main class="section"><div class="container" style="max-width:760px">
-<h1>Badges</h1>
-<div class="alert info noprint">⚠️ <b>Rule:</b> Badges can only be printed for participants who have fully paid.</div>
 
+/* --- THE NEW BADGE DESIGN --- */
+.pb {
+  width: 80mm;
+  padding: 5mm;
+  border: 1px dashed #999;
+  background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%);
+  text-align: center;
+  font-family: Arial, sans-serif;
+  page-break-after: always;
+  box-sizing: border-box;
+  color: #0b1f3a;
+}
+.pb-header { border-bottom: 2px solid #0b1f3a; padding-bottom: 3mm; margin-bottom: 3mm; }
+.pb-header h3 { margin: 0; font-size: 12pt; text-transform: uppercase; }
+.pb-header p { margin: 1mm 0 0 0; font-size: 7pt; color: #c0392b; font-weight: bold; letter-spacing: 1px; }
+.pb-theme { font-size: 7pt; font-style: italic; margin-bottom: 3mm; }
+.pb-name { font-size: 16pt; font-weight: 900; text-transform: uppercase; line-height: 1.1; margin-bottom: 2mm; word-break: break-word; }
+.pb-role { font-size: 8pt; font-weight: bold; color: #fff; padding: 1mm 4mm; border-radius: 10mm; display: inline-block; margin-bottom: 2mm; }
+.pb-parish { font-size: 10pt; font-weight: bold; margin-bottom: 3mm; }
+.pb-qr { background: #fff; padding: 2mm; border-radius: 3mm; display: inline-block; margin-bottom: 2mm; }
+.pb-footer { font-size: 7pt; font-weight: bold; color: #555; margin-top: 2mm; }
+
+/* Role Colors */
+.role-participant { background: #2563eb; }
+.role-leader { background: #ca8a04; }
+.role-organizer { background: #dc2626; }
+.role-clergy { background: #7c3aed; }
+
+@media print {
+  .hd,.ft,.noprint{display:none!important}
+  .pb{border:0}
+  /* FORCE BACKGROUND COLORS TO PRINT */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+</style>
 <div class="card noprint">
 <div class="field"><input id="q" placeholder="Search name or reg number"></div>
 <div id="res"></div>
@@ -64,13 +88,24 @@ function render(){
   
   $("sheet").innerHTML = LIST.map(function(d){
     if (!d.qr_token) return '<div class="pb"><h3>No QR</h3><b>'+HDYC.esc(d.full_name)+'</b></div>';
+    
+    // Determine Role Color
+    var role = d.role || "Participant";
+    var roleClass = "role-participant";
+    if (role.includes("Leader") || role.includes("Coordinator")) roleClass = "role-leader";
+    else if (role.includes("Organizing") || role.includes("Team")) roleClass = "role-organizer";
+    else if (role.includes("Clergy") || role.includes("Priest") || role.includes("Bishop")) roleClass = "role-clergy";
+
     return '<div class="pb">'
-      + '<h3>HDYC 2027</h3>'
-      + '<div class="role">' + HDYC.esc(d.role || 'Participant') + '</div>'
-      + '<img src="'+qrURL(d.qr_token)+'" style="width:55mm;height:55mm">'
-      + '<br><b>'+HDYC.esc(d.full_name)+'</b>'
-      + '<br><span>'+HDYC.esc(d.reg_number)+'</span>'
-      + '<br><small>'+HDYC.esc(d.parish||"")+'</small></div>';
+      + '<div class="pb-header"><h3>Hoima Catholic Diocese</h3><p>Diocesan Youth Conference 2027</p></div>'
+      + '<div class="pb-theme">"Take Courage, I Have Overcome the World" (Jn 16:33)</div>'
+      + '<div style="font-size:20pt; margin-bottom:1mm;">👤</div>'
+      + '<div class="pb-name">' + HDYC.esc(d.full_name) + '</div>'
+      + '<div class="pb-role ' + roleClass + '">' + HDYC.esc(role).toUpperCase() + '</div>'
+      + '<div class="pb-parish">' + HDYC.esc(d.parish||"") + '</div>'
+      + '<div class="pb-qr"><img src="'+qrURL(d.qr_token)+'" style="width:50mm;height:50mm;image-rendering:pixelated;"></div>'
+      + '<div class="pb-footer">' + HDYC.esc(d.reg_number) + '<br>5th - 9th Jan 2027<br>Mpasaana Parish, Kibaale</div>'
+      + '</div>';
   }).join("");
 }
 

@@ -23,7 +23,7 @@
 .back { transform: rotateY(180deg); overflow-y: auto; }
 
 /* ID Badge Design */
-.id-badge { background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%); border: 4px solid #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 20px 16px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+.id-badge { background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%); border: 4px solid #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 20px 16px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; height: 100%; box-sizing: border-box; }
 .id-header { border-bottom: 2px solid #0b1f3a; padding-bottom: 10px; margin-bottom: 10px; }
 .id-header h2 { color: #0b1f3a; margin: 0; font-size: 1rem; text-transform: uppercase; }
 .id-header p { color: #c0392b; margin: 4px 0 0 0; font-size: 0.7rem; font-weight: bold; letter-spacing: 1px; }
@@ -35,7 +35,7 @@
 .role-participant { background: #2563eb; } .role-leader { background: #ca8a04; } .role-organizer { background: #dc2626; } .role-clergy { background: #7c3aed; }
 
 /* Programme Back */
-.prog-back { background: #fff; border: 4px solid #0b1f3a; padding: 15px; height: 100%; border-radius: 16px; }
+.prog-back { background: #fff; border: 4px solid #0b1f3a; padding: 15px; height: 100%; border-radius: 16px; box-sizing: border-box; }
 .prog-item { border-bottom: 1px dashed #ccc; padding: 6px 0; font-size: 0.75rem; }
 .prog-item b { color: #0b1f3a; display: block; }
 
@@ -66,6 +66,9 @@
   <div id="portal" class="hidden"></div>
 </div></main>
 <footer id="site-footer"></footer>
+
+<!-- THIS HIDDEN DIV IS THE SECRET TO PERFECT DOWNLOADS -->
+<div id="hidden-download-container" style="position: absolute; left: -9999px; top: 0;"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -109,8 +112,7 @@
     render(r.data);
   }
 
-  async function render(d) {
-    var bal = Number(d.balance) || 0;
+  function buildCardHtml(d, isHidden) {
     var role = d.role || "Participant";
     var roleClass = "role-participant";
     if (role.includes("Leader") || role.includes("Coordinator")) roleClass = "role-leader";
@@ -118,7 +120,27 @@
     else if (role.includes("Clergy") || role.includes("Priest") || role.includes("Bishop")) roleClass = "role-clergy";
 
     var qrImgUrl = getQRImage(qrText(d), 200, 1);
+    var styleWidth = isHidden ? 'width: 340px; height: 520px; border-radius: 0;' : '';
 
+    return '<div class="id-badge" style="' + styleWidth + '">'
+      + '<div>'
+      + '<div class="id-header"><h2>Hoima Catholic Diocese</h2><p>Diocesan Youth Conference 2027</p></div>'
+      + '<div class="id-theme">"Take Courage, I Have Overcome the World" (Jn 16:33)</div>'
+      + '<div class="id-photo">👤</div>'
+      + '<div class="id-name">' + E(d.full_name) + '</div>'
+      + '<div class="id-role ' + roleClass + '">' + E(role).toUpperCase() + '</div>'
+      + '<div class="id-parish">' + E(d.parish) + '</div>'
+      + '</div>'
+      + '<div>'
+      + '<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block; box-shadow:0 2px 10px rgba(0,0,0,0.1);"><img src="' + qrImgUrl + '" style="width:130px;height:130px;display:block;"></div>'
+      + '<div style="margin-top:10px; font-size:0.7rem; color:#555; font-weight:bold;">' + E(d.reg_number) + '<br>5th - 9th January 2027<br>Mpasaana Parish, Kibaale</div>'
+      + '</div></div>';
+  }
+
+  async function render(d) {
+    var bal = Number(d.balance) || 0;
+    
+    // Programme
     var days = [1,2,3,4,5];
     var progHtml = days.map(function(day) {
       var items = PROG_DATA.filter(function(x){ return x.day_no === day; });
@@ -128,6 +150,9 @@
 
     var nextItem = PROG_DATA.length > 0 ? PROG_DATA[0] : null; 
     var nextHtml = nextItem ? `<b>${E(nextItem.title)}</b><br><span class="small muted">${E(nextItem.start_time)}</span>` : "Check programme";
+
+    // Build the hidden flat card for perfect downloading
+    $("hidden-download-container").innerHTML = buildCardHtml(d, true);
 
     $("portal").classList.remove("hidden");
     $("f-l").classList.add("hidden");
@@ -139,8 +164,6 @@
       + '</div>'
 
       + '<div class="portal-grid">'
-      
-      // LEFT COLUMN
       + '<div class="col-left">'
       + '<div class="card noprint" style="padding:20px; background: #fdfbfb; border: 1px solid #f0e6e6;">'
       + '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">'
@@ -151,17 +174,7 @@
       + '<div class="flipper" id="flip-card">'
       
       // FRONT
-      + '<div class="front" id="capture-front"><div class="id-badge"><div>'
-      + '<div class="id-header"><h2>Hoima Catholic Diocese</h2><p>Diocesan Youth Conference 2027</p></div>'
-      + '<div class="id-theme">"Take Courage, I Have Overcome the World" (Jn 16:33)</div>'
-      + '<div class="id-photo">👤</div>'
-      + '<div class="id-name">' + E(d.full_name) + '</div>'
-      + '<div class="id-role ' + roleClass + '">' + E(role).toUpperCase() + '</div>'
-      + '<div class="id-parish">' + E(d.parish) + '</div>'
-      + '</div><div>'
-      + '<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block; box-shadow:0 2px 10px rgba(0,0,0,0.1);"><img src="' + qrImgUrl + '" style="width:130px;height:130px;display:block;"></div>'
-      + '<div style="margin-top:10px; font-size:0.7rem; color:#555; font-weight:bold;">' + E(d.reg_number) + '<br>5th - 9th January 2027<br>Mpasaana Parish, Kibaale</div>'
-      + '</div></div></div>'
+      + '<div class="front">' + buildCardHtml(d, false) + '</div>'
 
       // BACK
       + '<div class="back"><div class="prog-back"><h3 style="text-align:center; margin-top:0; color:#0b1f3a; border-bottom:2px solid #0b1f3a; padding-bottom:4px;">PROGRAMME</h3>' + progHtml + '</div></div>'
@@ -172,19 +185,14 @@
       + '<div class="card" id="ann"><h3>From the Secretariat</h3><p class="muted small">Loading...</p></div>'
       + '</div>'
 
-      // RIGHT COLUMN
       + '<div class="col-right">'
-      + (bal > 0 
-        ? '<div class="widget" style="border-left:4px solid var(--bad);"><h3><span class="icon">⚠️</span> Payment Pending</h3><p class="small">Outstanding Balance: <b>UGX ' + n(bal) + '</b></p><a href="#pay" class="btn btn-gold btn-block" style="margin-top:10px; padding:8px;">Pay Now</a></div>' 
-        : '<div class="widget" style="border-left:4px solid var(--ok);"><h3><span class="icon">✅</span> Fully Paid</h3><p class="small">Thank you! Your pass is active.</p></div>')
+      + (bal > 0 ? '<div class="widget" style="border-left:4px solid var(--bad);"><h3><span class="icon">⚠️</span> Payment Pending</h3><p class="small">Outstanding Balance: <b>UGX ' + n(bal) + '</b></p><a href="#pay" class="btn btn-gold btn-block" style="margin-top:10px; padding:8px;">Pay Now</a></div>' : '<div class="widget" style="border-left:4px solid var(--ok);"><h3><span class="icon">✅</span> Fully Paid</h3><p class="small">Thank you! Your pass is active.</p></div>')
       + '<div class="widget"><h3><span class="icon">🛏️</span> Where I sleep</h3><p>' + (d.hostel ? '<b>' + E(d.hostel) + '</b>' + (d.room ? ' · Room ' + E(d.room) : "") : '<span class="muted small">Not assigned yet. Check back later.</span>') + '</p></div>'
       + '<div class="widget"><h3><span class="icon">⏰</span> Next on programme</h3><p>' + nextHtml + '</p><a href="/programme.html" class="small" style="display:block; margin-top:6px;">Full programme →</a></div>'
       + '</div>' 
       + '</div>' 
 
-      + '<div class="card noprint" style="margin-top:20px;">'
-      + '<h3 style="margin-bottom:16px;">Explore</h3>'
-      + '<div class="explore-grid">'
+      + '<div class="card noprint" style="margin-top:20px;"><h3 style="margin-bottom:16px;">Explore</h3><div class="explore-grid">'
       + '<a href="/game.html?ref=' + d.reg_number + '" class="explore-item"><div class="explore-icon game">🎮</div>Bible Game</a>'
       + '<a href="/social.html" class="explore-item"><div class="explore-icon">📸</div>Social Wall</a>'
       + '<a href="/network.html?ref=' + d.reg_number + '" class="explore-item"><div class="explore-icon">🤝</div>Networking</a>'
@@ -208,37 +216,25 @@
     };
 
     sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function (r) {
-      if (r.error || !r.data || !r.data.length) {
-        $("ann").innerHTML = "<h3>From the Secretariat</h3><p class='small muted'>No announcements yet.</p>";
-        return;
-      }
+      if (!r.data || !r.data.length) return;
       $("ann").innerHTML = "<h3>From the Secretariat</h3>" + r.data.map(function (a) {
         return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>' + E(a.title) + '</b><div class="small muted">' + new Date(a.created_at).toLocaleDateString("en-GB") + "</div><p style=\"margin:4px 0 0;font-size:.9rem\">" + E(a.body || "") + "</p></div>";
       }).join("");
     });
   }
 
-  // --- THE FIXED DOWNLOAD FUNCTION ---
+  // --- THE BULLETPROOF DOWNLOAD FUNCTION ---
   window.downloadCard = function() {
-    // We target the specific front card div
-    var element = document.getElementById('capture-front');
+    // We target the hidden, flat card instead of the 3D flipping one!
+    var element = document.getElementById('hidden-download-container');
     
     HDYC.toast("Generating image...", "ok");
 
     setTimeout(function() {
       html2canvas(element, { 
-        scale: 2, // Moderate size (not too small, not too massive)
+        scale: 2, 
         useCORS: true, 
-        backgroundColor: null,
-        // THIS IS THE MAGIC FIX FOR 3D TRANSFORMS
-        onclone: function(clonedDoc) {
-            var clonedFront = clonedDoc.getElementById('capture-front');
-            // Strip all 3D styles from the cloned version just for the screenshot
-            clonedFront.style.transform = 'none';
-            clonedFront.style.position = 'relative';
-            clonedFront.style.width = '340px';
-            clonedFront.style.height = '520px';
-        }
+        backgroundColor: null 
       }).then(function(canvas) {
         var link = document.createElement('a');
         link.download = 'DYC2027-Pass-' + ref + '.png';

@@ -3,59 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bible Quest · HDYC 2027</title>
+<title>Bible Millionaire · HDYC 2027</title>
 <meta name="theme-color" content="#0b1f3a">
 <style>
-.quiz-box { max-width: 600px; margin: 0 auto; }
-.hud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 12px; }
-.hud div { font-weight: 700; }
-.hud .xp { color: var(--gold-2); }
-.question { font-size: 1.2rem; font-weight: 700; color: var(--navy); margin-bottom: 20px; text-align: center; }
-.options { display: flex; flex-direction: column; gap: 10px; }
+.ladder-box { background: var(--navy); color: var(--gold-2); border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 20px; }
+.ladder-box b { display: block; font-size: 1.5rem; }
+.options { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
 .option { padding: 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-size: 1rem; cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 600; }
 .option:hover { border-color: var(--gold); background: #fff7de; }
 .option.correct { background: #dff5e8; border-color: var(--ok); color: var(--ok); }
 .option.wrong { background: #fde3e0; border-color: var(--bad); color: var(--bad); }
-.option.disabled { opacity: 0.3; pointer-events: none; }
-.lifeline-btn { background: var(--gold); color: var(--navy); border: 0; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 15px; width: 100%; }
-
-/* Teaching Box */
-.teach-box { background: #f0f9ff; border-left: 4px solid #0369a1; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 0.9rem; color: #0f172a; }
-.teach-box b { color: #0369a1; display: block; margin-bottom: 4px; }
+.hidden { display: none !important; }
+.prize-screen { background: linear-gradient(135deg, #0b1f3a, #13305a); color: #fff; border-radius: 16px; padding: 30px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.prize-code { background: var(--gold); color: var(--navy); font-size: 1.5rem; font-weight: 800; padding: 10px; border-radius: 8px; margin: 15px 0; letter-spacing: 2px; }
 </style>
 </head>
 <body data-page="game">
 <header id="site-header"></header>
-<main class="section"><div class="container">
+<main class="section"><div class="container" style="max-width: 600px">
   
-  <div id="loading" class="center"><h3>Loading your quest...</h3></div>
-  
-  <div id="game" class="hidden">
-    <h1 class="center" style="margin-bottom:10px">📖 Bible Quest</h1>
-    <div class="quiz-box">
-      <div class="hud">
-        <div>Level <span id="hud-level">1</span></div>
-        <div class="xp">⭐ <span id="hud-xp">0</span> XP</div>
-        <div>🔥 <span id="hud-streak">0</span> Streak</div>
-      </div>
+  <div id="loading" class="center"><h3>Loading...</h3></div>
 
-      <div class="card">
-        <div class="question" id="q-text">Loading...</div>
-        <div class="options" id="options-box"></div>
-        
-        <div id="feedback" class="center" style="margin-top:15px; font-weight:bold;"></div>
-        <div id="teach-box" class="teach-box hidden"></div>
-        
-        <button class="lifeline-btn hidden" id="lifeline-btn">💡 Use 50:50 Lifeline</button>
-        <button class="btn btn-gold btn-block hidden" id="next-btn" style="margin-top:15px">Next Level →</button>
-      </div>
+  <div id="game" class="hidden">
+    <div class="ladder-box">
+      <span class="small" style="text-transform:uppercase; letter-spacing:1px;">Level <span id="hud-level">1</span> · <span id="hud-diff">EASY</span></span>
+      <b id="hud-prize">Target: Airtime (UGX 1,000)</b>
+    </div>
+
+    <div class="card">
+      <div class="question" id="q-text" style="font-size:1.2rem; font-weight:700; color:var(--navy); text-align:center;"></div>
+      <div class="options" id="options-box"></div>
+      
+      <div id="feedback" class="center" style="margin-top:15px; font-weight:bold;"></div>
+      <div id="teach-box" class="small" style="margin-top:10px; font-style:italic; color:#555;"></div>
+      
+      <button class="btn btn-gold btn-block hidden" id="next-btn" style="margin-top:15px;">Next Level →</button>
     </div>
   </div>
 
-  <div id="result" class="card hidden center">
-    <h2>🏆 Quest Complete!</h2>
-    <p>You have finished all available levels.</p>
-    <button class="btn btn-navy" onclick="location.reload()">Check for new levels</button>
+  <!-- WIN SCREEN -->
+  <div id="win-screen" class="hidden">
+    <div class="prize-screen">
+      <div style="font-size:3rem; margin-bottom:10px;">🏆</div>
+      <h2 style="color:#fff; margin:0 0 10px;">Congratulations!</h2>
+      <p>You have completed the Millionaire Ladder!</p>
+      <p class="small">Present this code to the Treasury Desk to claim your prize:</p>
+      <div class="prize-code" id="win-code">LOADING...</div>
+      <p class="small muted">Prize: <b id="win-prize-name">Data Bundle</b></p>
+      <button class="btn btn-gold btn-block" onclick="location.reload()">Play Again</button>
+    </div>
   </div>
 
 </div></main>
@@ -67,177 +63,123 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
-  // --- AUDIO SYNTHESIZER (No files needed!) ---
-  var audioCtx = null;
-  function playSound(type) {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      
-      if (type === 'correct') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
-        osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1); // C6
-        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
-      } else if (type === 'wrong') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
-      }
-    } catch(e) { console.log("Audio not supported"); }
-  }
-
-  // --- SHUFFLE FUNCTION ---
-  function shuffleArray(array) {
-    for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [array[i], array[j]] = [array[j], array[i]];
-    }
-    return array;
-  }
-
-  // 1. Get Participant ID
+  // Get Participant
   var urlRef = new URLSearchParams(location.search).get("ref");
   var phone = sessionStorage.getItem("hdyc_phone");
-  
   var r = await HDYC.sb.rpc('get_participant_id', { p_reg: urlRef || null, p_phone: phone || null });
-  if (!r.data) { 
-    alert("We could not find your registration. Please sign in to your Portal and open the game from there.");
-    location.href = "/signin.html"; 
-    return; 
-  }
+  if (!r.data) { alert("Please open this from your Portal."); location.href = "/signin.html"; return; }
   var pid = r.data;
 
-  // 2. Load Progress
-  var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
-  var prog = progQuery.data;
+  // Game State
+  var currentLevel = 1;
+  var maxLevel = 10; // 10 levels to win
+  var currentDifficulty = 'easy';
   
-  if (!prog) {
-    var newProg = { participant_id: pid, current_level: 1, total_xp: 0, streak_count: 0, lifelines_50_50: 3 };
-    await HDYC.sb.from("trivia_progress").insert(newProg);
-    prog = newProg;
+  // Prize Ladder (Level 1 to 10)
+  var prizes = [
+    "Nothing", // Index 0
+    "Airtime (UGX 500)", "Airtime (UGX 1,000)", "Data Bundle (1GB)", "Airtime (UGX 2,000)", 
+    "Data Bundle (2GB)", "Airtime (UGX 5,000)", "Data Bundle (5GB)", "Airtime (UGX 10,000)", 
+    "DYC T-Shirt", "GRAND PRIZE: UGX 50,000"
+  ];
+
+  function updateHUD() {
+    $("hud-level").textContent = currentLevel;
+    $("hud-prize").textContent = "Target: " + prizes[currentLevel];
+    
+    if (currentLevel <= 3) currentDifficulty = 'easy';
+    else if (currentLevel <= 7) currentDifficulty = 'moderate';
+    else currentDifficulty = 'hard';
+    
+    $("hud-diff").textContent = currentDifficulty.toUpperCase();
+    $("hud-diff").style.color = currentDifficulty === 'hard' ? '#ff6b6b' : (currentDifficulty === 'moderate' ? '#feca57' : '#1dd1a1');
   }
 
-  async function loadLevel() {
-    $("loading").classList.add("hidden");
-    $("game").classList.remove("hidden");
-    $("hud-level").textContent = prog.current_level;
-    $("hud-xp").textContent = prog.total_xp;
-    $("hud-streak").textContent = prog.streak_count;
-    
+  async function loadQuestion() {
     $("feedback").textContent = "";
-    $("teach-box").classList.add("hidden");
+    $("teach-box").textContent = "";
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
-    
-    // 3. Fetch a RANDOM question
-    var qQuery = await HDYC.sb.rpc("get_random_question");
-    
-    if (!qQuery.data) { 
-      $("q-text").textContent = "No questions available in the database."; 
-      return; 
-    }
+    updateHUD();
+
+    // Fetch random question based on difficulty
+    var qQuery = await HDYC.sb.rpc("get_random_question", { p_difficulty: currentDifficulty });
+    if (!qQuery.data) { $("q-text").textContent = "No more questions available."; return; }
     
     var q = qQuery.data;
-    $("q-text").textContent = "[" + q.chapter + "] " + q.question;
+    $("q-text").textContent = q.question;
     
-    // 4. Process and Shuffle Options
     var options = typeof q.options === 'string' ? JSON.parse(q.options) : q.options;
-    
-    // Create an array of objects to track the correct answer after shuffling
+    // Shuffle
     var optionObjs = options.map((text, index) => ({ text: text, isCorrect: index === q.correct_index }));
-    
-    // Shuffle the options
-    optionObjs = shuffleArray(optionObjs);
-    
-    // Render options
-    $("options-box").innerHTML = optionObjs.map(function(opt, i){
-      return '<button class="option" onclick="checkAnswer(' + i + ', ' + opt.isCorrect + ', \'' + HDYC.esc(q.explanation || '') + '\')">' + HDYC.esc(opt.text) + '</button>';
-    }).join("");
+    optionObjs.sort(() => 0.5 - Math.random());
 
-    // Lifeline Logic
-    if (prog.lifelines_50_50 > 0) {
-      $("lifeline-btn").classList.remove("hidden");
-      $("lifeline-btn").textContent = "💡 Use 50:50 (" + prog.lifelines_50_50 + " left)";
-      $("lifeline-btn").onclick = function() {
-        this.classList.add("hidden");
-        prog.lifelines_50_50--;
-        
-        var buttons = Array.from($("options-box").querySelectorAll("button"));
-        var wrongIndices = [];
-        optionObjs.forEach((o, i) => { if (!o.isCorrect) wrongIndices.push(i); });
-        
-        // Disable 2 random wrong answers
-        shuffleArray(wrongIndices).slice(0, 2).forEach(function(i) {
-          buttons[i].classList.add("disabled");
-        });
-        HDYC.sb.from("trivia_progress").update({ lifelines_50_50: prog.lifelines_50_50 }).eq("participant_id", pid);
-      };
-    } else {
-      $("lifeline-btn").classList.add("hidden");
-    }
+    $("options-box").innerHTML = optionObjs.map(function(opt, i){
+      return '<button class="option" onclick="checkAnswer(this, ' + opt.isCorrect + ', \'' + HDYC.esc(q.explanation || '') + '\')">' + HDYC.esc(opt.text) + '</button>';
+    }).join("");
   }
 
-  // 5. Handle Answer
-  window.checkAnswer = async function(index, isCorrect, explanation) {
+  window.checkAnswer = async function(btn, isCorrect, explanation) {
     var buttons = $("options-box").querySelectorAll("button");
     buttons.forEach(b => b.style.pointerEvents = 'none');
-    $("lifeline-btn").classList.add("hidden");
-
-    if (isCorrect) {
-      buttons[index].classList.add("correct");
-      $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct! +10 XP</span>';
-      prog.total_xp += 10;
-      playSound('correct');
-    } else {
-      buttons[index].classList.add("wrong");
-      // Find the correct button to highlight it
-      buttons.forEach((b, i) => {
-        // We know the correct one has a specific class or we can just find it by checking the text
-        // Actually, let's just use the `isCorrect` property we passed in to the onclick
-      });
-      // Simpler way: just loop through all buttons. We need to pass the correct index back. 
-      // Let's refactor slightly: 
-    }
     
-    // Since we didn't pass the correct index to the function, let's do it this way:
-    if (!isCorrect) {
-       // We need to find which button is the correct one.
-       // Instead of re-finding it, let's just show the explanation. 
-       playSound('wrong');
-       $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Not quite. Read the teaching below!</span>';
+    if (isCorrect) {
+      btn.classList.add("correct");
+      $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct!</span>';
+      
+      // Advance
+      currentLevel++;
+      if (currentLevel > maxLevel) {
+        // WINNER!
+        await claimPrize();
+      } else {
+        $("next-btn").classList.remove("hidden");
+      }
+    } else {
+      btn.classList.add("wrong");
+      $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Game Over!</span><br><span class="small" style="color:#333">You reached Level ' + (currentLevel - 1) + '. You keep your last prize: ' + prizes[currentLevel - 1] + '</span>';
+      $("teach-box").textContent = "Fun Fact: " + explanation;
+      
+      // They lost, but they keep the prize from the previous level. We claim that.
+      await claimPrize(currentLevel - 1);
     }
-
-    // Show the teaching
-    if (explanation) {
-      $("teach-box").innerHTML = '<b>💡 Fun Fact / Teaching:</b> ' + explanation;
-      $("teach-box").classList.remove("hidden");
-    }
-
-    prog.current_level += 1;
-
-    await HDYC.sb.from("trivia_progress").update({
-      total_xp: prog.total_xp,
-      current_level: prog.current_level
-    }).eq("participant_id", pid);
-
-    $("hud-xp").textContent = prog.total_xp;
-    $("next-btn").classList.remove("hidden");
   };
 
-  $("next-btn").onclick = function() { loadLevel(); };
+  async function claimPrize(winLevel) {
+    var finalLevel = winLevel || maxLevel;
+    if (finalLevel === 0) {
+       $("q-text").textContent = "Game Over. Better luck next time!";
+       $("options-box").innerHTML = "";
+       $("win-screen").classList.remove("hidden");
+       $("win-code").textContent = "NO PRIZE";
+       $("win-code").style.background = "#ccc";
+       return;
+    }
+
+    var prizeName = prizes[finalLevel];
+    var code = "PRIZE-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    // Save to DB
+    await HDYC.sb.from("game_winners").insert({
+      participant_id: pid,
+      prize_name: prizeName,
+      prize_code: code,
+      status: 'Unclaimed'
+    });
+
+    $("game").classList.add("hidden");
+    $("win-screen").classList.remove("hidden");
+    $("win-prize-name").textContent = prizeName;
+    $("win-code").textContent = code;
+  }
+
+  $("next-btn").onclick = loadQuestion;
   
-  loadLevel();
+  // Start
+  $("loading").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  loadQuestion();
+
 })();
 </script>
 </body>

@@ -166,20 +166,43 @@ $("tab-ind").onclick = function(){setTab("ind");};
 $("tab-grp").onclick = function(){setTab("grp");};
 if (location.hash === "#group") setTab("grp");
 
-if (HDYC.sb) {
-  HDYC.sb.from("parishes").select("name,vicariate").order("name").then(function(r){
+  HDYC.sb.from("parishes").select("name,vicariate,deanery").order("vicariate").order("deanery").order("name").then(function(r){
     if (r.error || !r.data) return;
-    var order = ["Hoima","Masindi","Kibaale","Kagadi"], g = {};
-    r.data.forEach(function(p){ (g[p.vicariate] = g[p.vicariate] || []).push(p.name); });
-    var h = '<option value="">Select parish…</option>';
-    order.forEach(function(k){
-      if (!g[k]) return;
-      h += '<optgroup label="' + k + '">' + g[k].map(function(n){ return "<option>" + HDYC.esc(n) + "</option>"; }).join("") + "</optgroup>";
+    
+    // Group by Vicariate -> Deanery -> Parish
+    var g = {};
+    r.data.forEach(function(p){ 
+      var v = p.vicariate;
+      var d = p.deanery || "Other Parishes";
+      if (!g[v]) g[v] = {};
+      if (!g[v][d]) g[v][d] = [];
+      g[v][d].push(p.name); 
     });
-    $("i-parish").innerHTML = h; $("g-parish").innerHTML = h;
+
+    var order = ["Hoima","Masindi","Kibaale","Kagadi"];
+    var h = '<option value="">Select parish…</option>';
+    
+    order.forEach(function(vic){
+      if (!g[vic]) return;
+      // Create the Vicariate group
+      h += '<optgroup label="=== ' + vic + ' Vicariate ===">';
+      
+      Object.keys(g[vic]).forEach(function(deanery){
+        // Add a disabled option to act as a Deanery header inside the group
+        h += '<option disabled style="font-weight:bold; background:#f0f0f0;">-- ' + deanery + ' --</option>';
+        
+        // Add the actual parishes
+        g[vic][deanery].forEach(function(parishName){
+          h += '<option value="' + HDYC.esc(parishName) + '">&nbsp;&nbsp;&nbsp;' + HDYC.esc(parishName) + '</option>';
+        });
+      });
+      
+      h += '</optgroup>';
+    });
+    
+    $("i-parish").innerHTML = h; 
+    $("g-parish").innerHTML = h;
   });
-  HDYC.sb.from("event_settings").select("fee").limit(1).single().then(function(r){ if (r.data && r.data.fee) FEE = r.data.fee; });
-}
 
 // INDIVIDUAL
 var iStep = 1;

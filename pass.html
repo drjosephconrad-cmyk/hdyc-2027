@@ -17,14 +17,14 @@
 
 /* --- THE DOWNLOADABLE ID CARD --- */
 .card-wrapper { position: relative; width: 100%; max-width: 380px; margin: 0 auto; perspective: 1000px; }
-.flipper { transition: 0.6s; transform-style: preserve-3d; position: relative; min-height: 540px; }
+.flipper { transition: 0.6s; transform-style: preserve-3d; position: relative; height: 560px; }
 .card-wrapper.flipped .flipper { transform: rotateY(180deg); }
-.front, .back { backface-visibility: hidden; width: 100%; border-radius: 16px; overflow: hidden; position: absolute; top: 0; left: 0; }
+.front, .back { backface-visibility: hidden; width: 100%; border-radius: 16px; overflow: hidden; position: absolute; top: 0; left: 0; height: 100%;}
 .front { z-index: 2; transform: rotateY(0deg); }
-.back { transform: rotateY(180deg); height: 100%; overflow-y: auto; }
+.back { transform: rotateY(180deg); overflow-y: auto; }
 
 /* ID Badge Design */
-.id-badge { background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%); border: 4px solid #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 24px 20px; text-align: center; position: relative; min-height: 530px; display: flex; flex-direction: column; justify-content: space-between; }
+.id-badge { background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #f3e8ff 100%); border: 4px solid #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 24px 20px; text-align: center; position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
 .id-header { border-bottom: 2px solid #0b1f3a; padding-bottom: 10px; margin-bottom: 15px; }
 .id-header h2 { color: #0b1f3a; margin: 0; font-size: 1.1rem; text-transform: uppercase; }
 .id-header p { color: #c0392b; margin: 4px 0 0 0; font-size: 0.75rem; font-weight: bold; letter-spacing: 1px; }
@@ -40,7 +40,7 @@
 .prog-item { border-bottom: 1px dashed #ccc; padding: 6px 0; font-size: 0.75rem; }
 .prog-item b { color: #0b1f3a; display: block; }
 
-/* --- WIDGETS (Where I sleep, Next Programme) --- */
+/* --- WIDGETS --- */
 .widget { background: #fff; border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .widget h3 { margin: 0 0 10px; font-size: 1rem; color: var(--navy); display: flex; align-items: center; gap: 8px; }
 .widget .icon { background: #f0f9ff; color: #0369a1; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
@@ -51,8 +51,6 @@
 .explore-item { text-decoration: none; color: var(--navy); display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; font-size: 0.75rem; }
 .explore-icon { width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
 .explore-icon.game { background: var(--gold); color: var(--navy); border-color: var(--gold); box-shadow: 0 4px 12px rgba(201,162,39,0.4); }
-
-@media print { .noprint { display: none !important; } body { background: #fff; } .card-wrapper { perspective: none; max-width: 100%; } .flipper { transform: none !important; min-height: auto; } .front, .back { position: relative; transform: none; page-break-after: always; } .back { margin-top: 20px; } }
 </style>
 </head>
 <body data-page="pass">
@@ -81,7 +79,6 @@
   var ref = (new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
   var phone = ""; try { phone = sessionStorage.getItem("hdyc_phone") || ""; } catch (x) {}
   var PROG_DATA = [], PID = null;
-  var VAPID_PUBLIC_KEY = "BNe1zzXVcPQpt8wt-i3xHJsgb7rYDKTO7U1AV-jAlzd8hUQ9zfrbB3vxaA9xX3Cc6jBhFzk8v61w6t7fDn_cw3A";
 
   function msg(t, type) { $("msg").innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; }
   function n(v) { return Number(v || 0).toLocaleString("en-UG"); }
@@ -91,7 +88,16 @@
   $("f-l").addEventListener("submit", function (e) { e.preventDefault(); var r = $("l-ref").value.trim().toUpperCase(), p = $("l-phone").value.trim(); if (!r || p.replace(/[^0-9]/g, "").length < 9) return msg("Please enter your registration number and phone number."); try { sessionStorage.setItem("hdyc_phone", p); } catch (x) {} location.href = "/pass.html?ref=" + encodeURIComponent(r); });
 
   function qrText(d) { return d.qr_token ? "HDYC27:" + d.qr_token : d.reg_number; }
-  function drawQR(canvas, text, size, margin) { var q = qrcode(0, "M"); q.addData(text); q.make(); var cnt = q.getModuleCount(), cell = Math.max(2, Math.floor(size / (cnt + margin * 2))), tot = cell * (cnt + margin * 2); canvas.width = tot; canvas.height = tot; var g = canvas.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, tot, tot); g.fillStyle = "#000"; for (var r = 0; r < cnt; r++) for (var k = 0; k < cnt; k++) if (q.isDark(r, k)) g.fillRect((k + margin) * cell, (r + margin) * cell, cell, cell); return tot; }
+  
+  // NEW FUNCTION: Generates QR as an IMAGE URL (Fixes the html2canvas bug)
+  function getQRImage(text, size, margin) { 
+    var q = qrcode(0, "M"); q.addData(text); q.make(); 
+    var cnt = q.getModuleCount(), cell = Math.max(2, Math.floor(size / (cnt + margin * 2))), tot = cell * (cnt + margin * 2); 
+    var c = document.createElement("canvas"); c.width = tot; c.height = tot; 
+    var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, tot, tot); g.fillStyle = "#000"; 
+    for (var r = 0; r < cnt; r++) for (var k = 0; k < cnt; k++) if (q.isDark(r, k)) g.fillRect((k + margin) * cell, (r + margin) * cell, cell, cell); 
+    return c.toDataURL("image/png");
+  }
 
   async function load() {
     var r = await sb.rpc("get_portal", { p_reg: ref, p_phone: phone });
@@ -114,6 +120,9 @@
     else if (role.includes("Organizing") || role.includes("Team")) roleClass = "role-organizer";
     else if (role.includes("Clergy") || role.includes("Priest") || role.includes("Bishop")) roleClass = "role-clergy";
 
+    // Generate the QR code image URL
+    var qrImgUrl = getQRImage(qrText(d), 200, 1);
+
     // Programme
     var days = [1,2,3,4,5];
     var progHtml = days.map(function(day) {
@@ -122,8 +131,6 @@
       return '<div style="margin-bottom:10px"><h4 style="background:#0b1f3a;color:#fff;padding:4px;margin:0 0 4px;font-size:0.85rem;">Day ' + day + '</h4>' + items.map(function(x){ return '<div class="prog-item"><b>' + E(x.start_time) + ' - ' + E(x.title) + '</b></div>'; }).join("") + '</div>';
     }).join("");
 
-    // Get Next Programme Item (Rough estimation based on current day)
-    var today = new Date().getDay(); // 0 is Sun, 1 is Mon...
     var nextItem = PROG_DATA.length > 0 ? PROG_DATA[0] : null; 
     var nextHtml = nextItem ? `<b>${E(nextItem.title)}</b><br><span class="small muted">${E(nextItem.start_time)}</span>` : "Check programme";
 
@@ -150,7 +157,7 @@
       + '<div class="card-wrapper" id="download-area">'
       + '<div class="flipper" id="flip-card">'
       
-      // FRONT OF CARD
+      // FRONT OF CARD (NOW USING <img> for QR)
       + '<div class="front"><div class="id-badge"><div>'
       + '<div class="id-header"><h2>Hoima Catholic Diocese</h2><p>Diocesan Youth Conference 2027</p></div>'
       + '<div class="id-theme">"Take Courage, I Have Overcome the World" (Jn 16:33)</div>'
@@ -159,7 +166,7 @@
       + '<div class="id-role ' + roleClass + '">' + E(role).toUpperCase() + '</div>'
       + '<div class="id-parish">' + E(d.parish) + '</div>'
       + '</div><div>'
-      + '<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block;"><canvas id="qr" style="width:140px;height:140px;display:block"></canvas></div>'
+      + '<div style="background:#fff; padding:10px; border-radius:12px; display:inline-block; box-shadow:0 2px 10px rgba(0,0,0,0.1);"><img src="' + qrImgUrl + '" style="width:140px;height:140px;display:block;"></div>'
       + '<div style="margin-top:10px; font-size:0.75rem; color:#555; font-weight:bold;">' + E(d.reg_number) + '<br>5th - 9th January 2027<br>Mpasaana Parish, Kibaale</div>'
       + '</div></div></div>'
 
@@ -176,23 +183,20 @@
       // RIGHT COLUMN (Widgets)
       + '<div class="col-right">'
       
-      // PAYMENT STATUS
       + (bal > 0 
         ? '<div class="widget" style="border-left:4px solid var(--bad);"><h3><span class="icon">⚠️</span> Payment Pending</h3><p class="small">Outstanding Balance: <b>UGX ' + n(bal) + '</b></p><a href="#pay" class="btn btn-gold btn-block" style="margin-top:10px; padding:8px;">Pay Now</a></div>' 
         : '<div class="widget" style="border-left:4px solid var(--ok);"><h3><span class="icon">✅</span> Fully Paid</h3><p class="small">Thank you! Your pass is active.</p></div>')
 
-      // WHERE I SLEEP
       + '<div class="widget"><h3><span class="icon">🛏️</span> Where I sleep</h3>'
       + '<p>' + (d.hostel ? '<b>' + E(d.hostel) + '</b>' + (d.room ? ' · Room ' + E(d.room) : "") : '<span class="muted small">Not assigned yet. Check back later.</span>') + '</p></div>'
 
-      // NEXT ON PROGRAMME
       + '<div class="widget"><h3><span class="icon">⏰</span> Next on programme</h3>'
       + '<p>' + nextHtml + '</p><a href="/programme.html" class="small" style="display:block; margin-top:6px;">Full programme →</a></div>'
       
       + '</div>' // End Right Col
       + '</div>' // End Portal Grid
 
-      // EXPLORE (NYC Style Circular Icons)
+      // EXPLORE
       + '<div class="card noprint" style="margin-top:20px;">'
       + '<h3 style="margin-bottom:16px;">Explore</h3>'
       + '<div class="explore-grid">'
@@ -207,7 +211,6 @@
       
       + '<div class="btn-row noprint" style="margin-top:20px"><button class="btn btn-ghost dark" id="so" type="button">Sign Out</button></div>';
 
-    drawQR($("qr"), qrText(d), 140, 1);
     
     // Event Listeners
     $("so").onclick = function () { try { sessionStorage.removeItem("hdyc_phone"); } catch(x){} location.href = "/signin.html"; };
@@ -234,22 +237,36 @@
     });
   }
 
-  // --- THE DOWNLOAD FUNCTION ---
+  // --- FIXED DOWNLOAD FUNCTION ---
   window.downloadCard = function() {
-    var element = document.getElementById('download-area');
-    // We make sure the card is flipped to the front before taking the screenshot
-    document.getElementById('flip-card').classList.remove('flipped'); 
+    // We only capture the FRONT of the card so the height is perfect and no empty white space is added
+    var element = document.querySelector('.front');
+    var originalTransform = document.getElementById('flip-card').style.transform;
     
-    // Small delay to allow the flip animation to finish
+    // Temporarily reset any 3D transforms on the flipper so html2canvas can grab it flat
+    document.getElementById('flip-card').style.transform = 'none'; 
+
+    HDYC.toast("Generating image...", "ok");
+
     setTimeout(function() {
-      html2canvas(element, { scale: 2, useCORS: true, backgroundColor: null }).then(function(canvas) {
+      html2canvas(element, { 
+        scale: 3, // High resolution for printing
+        useCORS: true, 
+        backgroundColor: null 
+      }).then(function(canvas) {
         var link = document.createElement('a');
         link.download = 'DYC2027-Pass-' + ref + '.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
+        
+        // Restore the flip style
+        document.getElementById('flip-card').style.transform = originalTransform;
         HDYC.toast("Pass downloaded successfully!", "ok");
+      }).catch(function(err) {
+        document.getElementById('flip-card').style.transform = originalTransform;
+        alert("Error downloading: " + err.message);
       });
-    }, 300);
+    }, 200);
   };
 
   if (!ref || !phone) { showLookup(); return; }

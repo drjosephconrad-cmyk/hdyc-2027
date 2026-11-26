@@ -272,7 +272,29 @@ var session = await HDYC.sb.auth.getSession();
 if (!session.data.session) { location.href = "/signin.html#team"; return; }
 var tm = await HDYC.sb.from("team_members").select("full_name,role").limit(1);
 if (!tm.data || !tm.data.length) { location.href = "/signin.html#team"; return; }
-$("who").textContent = (tm.data[0].full_name || "") + " · " + (tm.data[0].role || "Admin");
+// Fetch user role
+var tm = await HDYC.sb.from("team_members").select("full_name,role").limit(1);
+if (!tm.data || !tm.data.length) { location.href = "/signin.html#team"; return; }
+var myRole = tm.data[0].role || "Admin";
+$("who").textContent = (tm.data[0].full_name || "") + " · " + myRole;
+
+// --- ROLE BASED UI RESTRICTION ---
+if (myRole === "Protocol") {
+    // Hide tabs Protocol doesn't need
+    document.querySelector('[data-t="overview"]').style.display = 'none';
+    document.querySelector('[data-t="parish"]').style.display = 'none';
+    document.querySelector('[data-t="announce"]').style.display = 'none';
+    document.querySelector('[data-t="push"]').style.display = 'none';
+    document.querySelector('[data-t="social"]').style.display = 'none';
+    document.querySelector('[data-t="tickets"]').style.display = 'none';
+    document.querySelector('[data-t="analytics"]').style.display = 'none';
+    document.querySelector('[data-t="certs"]').style.display = 'none';
+    document.querySelector('[data-t="comms"]').style.display = 'none';
+    
+    // Auto-switch to the Individuals tab so they can assign Lodging
+    document.querySelector('[data-t="regs"]').click();
+}
+// Note: Treasurers are routed to treasury.html, so they bypass this dashboard anyway.
 $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
 
 var P = [], PC = [], H = [], G = [];
@@ -374,14 +396,11 @@ function renderRegs() {
       + "<td>" + HDYC.esc(x.hostel||"—") + "</td>"
       + "<td>" + n(x.paid) + " / " + n(x.fee) + "</td>"
       + '<td><span class="badge ' + bc(x.payment_status) + '">' + x.payment_status + "</span></td>"
-      + "<td>"
+            + "<td>"
       + (x.balance > 0 ? '<button class="sbtn g" data-act="pay" data-reg="' + HDYC.esc(x.reg_number) + '" data-name="' + HDYC.esc(x.full_name).replace(/"/g, '&quot;') + '" data-bal="' + x.balance + '">Pay</button> ' : "")
       + (x.balance > 0 && x.phone ? '<a class="sbtn w" href="' + waLink + '" target="_blank" title="WhatsApp">💬</a>' : "")
+      + ' <button class="sbtn r" data-act="del" data-reg="' + HDYC.esc(x.reg_number) + '" data-name="' + HDYC.esc(x.full_name).replace(/"/g, '&quot;') + '" data-paid="' + x.paid + '">🗑️</button>' // <--- ADD THIS LINE
       + "</td></tr>";
-  }).join("") || '<tr><td colspan="8" class="muted">No registrations found.</td></tr>';
-}
-$("q").oninput = renderRegs;
-
 function renderGroups() {
   $("group-tbody").innerHTML = G.map(function(x){
     return "<tr>"
@@ -543,7 +562,35 @@ $("auto-assign-btn").onclick = async function() {
 
 document.addEventListener("click", async function(e){
   var b = e.target.closest("[data-act], [data-parish]"); if (!b) return;
-  if (b.dataset.act === "pay") {
+   if (b.dataset.act === "pay") {
+    // ... existing pay logic ...
+  } 
+  // ADD THIS BLOCK
+  else if (b.dataset.act === "del") {
+    var name = b.dataset.name;
+    var paid = parseInt(b.dataset.paid, 10);
+    var warning = "Are you sure you want to delete " + name + "?";
+    
+    if (paid > 0) {
+      warning = "⚠️ WARNING: " + name + " has already paid UGX " + paid.toLocaleString() + ".\n\nDeleting them will also delete their payment record. Your Treasury totals will decrease.\n\nAre you absolutely sure you want to delete them?";
+    }
+    
+    if (!confirm(warning)) return;
+    
+    var originalText = b.textContent;
+    b.disabled = true; b.textContent = "Deleting...";
+    
+    var r = await HDYC.sb.rpc("delete_participant", { p_reg_number: b.dataset.reg });
+    
+    b.disabled = false; b.textContent = originalText;
+    
+    if (r.error) return alert("Error: " + r.error.message);
+    
+    HDYC.toast(name + " deleted successfully.", "ok");
+    load(); // Refresh the table
+  }
+  else if (b.dataset.act === "ci") {
+    // ... existing check-in logic ... if (b.dataset.act === "pay") {
     modalMode = 'individual'; activeReg = b.dataset.reg;
     $("modal-title").textContent = "💵 Record Payment";
     $("m-sub").innerHTML = "For: <b>" + b.dataset.name + "</b> (" + activeReg + ")<br>Outstanding: <b>UGX " + n(b.dataset.bal) + "</b>";

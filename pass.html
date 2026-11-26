@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#0b1f3a">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
-/* --- PORTAL LAYOUT (NYC STYLE) --- */
+/* --- PORTAL LAYOUT --- */
 .portal-grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
-@media(min-width: 900px) { .portal-grid { grid-template-columns: 2fr 1.2fr; } }
+@media(min-width: 900px) { .portal-grid { grid-template-columns: 1.8fr 1.2fr; } }
 .col-left { display: flex; flex-direction: column; gap: 20px; }
 .col-right { display: flex; flex-direction: column; gap: 20px; }
 
@@ -67,7 +67,7 @@
 </div></main>
 <footer id="site-footer"></footer>
 
-<!-- THIS HIDDEN DIV IS THE SECRET TO PERFECT DOWNLOADS -->
+<!-- HIDDEN CONTAINER FOR PERFECT DOWNLOADS -->
 <div id="hidden-download-container" style="position: absolute; left: -9999px; top: 0;"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -120,7 +120,7 @@
     else if (role.includes("Clergy") || role.includes("Priest") || role.includes("Bishop")) roleClass = "role-clergy";
 
     var qrImgUrl = getQRImage(qrText(d), 200, 1);
-    var styleWidth = isHidden ? 'width: 340px; height: 520px; border-radius: 0;' : '';
+    var styleWidth = isHidden ? 'width: 340px; height: 520px; border-radius: 16px;' : '';
 
     return '<div class="id-badge" style="' + styleWidth + '">'
       + '<div>'
@@ -140,7 +140,6 @@
   async function render(d) {
     var bal = Number(d.balance) || 0;
     
-    // Programme
     var days = [1,2,3,4,5];
     var progHtml = days.map(function(day) {
       var items = PROG_DATA.filter(function(x){ return x.day_no === day; });
@@ -151,7 +150,7 @@
     var nextItem = PROG_DATA.length > 0 ? PROG_DATA[0] : null; 
     var nextHtml = nextItem ? `<b>${E(nextItem.title)}</b><br><span class="small muted">${E(nextItem.start_time)}</span>` : "Check programme";
 
-    // Build the hidden flat card for perfect downloading
+    // Build hidden card for download
     $("hidden-download-container").innerHTML = buildCardHtml(d, true);
 
     $("portal").classList.remove("hidden");
@@ -173,10 +172,8 @@
       + '<div class="card-wrapper" id="download-area">'
       + '<div class="flipper" id="flip-card">'
       
-      // FRONT
       + '<div class="front">' + buildCardHtml(d, false) + '</div>'
 
-      // BACK
       + '<div class="back"><div class="prog-back"><h3 style="text-align:center; margin-top:0; color:#0b1f3a; border-bottom:2px solid #0b1f3a; padding-bottom:4px;">PROGRAMME</h3>' + progHtml + '</div></div>'
       + '</div></div>'
       + '<div style="text-align:center; margin-top:10px;" class="noprint"><button class="btn btn-ghost dark" onclick="document.getElementById(\'download-area\').classList.toggle(\'flipped\')" style="font-size:0.8rem; padding:6px 12px;">🔄 Flip Card</button></div>'
@@ -187,6 +184,13 @@
 
       + '<div class="col-right">'
       + (bal > 0 ? '<div class="widget" style="border-left:4px solid var(--bad);"><h3><span class="icon">⚠️</span> Payment Pending</h3><p class="small">Outstanding Balance: <b>UGX ' + n(bal) + '</b></p><a href="#pay" class="btn btn-gold btn-block" style="margin-top:10px; padding:8px;">Pay Now</a></div>' : '<div class="widget" style="border-left:4px solid var(--ok);"><h3><span class="icon">✅</span> Fully Paid</h3><p class="small">Thank you! Your pass is active.</p></div>')
+      
+      // REWARDS WIDGET
+      + '<div class="widget" id="rewards-widget" style="display:none; border-left:4px solid var(--gold);">'
+      + '<h3><span class="icon" style="background:#fff7de;color:var(--gold);">🎁</span> My Game Rewards</h3>'
+      + '<div id="rewards-list"></div>'
+      + '</div>'
+
       + '<div class="widget"><h3><span class="icon">🛏️</span> Where I sleep</h3><p>' + (d.hostel ? '<b>' + E(d.hostel) + '</b>' + (d.room ? ' · Room ' + E(d.room) : "") : '<span class="muted small">Not assigned yet. Check back later.</span>') + '</p></div>'
       + '<div class="widget"><h3><span class="icon">⏰</span> Next on programme</h3><p>' + nextHtml + '</p><a href="/programme.html" class="small" style="display:block; margin-top:6px;">Full programme →</a></div>'
       + '</div>' 
@@ -215,6 +219,21 @@
       msg("Thank you. The treasurer will confirm shortly.", "ok"); window.scrollTo({ top: 0, behavior: "smooth" }); load();
     };
 
+    // Fetch Game Rewards
+    sb.from("game_rewards").select("*").eq("participant_id", PID).then(function(r){
+      if (r.data && r.data.length > 0) {
+        $("rewards-widget").style.display = "block";
+        $("rewards-list").innerHTML = r.data.map(function(rw){
+            var color = rw.status === 'Unclaimed' ? 'var(--bad)' : 'var(--ok)';
+            return '<div style="padding:8px 0; border-bottom:1px solid #eee;">'
+                + '<b style="font-size:0.85rem;">' + HDYC.esc(rw.reward_name) + '</b><br>'
+                + 'Code: <b style="color:' + color + '; font-size:1.1rem;">' + HDYC.esc(rw.reward_code) + '</b><br>'
+                + '<span class="small muted">Status: ' + rw.status + ' (Show at Treasury)</span>'
+                + '</div>';
+        }).join("");
+      }
+    });
+
     sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function (r) {
       if (!r.data || !r.data.length) return;
       $("ann").innerHTML = "<h3>From the Secretariat</h3>" + r.data.map(function (a) {
@@ -223,19 +242,12 @@
     });
   }
 
-  // --- THE BULLETPROOF DOWNLOAD FUNCTION ---
+  // --- BULLETPROOF DOWNLOAD ---
   window.downloadCard = function() {
-    // We target the hidden, flat card instead of the 3D flipping one!
     var element = document.getElementById('hidden-download-container');
-    
     HDYC.toast("Generating image...", "ok");
-
     setTimeout(function() {
-      html2canvas(element, { 
-        scale: 2, 
-        useCORS: true, 
-        backgroundColor: null 
-      }).then(function(canvas) {
+      html2canvas(element, { scale: 2, useCORS: true, backgroundColor: null }).then(function(canvas) {
         var link = document.createElement('a');
         link.download = 'DYC2027-Pass-' + ref + '.png';
         link.href = canvas.toDataURL('image/png');

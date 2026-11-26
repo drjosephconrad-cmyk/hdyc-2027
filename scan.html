@@ -87,7 +87,15 @@ var tm = await HDYC.sb.from("team_members").select("full_name").limit(1);
 var gs = await HDYC.sb.from("gate_staff").select("full_name,gate").limit(1);
 if (!tm.data?.length && !gs.data?.length) { location.href = "/signin.html#team"; return; }
 
-$("who").textContent = (tm.data?.[0]?.full_name) || (gs.data?.[0]?.full_name) || "";
+// Check if they are Gate Staff and lock the dropdown
+var gs = await HDYC.sb.from("gate_staff").select("gate").limit(1);
+if (gs.data && gs.data.length) {
+    // If they are gate staff, default to Gate
+    $("svc").value = "gate";
+    
+    // Optional: If you want to force Meal staff to ONLY scan meals, 
+    // you would add a 'role' column to gate_staff and check it here.
+}
 $("desk").value = localStorage.getItem("hdyc_desk") || gs.data?.[0]?.gate || "";
 $("desk").oninput = function(){ localStorage.setItem("hdyc_desk", $("desk").value); };
 $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };

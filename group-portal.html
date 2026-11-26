@@ -13,7 +13,6 @@
   
   <div id="msg"></div>
 
-  <!-- REMOVED THE 'hidden' CLASS SO IT SHOWS IMMEDIATELY -->
   <form class="card" id="login-form">
     <h2>Group Leader Portal</h2>
     <p class="small muted">Enter your Group Code and the phone number you used during registration.</p>
@@ -66,13 +65,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
-// We wrap in DOMContentLoaded to ensure the page is fully loaded before running
 document.addEventListener("DOMContentLoaded", function() {
   var $ = function(i){return document.getElementById(i);};
-  
-  // Safety check: Is the database connected?
   if (!window.HDYC || !HDYC.sb) {
-    $("msg").innerHTML = '<div class="alert err">Database connection failed. Please refresh the page.</div>';
+    $("msg").innerHTML = '<div class="alert err">Database connection failed. Please refresh.</div>';
     return;
   }
 
@@ -84,25 +80,17 @@ document.addEventListener("DOMContentLoaded", function() {
 
   $("login-form").onsubmit = async function(e) {
     e.preventDefault();
-    msg(""); // Clear old errors
-    
+    msg(""); 
     var ref = $("l-ref").value.trim().toUpperCase();
     var phone = $("l-phone").value.trim();
     if (!ref || !phone) return msg("Enter both fields.");
     
     var b = e.target.querySelector('button'); b.disabled = true; b.textContent = "Loading...";
-    
-    // Call the database
     var r = await sb.rpc("get_group_portal", { p_group_ref: ref, p_leader_phone: phone });
-    
     b.disabled = false; b.textContent = "Open Group";
     
-    if (r.error) {
-      return msg("System Error: " + r.error.message);
-    }
-    if (!r.data) {
-      return msg("Group not found. Check your Group Code and Phone Number.");
-    }
+    if (r.error) return msg("System Error: " + r.error.message);
+    if (!r.data) return msg("Group not found. Check your Group Code and Phone Number.");
     
     currentGroupRef = ref;
     currentLeaderPhone = phone;
@@ -119,12 +107,39 @@ document.addEventListener("DOMContentLoaded", function() {
     $("stat-paid").textContent = d.members.filter(function(m){ return m.payment_status === 'Paid'; }).length;
 
     $("members-list").innerHTML = d.members.map(function(m){
+      // If they are unpaid, allow the leader to delete them
+      var delBtn = m.payment_status === 'Unpaid' 
+        ? '<button class="sbtn r" onclick="removeMember(\'' + m.reg_number + '\', \'' + m.full_name + '\')" style="margin-left:10px; padding:4px 8px; font-size:0.7rem;">Delete</button>' 
+        : '';
+        
       return '<div style="padding:10px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">'
         + '<div><b>' + HDYC.esc(m.full_name) + '</b><div class="small muted">' + HDYC.esc(m.reg_number) + ' · ' + HDYC.esc(m.gender) + ', ' + m.age + '</div></div>'
+        + '<div style="display:flex; align-items:center;">'
         + '<span class="badge ' + (m.payment_status === 'Paid' ? 'ok' : 'bad') + '">' + m.payment_status + '</span>'
+        + delBtn
+        + '</div>'
         + '</div>';
     }).join("");
   }
+
+  window.removeMember = async function(reg, name) {
+    if (!confirm("Are you sure you want to delete " + name + "? This cannot be undone.")) return;
+    msg("");
+    
+    var r = await sb.rpc("remove_group_member", { 
+      p_group_ref: currentGroupRef, 
+      p_leader_phone: currentLeaderPhone,
+      p_reg_number: reg
+    });
+
+    if (r.error) return msg(r.error.message);
+
+    msg("✅ " + name + " was removed from the group.", "ok");
+    
+    // Refresh
+    var res = await sb.rpc("get_group_portal", { p_group_ref: currentGroupRef, p_leader_phone: currentLeaderPhone });
+    if (res.data) renderPortal(res.data);
+  };
 
   $("add-btn").onclick = async function() {
     msg("");
@@ -138,7 +153,6 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     var b = this; b.disabled = true; b.textContent = "Adding...";
-    
     var r = await sb.rpc("add_group_member", { 
       p_group_ref: currentGroupRef, 
       p_leader_phone: currentLeaderPhone, 
@@ -146,15 +160,11 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     b.disabled = false; b.textContent = "➕ Add Member to Group";
-
     if (r.error) return msg("Error: " + r.error.message);
 
     msg("✅ " + name + " added successfully! Reg No: " + r.data.reg_number, "ok");
-    
-    // Clear inputs
     $("m-name").value = ""; $("m-gender").value = ""; $("m-age").value = ""; $("m-phone").value = "";
 
-    // Refresh the member list
     var res = await sb.rpc("get_group_portal", { p_group_ref: currentGroupRef, p_leader_phone: currentLeaderPhone });
     if (res.data) renderPortal(res.data);
   };

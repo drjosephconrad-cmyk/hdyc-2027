@@ -3,55 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bible Millionaire · HDYC 2027</title>
+<title>Bible Marathon · HDYC 2027</title>
 <meta name="theme-color" content="#0b1f3a">
+<!-- Confetti Library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <style>
-.ladder-box { background: var(--navy); color: var(--gold-2); border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 20px; }
-.ladder-box b { display: block; font-size: 1.5rem; }
+.hud { display: flex; justify-content: space-between; align-items: center; background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.hud div { font-weight: 700; text-align: center; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;}
+.hud .xp { color: var(--gold-2); font-size: 1.4rem; display: block; margin-top: 2px; letter-spacing: 0;}
+.timer-bar { height: 8px; background: #eee; border-radius: 99px; margin-bottom: 20px; overflow: hidden; }
+.timer-fill { height: 100%; background: var(--ok); width: 100%; transition: width 1s linear; }
 .options { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
-.option { padding: 14px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-size: 1rem; cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 600; }
-.option:hover { border-color: var(--gold); background: #fff7de; }
-.option.correct { background: #dff5e8; border-color: var(--ok); color: var(--ok); }
-.option.wrong { background: #fde3e0; border-color: var(--bad); color: var(--bad); }
-.hidden { display: none !important; }
-.prize-screen { background: linear-gradient(135deg, #0b1f3a, #13305a); color: #fff; border-radius: 16px; padding: 30px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-.prize-code { background: var(--gold); color: var(--navy); font-size: 1.5rem; font-weight: 800; padding: 10px; border-radius: 8px; margin: 15px 0; letter-spacing: 2px; }
+.option { padding: 16px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-size: 1rem; cursor: pointer; text-align: left; font-weight: 700; color: var(--navy); transition: 0.2s; }
+.option:hover { border-color: var(--gold); background: #fff7de; transform: scale(1.01); }
+.option.correct { background: #dff5e8; border-color: var(--ok); color: var(--ok); transform: scale(1); }
+.option.wrong { background: #fde3e0; border-color: var(--bad); color: var(--bad); transform: scale(1); }
+.option:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 </style>
 </head>
 <body data-page="game">
 <header id="site-header"></header>
 <main class="section"><div class="container" style="max-width: 600px">
   
-  <div id="loading" class="center"><h3>Loading...</h3></div>
+  <div id="loading" class="center"><h3>Syncing your tournament progress...</h3></div>
 
   <div id="game" class="hidden">
-    <div class="ladder-box">
-      <span class="small" style="text-transform:uppercase; letter-spacing:1px;">Level <span id="hud-level">1</span> · <span id="hud-diff">EASY</span></span>
-      <b id="hud-prize">Target: Airtime (UGX 1,000)</b>
+    <div class="hud">
+      <div>Today's Q<br><span class="xp" id="hud-q-count">1/15</span></div>
+      <div>Total Score<br><span class="xp" id="hud-score">0</span></div>
     </div>
 
+    <div class="timer-bar"><div class="timer-fill" id="timer-bar"></div></div>
+
     <div class="card">
-      <div class="question" id="q-text" style="font-size:1.2rem; font-weight:700; color:var(--navy); text-align:center;"></div>
+      <div class="question" id="q-text" style="font-size:1.3rem; font-weight:800; color:var(--navy); text-align:center; margin-bottom:20px;"></div>
       <div class="options" id="options-box"></div>
       
-      <div id="feedback" class="center" style="margin-top:15px; font-weight:bold;"></div>
-      <div id="teach-box" class="small" style="margin-top:10px; font-style:italic; color:#555;"></div>
+      <div id="feedback" class="center" style="margin-top:15px; font-weight:bold; font-size:1.1rem;"></div>
+      <div id="teach-box" class="small" style="margin-top:10px; font-style:italic; color:#555; text-align:center;"></div>
       
-      <button class="btn btn-gold btn-block hidden" id="next-btn" style="margin-top:15px;">Next Level →</button>
+      <button class="btn btn-gold btn-block hidden" id="next-btn" style="margin-top:15px;">Next Question →</button>
     </div>
   </div>
 
-  <!-- WIN SCREEN -->
-  <div id="win-screen" class="hidden">
-    <div class="prize-screen">
-      <div style="font-size:3rem; margin-bottom:10px;">🏆</div>
-      <h2 style="color:#fff; margin:0 0 10px;">Congratulations!</h2>
-      <p>You have completed the Millionaire Ladder!</p>
-      <p class="small">Present this code to the Treasury Desk to claim your prize:</p>
-      <div class="prize-code" id="win-code">LOADING...</div>
-      <p class="small muted">Prize: <b id="win-prize-name">Data Bundle</b></p>
-      <button class="btn btn-gold btn-block" onclick="location.reload()">Play Again</button>
-    </div>
+  <!-- DAILY LIMIT SCREEN -->
+  <div id="limit-screen" class="card hidden center" style="margin-top: 20px; border-top: 4px solid var(--gold);">
+    <div style="font-size:4rem; margin-bottom:10px;">🏆</div>
+    <h2>Daily Limit Reached!</h2>
+    <p class="muted">You have successfully answered your 15 questions for today.</p>
+    <p>Come back tomorrow at 6:00 AM to continue climbing the leaderboard!</p>
+    <div id="reward-msg" class="alert ok hidden" style="margin-top:15px; text-align:left;"></div>
+    <a href="/pass.html" class="btn btn-navy btn-block" style="margin-top:20px;">Back to Portal</a>
   </div>
 
 </div></main>
@@ -63,121 +65,179 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
-  // Get Participant
+  // --- SOUND SYNTHESIZER ---
+  var audioCtx = null;
+  function playSound(type) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var osc = audioCtx.createOscillator(); var gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      if (type === 'correct') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+      }
+    } catch(e){}
+  }
+
+  // 1. Securely Identify Participant
   var urlRef = new URLSearchParams(location.search).get("ref");
   var phone = sessionStorage.getItem("hdyc_phone");
   var r = await HDYC.sb.rpc('get_participant_id', { p_reg: urlRef || null, p_phone: phone || null });
   if (!r.data) { alert("Please open this from your Portal."); location.href = "/signin.html"; return; }
   var pid = r.data;
 
-  // Game State
-  var currentLevel = 1;
-  var maxLevel = 10; // 10 levels to win
-  var currentDifficulty = 'easy';
-  
-  // Prize Ladder (Level 1 to 10)
-  var prizes = [
-    "Nothing", // Index 0
-    "Airtime (UGX 500)", "Airtime (UGX 1,000)", "Data Bundle (1GB)", "Airtime (UGX 2,000)", 
-    "Data Bundle (2GB)", "Airtime (UGX 5,000)", "Data Bundle (5GB)", "Airtime (UGX 10,000)", 
-    "DYC T-Shirt", "GRAND PRIZE: UGX 50,000"
-  ];
+  // 2. Check/Create Daily Session
+  var today = new Date().toISOString().split('T')[0];
+  var sessionQuery = await HDYC.sb.from("game_sessions").select("*").eq("participant_id", pid).eq("session_date", today).single();
+  var session = sessionQuery.data;
 
-  function updateHUD() {
-    $("hud-level").textContent = currentLevel;
-    $("hud-prize").textContent = "Target: " + prizes[currentLevel];
-    
-    if (currentLevel <= 3) currentDifficulty = 'easy';
-    else if (currentLevel <= 7) currentDifficulty = 'moderate';
-    else currentDifficulty = 'hard';
-    
-    $("hud-diff").textContent = currentDifficulty.toUpperCase();
-    $("hud-diff").style.color = currentDifficulty === 'hard' ? '#ff6b6b' : (currentDifficulty === 'moderate' ? '#feca57' : '#1dd1a1');
+  if (!session) {
+    var newSession = { participant_id: pid, session_date: today, questions_played: 0, correct_today: 0 };
+    await HDYC.sb.from("game_sessions").insert(newSession);
+    session = newSession;
   }
 
+  // 3. Load Progress
+  var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
+  var prog = progQuery.data;
+  if (!prog) { 
+    prog = { total_tournament_score: 0 };
+    await HDYC.sb.from("trivia_progress").insert({ participant_id: pid, total_tournament_score: 0 });
+  }
+
+  // 4. Enforce Limit & Rewards
+  if (session.questions_played >= 15) {
+    $("loading").classList.add("hidden");
+    $("limit-screen").classList.remove("hidden");
+    
+    // Check for Perfect Score Reward
+    if (session.correct_today === 15) {
+      var rewardRes = await HDYC.sb.rpc("claim_perfect_score", { p_pid: pid });
+      if (rewardRes.data && rewardRes.data.success) {
+        var rw = rewardRes.data;
+        $("reward-msg").innerHTML = "🎉 <b>PERFECT SCORE!</b> You won today's Airtime Draw.<br><br>Reward Code: <b style='font-size:1.2rem;color:var(--navy);'>" + rw.code + "</b><br>Show this code at the Treasury Desk to claim.";
+        $("reward-msg").classList.remove("hidden");
+      }
+    }
+    return;
+  }
+
+  $("loading").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("hud-score").textContent = prog.total_tournament_score;
+  $("hud-q-count").textContent = (session.questions_played + 1) + "/15";
+
+  var timerInterval;
+  var currentPoints = 10;
+
   async function loadQuestion() {
+    if (session.questions_played >= 15) { location.reload(); return; }
+
     $("feedback").textContent = "";
     $("teach-box").textContent = "";
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
-    updateHUD();
+    $("hud-q-count").textContent = (session.questions_played + 1) + "/15";
 
-    // Fetch random question based on difficulty
-    var qQuery = await HDYC.sb.rpc("get_random_question", { p_difficulty: currentDifficulty });
-    if (!qQuery.data) { $("q-text").textContent = "No more questions available."; return; }
+    // Dynamic Difficulty: 0-4 Easy, 5-9 Moderate, 10-14 Hard
+    var currentDifficulty = 'easy';
+    if (session.questions_played >= 10) currentDifficulty = 'hard';
+    else if (session.questions_played >= 5) currentDifficulty = 'moderate';
+
+    // Fetch Anti-Cheat Question using PID
+    var qQuery = await HDYC.sb.rpc("get_random_question", { p_difficulty: currentDifficulty, p_pid: pid });
+    if (!qQuery.data) { $("q-text").textContent = "No questions available."; return; }
     
     var q = qQuery.data;
     $("q-text").textContent = q.question;
     
     var options = typeof q.options === 'string' ? JSON.parse(q.options) : q.options;
-    // Shuffle
     var optionObjs = options.map((text, index) => ({ text: text, isCorrect: index === q.correct_index }));
     optionObjs.sort(() => 0.5 - Math.random());
 
     $("options-box").innerHTML = optionObjs.map(function(opt, i){
       return '<button class="option" onclick="checkAnswer(this, ' + opt.isCorrect + ', \'' + HDYC.esc(q.explanation || '') + '\')">' + HDYC.esc(opt.text) + '</button>';
     }).join("");
+
+    startTimer();
   }
 
-  window.checkAnswer = async function(btn, isCorrect, explanation) {
+  function startTimer() {
+    clearInterval(timerInterval);
+    var timeLeft = 15; 
+    $("timer-bar").style.width = "100%";
+    $("timer-bar").style.background = "var(--ok)";
+    
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      $("timer-bar").style.width = (timeLeft / 15 * 100) + "%";
+      
+      if (timeLeft === 5) $("timer-bar").style.background = "var(--warn)";
+      if (timeLeft === 3) $("timer-bar").style.background = "var(--bad)";
+      
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        timeOut();
+      }
+    }, 1000);
+  }
+
+  window.timeOut = function() {
     var buttons = $("options-box").querySelectorAll("button");
-    buttons.forEach(b => b.style.pointerEvents = 'none');
+    buttons.forEach(b => b.disabled = true);
+    $("feedback").innerHTML = '<span style="color:var(--bad)">⏰ Time is up!</span>';
+    $("teach-box").textContent = "You must answer within 15 seconds to prevent Googling!";
+    playSound('wrong');
+    advanceGame(false);
+  };
+
+  window.checkAnswer = async function(btn, isCorrect, explanation) {
+    clearInterval(timerInterval);
+    var buttons = $("options-box").querySelectorAll("button");
+    buttons.forEach(b => b.disabled = true);
     
     if (isCorrect) {
       btn.classList.add("correct");
-      $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct!</span>';
-      
-      // Advance
-      currentLevel++;
-      if (currentLevel > maxLevel) {
-        // WINNER!
-        await claimPrize();
-      } else {
-        $("next-btn").classList.remove("hidden");
-      }
+      $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct! +10 Points</span>';
+      confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, colors: ['#c9a227', '#1f8f4e', '#ffffff'] });
+      playSound('correct');
+      prog.total_tournament_score += 10;
+      $("hud-score").textContent = prog.total_tournament_score;
+      advanceGame(true);
     } else {
       btn.classList.add("wrong");
-      $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Game Over!</span><br><span class="small" style="color:#333">You reached Level ' + (currentLevel - 1) + '. You keep your last prize: ' + prizes[currentLevel - 1] + '</span>';
+      $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Wrong!</span>';
       $("teach-box").textContent = "Fun Fact: " + explanation;
-      
-      // They lost, but they keep the prize from the previous level. We claim that.
-      await claimPrize(currentLevel - 1);
+      playSound('wrong');
+      advanceGame(false);
     }
   };
 
-  async function claimPrize(winLevel) {
-    var finalLevel = winLevel || maxLevel;
-    if (finalLevel === 0) {
-       $("q-text").textContent = "Game Over. Better luck next time!";
-       $("options-box").innerHTML = "";
-       $("win-screen").classList.remove("hidden");
-       $("win-code").textContent = "NO PRIZE";
-       $("win-code").style.background = "#ccc";
-       return;
-    }
-
-    var prizeName = prizes[finalLevel];
-    var code = "PRIZE-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-
-    // Save to DB
-    await HDYC.sb.from("game_winners").insert({
-      participant_id: pid,
-      prize_name: prizeName,
-      prize_code: code,
-      status: 'Unclaimed'
-    });
-
-    $("game").classList.add("hidden");
-    $("win-screen").classList.remove("hidden");
-    $("win-prize-name").textContent = prizeName;
-    $("win-code").textContent = code;
+  async function advanceGame(isCorrect) {
+    session.questions_played++;
+    if (isCorrect) session.correct_today = (session.correct_today || 0) + 1;
+    
+    await HDYC.sb.from("game_sessions").update({ 
+        questions_played: session.questions_played,
+        correct_today: session.correct_today 
+    }).eq("id", session.id);
+    
+    await HDYC.sb.from("trivia_progress").update({ total_tournament_score: prog.total_tournament_score }).eq("participant_id", pid);
+    
+    $("next-btn").classList.remove("hidden");
   }
 
   $("next-btn").onclick = loadQuestion;
-  
-  // Start
-  $("loading").classList.add("hidden");
-  $("game").classList.remove("hidden");
   loadQuestion();
 
 })();

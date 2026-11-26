@@ -13,7 +13,8 @@
   
   <div id="msg"></div>
 
-  <form class="card hidden" id="login-form">
+  <!-- REMOVED THE 'hidden' CLASS SO IT SHOWS IMMEDIATELY -->
+  <form class="card" id="login-form">
     <h2>Group Leader Portal</h2>
     <p class="small muted">Enter your Group Code and the phone number you used during registration.</p>
     <div class="field"><label>Group Code</label><input id="l-ref" placeholder="HDYC27-GRP-0001" autocapitalize="characters"></div>
@@ -65,8 +66,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
-(function(){
+// We wrap in DOMContentLoaded to ensure the page is fully loaded before running
+document.addEventListener("DOMContentLoaded", function() {
   var $ = function(i){return document.getElementById(i);};
+  
+  // Safety check: Is the database connected?
+  if (!window.HDYC || !HDYC.sb) {
+    $("msg").innerHTML = '<div class="alert err">Database connection failed. Please refresh the page.</div>';
+    return;
+  }
+
   var sb = HDYC.sb;
   var currentGroupRef = "";
   var currentLeaderPhone = "";
@@ -75,17 +84,25 @@
 
   $("login-form").onsubmit = async function(e) {
     e.preventDefault();
+    msg(""); // Clear old errors
+    
     var ref = $("l-ref").value.trim().toUpperCase();
     var phone = $("l-phone").value.trim();
     if (!ref || !phone) return msg("Enter both fields.");
     
     var b = e.target.querySelector('button'); b.disabled = true; b.textContent = "Loading...";
     
+    // Call the database
     var r = await sb.rpc("get_group_portal", { p_group_ref: ref, p_leader_phone: phone });
     
     b.disabled = false; b.textContent = "Open Group";
     
-    if (r.error || !r.data) return msg("Group not found. Check your Group Code and Phone Number.");
+    if (r.error) {
+      return msg("System Error: " + r.error.message);
+    }
+    if (!r.data) {
+      return msg("Group not found. Check your Group Code and Phone Number.");
+    }
     
     currentGroupRef = ref;
     currentLeaderPhone = phone;
@@ -130,16 +147,19 @@
 
     b.disabled = false; b.textContent = "➕ Add Member to Group";
 
-    if (r.error) return msg(r.error.message);
+    if (r.error) return msg("Error: " + r.error.message);
 
     msg("✅ " + name + " added successfully! Reg No: " + r.data.reg_number, "ok");
+    
+    // Clear inputs
     $("m-name").value = ""; $("m-gender").value = ""; $("m-age").value = ""; $("m-phone").value = "";
 
+    // Refresh the member list
     var res = await sb.rpc("get_group_portal", { p_group_ref: currentGroupRef, p_leader_phone: currentLeaderPhone });
     if (res.data) renderPortal(res.data);
   };
 
-})();
+});
 </script>
 </body>
 </html>

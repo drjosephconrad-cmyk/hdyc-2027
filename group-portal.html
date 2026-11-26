@@ -13,7 +13,6 @@
   
   <div id="msg"></div>
 
-  <!-- LOGIN FORM -->
   <form class="card hidden" id="login-form">
     <h2>Group Leader Portal</h2>
     <p class="small muted">Enter your Group Code and the phone number you used during registration.</p>
@@ -23,7 +22,6 @@
     <p class="small muted center" style="margin-top:12px">Don't have a group yet? <a href="/register.html#group">Register a group</a>.</p>
   </form>
 
-  <!-- PORTAL CONTENT -->
   <div id="portal" class="hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <div>
@@ -75,7 +73,6 @@
 
   function msg(t, c) { $("msg").innerHTML = t ? '<div class="alert ' + (c||"err") + '">' + HDYC.esc(t) + '</div>' : ""; }
 
-  // LOGIN
   $("login-form").onsubmit = async function(e) {
     e.preventDefault();
     var ref = $("l-ref").value.trim().toUpperCase();
@@ -112,7 +109,6 @@
     }).join("");
   }
 
-  // ADD MEMBER
   $("add-btn").onclick = async function() {
     msg("");
     var name = $("m-name").value.trim();
@@ -139,7 +135,6 @@
     msg("✅ " + name + " added successfully! Reg No: " + r.data.reg_number, "ok");
     $("m-name").value = ""; $("m-gender").value = ""; $("m-age").value = ""; $("m-phone").value = "";
 
-    // Reload data
     var res = await sb.rpc("get_group_portal", { p_group_ref: currentGroupRef, p_leader_phone: currentLeaderPhone });
     if (res.data) renderPortal(res.data);
   };

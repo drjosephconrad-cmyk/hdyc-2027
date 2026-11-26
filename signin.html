@@ -131,10 +131,39 @@
     }
   }
 
-  async function routeUser(user) {
+    async function routeUser(user) {
     if (!user) return;
     var uid = user.id;
     
+    // 1. Check if they are a Team Member (Admin, Treasurer, Protocol)
+    var t = await HDYC.sb.from("team_members").select("role").eq("user_id", uid).limit(1);
+    if (t.data && t.data.length) {
+      var role = t.data[0].role || "Admin";
+      if (role === "Treasurer") { location.href = "/treasury.html"; return; }
+      if (role === "Protocol") { location.href = "/dashboard.html"; return; } // Protocol uses dashboard but sees less
+      location.href = "/dashboard.html"; return; // Default Admin
+    }
+    
+    // 2. Check if they are Gate/Meal Staff
+    var g = await HDYC.sb.from("gate_staff").select("user_id").eq("user_id", uid).limit(1);
+    if (g.data && g.data.length) { location.href = "/scan.html"; return; }
+    
+    // 3. Check if Parish Account
+    var p = await HDYC.sb.from("parish_accounts").select("parish_id").eq("user_id", uid).limit(1);
+    if (p.data && p.data.length) { location.href = "/parish-dashboard.html"; return; }
+    
+    // 4. Participant
+    var part = await HDYC.sb.from("participants").select("reg_number").eq("email", user.email).limit(1);
+    if (part.data && part.data.length) {
+      try { sessionStorage.setItem("hdyc_phone", "email-login"); } catch(x){}
+      location.href = "/pass.html?ref=" + encodeURIComponent(part.data[0].reg_number);
+      return;
+    }
+    
+    await HDYC.sb.auth.signOut();
+    tab("s");
+    msg("Account not linked. Please contact the conference team.");
+    }
     var t = await HDYC.sb.from("team_members").select("user_id").eq("user_id", uid).limit(1);
     if (t.data && t.data.length) { location.href = "/dashboard.html"; return; }
     

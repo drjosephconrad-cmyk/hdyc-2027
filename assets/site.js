@@ -5,10 +5,10 @@
   "use strict";
 
   var SUPABASE_URL = "https://llzykehvmyigfvyxezkl.supabase.co";
-  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsenlrZWh2bXlpZ2Z2eXhlemtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNDgzMjksImV4cCI6MjEwNzcyNDMyOX0.Icz93oMKn_ivhbqGZWwe3DrrtaxXu5Lre5NlflWf3lM";
+  var SUPABASE_KEY = "sb_publishable_PxAKfmpytdj1EN28cEUluQ_E6QOHhAG";
   var EVENT_START = "2027-01-05T00:00:00+03:00";
   var WHATSAPP = "https://chat.whatsapp.com/1NvPlUWOOc50jV3ZUBkDWf";
-  var CONTACTS = [["Chaplain","0774097086"],["Coordinator","0778221371"],["Youth Leader","0762235149"],["Chairperson","0754365487"]];
+  var CONTACTS = [["Youth Chaplain","0774097086"],["Youth Coordinator","0778221371"],["Youth Leader","0762235149"],["Chairperson Organizing","0754365487"]];
   var LOGO_DYC = "/assets/logo-dyc.jpg";
   var LOGO_YOUTH = "/assets/logo-youth.jpg";
 

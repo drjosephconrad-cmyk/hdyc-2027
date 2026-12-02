@@ -1,219 +1,340 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HDYC 2027 · Hoima Diocesan Youth Conference</title>
-<meta name="description" content="Hoima Diocesan Youth Conference 2027, 5–9 January at Mpasaana Parish. Register online, get your digital pass.">
-<meta name="theme-color" content="#0b1f3a">
-<style>
-.quick{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:18px auto 0}
-.quick a{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;padding:10px 14px;border-radius:12px;font-size:.92rem}
-.quick a b{color:var(--gold-2)}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow)}
-.kpi b{display:block;font-size:1.9rem;color:var(--navy)}.kpi span{font-size:.8rem;color:var(--muted)}
-.prog{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0}
-.prog>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width 1s}
-@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta name="description" content="Official Hoima Diocesan Youth Conference 2027 pilgrim portal. Mpasaana Parish, 5–9 January 2027.">
+  <title>HYDC 2027 | Hoima Diocese Youth Apostolate</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy:#0b1f3a; --navy-2:#16365d; --gold:#d4af37;
+      --light:#f5f7fa; --ink:#263238; --muted:#64748b;
+      --white:#fff; --line:#e5eaf0; --green:#16845b;
+      --shadow:0 12px 32px rgba(11,31,58,.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.65}
+    a{color:inherit}
+    .container{width:min(1160px,92%);margin:auto}
+    header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav-wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{font-weight:850;color:var(--navy);font-size:1.25rem;text-decoration:none;letter-spacing:.2px}
+    .brand span{color:var(--gold)}
+    nav{display:flex;align-items:center;gap:22px}
+    nav a{font-size:.92rem;text-decoration:none;color:#526174;font-weight:600}
+    nav a:hover{color:var(--navy)}
+    .actions{display:flex;align-items:center;gap:9px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 19px;border-radius:999px;text-decoration:none;font-weight:750;border:1px solid transparent;transition:.2s;cursor:pointer}
+    .btn-primary{background:var(--navy);color:#fff}
+    .btn-primary:hover{background:var(--navy-2);transform:translateY(-1px)}
+    .btn-outline{border-color:var(--navy);color:var(--navy);background:transparent}
+    .btn-outline:hover{background:#edf2f7}
+    .menu-toggle{display:none;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--navy);font-size:1.1rem}
+    .hero{background:radial-gradient(circle at 80% 10%,rgba(212,175,55,.16),transparent 30%),linear-gradient(135deg,#edf3f9,#fff 65%);text-align:center;padding:82px 18px 76px}
+    .eyebrow{color:#9a7714;font-weight:850;text-transform:uppercase;letter-spacing:2px;font-size:.78rem;margin-bottom:15px}
+    h1{font-size:clamp(2.1rem,5vw,4rem);line-height:1.13;max-width:900px;margin:0 auto 16px;color:var(--navy)}
+    .subtitle{font-size:clamp(1rem,2vw,1.2rem);color:var(--muted);margin-bottom:28px}
+    .countdown{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:30px auto 34px}
+    .time-box{background:#fff;border:1px solid var(--line);border-radius:14px;min-width:82px;padding:13px 16px;box-shadow:var(--shadow)}
+    .time-box strong{display:block;font-size:1.8rem;line-height:1.3;color:var(--navy);font-variant-numeric:tabular-nums}
+    .time-box small{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+    .hero-note{font-size:.9rem;color:var(--muted);margin-top:17px}
+    .section{padding:76px 0}
+    .section-gray{background:var(--light)}
+    .section-head{text-align:center;margin:0 auto 38px;max-width:760px}
+    .section-head h2{font-size:clamp(1.7rem,3vw,2.35rem);color:var(--navy);line-height:1.2;margin-bottom:12px}
+    .section-head p{color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:850px;margin:auto}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px 15px;text-align:center}
+    .stat strong{display:block;font-size:2.6rem;color:var(--navy);line-height:1.2}
+    .stat span{display:block;color:#9a7714;font-weight:800;margin:6px 0 2px}
+    .stat small{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:20px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:27px;box-shadow:0 5px 18px rgba(11,31,58,.04)}
+    .card-icon{font-size:2rem;margin-bottom:13px}
+    .card h3{color:var(--navy);font-size:1.12rem;margin-bottom:9px}
+    .card p{color:var(--muted);font-size:.95rem}
+    .sponsor{text-align:center}
+    .sponsor .card-icon{font-size:2.5rem}
+    .gold{border-top:5px solid var(--gold)}
+    .silver{border-top:5px solid #a0aec0}
+    .bronze{border-top:5px solid #b7791f}
+    .sponsor .btn{margin-top:18px}
+    .announcement{border-left:4px solid var(--gold);padding:22px;background:#fff;border-radius:12px;box-shadow:0 5px 18px rgba(11,31,58,.05)}
+    .announcement time{display:block;color:var(--muted);font-size:.8rem;margin-bottom:7px}
+    .announcement h3{color:var(--navy);font-size:1.08rem;margin-bottom:7px}
+    .announcement p{white-space:pre-wrap;color:#465568;font-size:.94rem;overflow-wrap:anywhere}
+    .status{grid-column:1/-1;text-align:center;color:var(--muted);padding:22px}
+    .notice{max-width:850px;margin:30px auto 0;padding:16px 18px;background:#fff8df;border:1px solid #f1df9c;border-radius:12px;color:#665314;font-size:.9rem}
+    footer{background:var(--navy);color:#fff;text-align:center;padding:60px 18px}
+    footer h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:10px}
+    footer .muted{color:#c2ccda;margin:8px 0 26px}
+    footer .btn{background:var(--gold);color:var(--navy);padding:14px 25px}
+    footer .copyright{font-size:.85rem;color:#aab8ca;margin-top:38px}
+    @media(max-width:850px){
+      .menu-toggle{display:block}
+      nav{display:none;position:absolute;top:76px;left:0;right:0;background:#fff;padding:18px 4%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:16px}
+      nav.open{display:flex}
+      .nav-wrap{flex-wrap:wrap}
+      .actions{margin-left:auto}
+    }
+    @media(max-width:520px){
+      .brand{font-size:1.05rem}
+      .actions .btn{padding:9px 12px;font-size:.82rem}
+      .hero{padding:62px 14px}
+      .section{padding:58px 0}
+      .stats{grid-template-columns:1fr}
+      .time-box{min-width:70px;padding:10px 12px}
+      .time-box strong{font-size:1.5rem}
+    }
+  </style>
 </head>
-<body data-page="home">
-<header id="site-header"></header>
-<div class="ticker"><div class="ticker-in" id="ticker">Loading live updates…</div></div>
-<main>
-<section class="hero"><div class="container">
-  <img class="logo-tile" src="/assets/logo-dyc.jpg" alt="DYC" onerror="this.style.display='none'" style="width:112px;height:112px;margin:0 auto 14px;display:block">
-  <span class="pill">Hoima Catholic Diocese · Youth Office</span>
-  <h1 style="margin-top:12px">Hoima Diocesan Youth Conference 2027</h1>
-  <p style="font-size:1.25rem;margin:0 0 4px">Take Courage, I Have Overcome the World</p>
-  <p class="verse">John 16:33</p>
-  <div class="meta"><span class="pill">📅 5–9 January 2027</span><span class="pill">📍 Mpasaana Parish, Kibaale Vicariate</span></div>
-  <div class="countdown" id="countdown"></div>
-  <div class="btn-row">
-    <a class="btn btn-gold" href="/register.html">Register Now</a>
-    <a class="btn btn-ghost" href="/pass.html">My Portal</a>
-    <a class="btn btn-ghost" href="/donate.html">Donate</a>
-  </div>
-  <div class="quick">
-    <a href="/contribute.html">Paying your parish contribution? <b>Parish Contribution ›</b></a>
-    <a href="/signin.html">Already registered? <b>Open My Portal ›</b></a>
-  </div>
-</div></section>
-
-<section class="section"><div class="container">
-  <h2 class="center">Conference at a Glance</h2>
-  <div class="grid c4" style="margin-top:16px">
-    <div class="kpi"><b id="k-reg">…</b><span>Registered so far</span></div>
-    <div class="kpi"><b id="k-par">…</b><span>Parishes</span></div>
-    <div class="kpi"><b>4,000+</b><span>Youth expected</span></div>
-    <div class="kpi"><b>5</b><span>Days of grace</span></div>
-  </div>
-  <div class="card center" style="margin-top:16px;max-width:560px;margin-left:auto;margin-right:auto">
-    <b id="prog-label" class="small">Loading progress…</b>
-    <div class="prog"><div id="prog-bar" style="width:0%"></div></div>
-    <span class="small muted" id="prog-sub">of 4,000 target</span>
-  </div>
-</div></section>
-
-<!-- ROAD TO DYC PREPARATORY MEETINGS -->
-<section class="section"><div class="container">
-  <h2 class="center">🚌 Road to DYC 2027</h2>
-  <p class="center muted">Preparatory meetings held in Mpasaana Parish, Kibaale Vicariate for the better planning of our conference.</p>
-  <div class="grid c2" id="prep-meetings-list" style="margin-top:20px; max-width:800px; margin-left:auto; margin-right:auto;">
-    <p class="center muted">Loading timeline...</p>
-  </div>
-</div></section>
-
-<!-- PARISH LEADERBOARD -->
-<section class="section alt"><div class="container">
-  <h2 class="center">🏆 Parish Leaderboard</h2>
-  <p class="center muted">Which parish is leading the way to Mpasaana?</p>
-  <div class="card" style="max-width:720px;margin:20px auto 0;padding:0;overflow:hidden">
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>Rank</th><th>Parish</th><th>Vicariate</th><th>Registered</th></tr></thead>
-        <tbody id="leaderboard-body"><tr><td colspan="4" class="center muted">Loading...</td></tr></tbody>
-      </table>
+<body>
+<header>
+  <div class="container nav-wrap">
+    <a class="brand" href="#" aria-label="HYDC 2027 home">HYDC 2027 <span>| Hoima Diocese</span></a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav id="main-nav" aria-label="Main navigation">
+      <a href="#pillars">What to Expect</a>
+      <a href="#practical">Practical Matters</a>
+      <a href="#sponsors">Sponsors</a>
+      <a href="#announcements">Updates</a>
+    </nav>
+    <div class="actions">
+      <a href="/signin.html" class="btn btn-outline">Sign In</a>
+      <a href="/register.html" class="btn btn-primary">Register</a>
     </div>
   </div>
-</div></section>
+</header>
 
-<!-- LATEST ANNOUNCEMENTS -->
-<section class="section"><div class="container center">
-  <h2>📢 Latest Announcements</h2>
-  <div id="announcements" style="max-width:640px;margin:14px auto">
-    <p class="muted small">Loading…</p>
-  </div>
-</div></section>
+<main>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Hoima Diocesan Youth Conference • Pilgrim Portal</p>
+      <h1>Take Courage, I Have Overcome the World</h1>
+      <p class="subtitle">John 16:33 &nbsp;•&nbsp; Mpasaana Parish, Kibaale Vicariate &nbsp;•&nbsp; 5–9 January 2027</p>
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="time-box"><strong id="days">--</strong><small>Days</small></div>
+        <div class="time-box"><strong id="hours">--</strong><small>Hours</small></div>
+        <div class="time-box"><strong id="mins">--</strong><small>Minutes</small></div>
+        <div class="time-box"><strong id="secs">--</strong><small>Seconds</small></div>
+      </div>
+      <a href="/register.html" class="btn btn-primary">Register for HYDC 2027</a>
+      <p class="hero-note">Christ is our King. We are His youth. We are called to serve.</p>
+    </div>
+  </section>
 
-<!-- STAY CONNECTED -->
-<section class="section alt"><div class="container center">
-  <h2>Stay Connected</h2>
-  <p class="muted">Join our WhatsApp group for real-time updates.</p>
-  <a class="btn btn-navy" id="wa" href="#" target="_blank" rel="noopener">💬 Join WhatsApp Group</a>
-</div></section>
+  <section class="section section-gray" id="impact">
+    <div class="container">
+      <div class="section-head">
+        <h2>HYDC — A Movement of Faith and Renewal</h2>
+        <p>Join young people from across Hoima Diocese for prayer, fellowship, formation and mission.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>4,000+</strong><span>Expected Youth</span><small>Mpasaana 2027</small></div>
+        <div class="stat"><strong id="live-reg-count">—</strong><span>Registered</span><small>Online portal</small></div>
+        <div class="stat"><strong id="live-parish-count">—</strong><span>Parishes</span><small>Participating</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pillars">
+    <div class="container">
+      <div class="section-head">
+        <h2>Our Five Pillars</h2>
+        <p>Encounter Christ deeply, unite as a Church, and prepare for leadership in society.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="card-icon">🙏</div><h3>Faith Formation &amp; Renewal</h3><p>Encounter Christ through the liturgy, sacraments, Eucharistic Adoration, Confession and personal prayer.</p></article>
+        <article class="card"><div class="card-icon">🤝</div><h3>Unity &amp; Catholic Identity</h3><p>Build fellowship, solidarity and a stronger sense of belonging to the Catholic youth community.</p></article>
+        <article class="card"><div class="card-icon">🧠</div><h3>Contemporary Challenges</h3><p>Engage in practical conversations about mental wellbeing, unemployment, relationships and care for creation.</p></article>
+        <article class="card"><div class="card-icon">🌟</div><h3>Leadership &amp; Mission</h3><p>Develop skills and values for responsible leadership and service in the Church and wider society.</p></article>
+        <article class="card"><div class="card-icon">🌍</div><h3>The Universal Church</h3><p>Connect local youth with the wider Church through the Pope’s messages and the spirit of World Youth Day.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-gray" id="practical">
+    <div class="container">
+      <div class="section-head">
+        <h2>Your Stay, Your Safety</h2>
+        <p>Important practical information to help delegates prepare for the conference.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="card-icon">🏠</div><h3>Accommodation</h3><p>Accommodation arrangements will be coordinated with the host community. Indicate your accommodation needs during registration so the organising team can guide you.</p></article>
+        <article class="card"><div class="card-icon">🚌</div><h3>Transport &amp; Welfare</h3><p>Follow official communication from your parish and the organising committee for transport, arrival and welfare arrangements.</p></article>
+        <article class="card"><div class="card-icon">🛡️</div><h3>Safeguarding</h3><p>The conference is committed to the dignity, safety and protection of every young person and vulnerable adult. Follow official safeguarding guidance and report concerns to designated organisers.</p></article>
+      </div>
+      <p class="notice"><strong>Delegate reminder:</strong> Keep your registration details and QR code secure. Do not share your unique registration ID or QR code with other people.</p>
+    </div>
+  </section>
+
+  <section class="section" id="sponsors">
+    <div class="container">
+      <div class="section-head">
+        <h2>Partner With HYDC 2027</h2>
+        <p>Your support helps provide conference materials, logistics, accommodation support and opportunities for young people to participate.</p>
+      </div>
+      <div class="grid">
+        <article class="card sponsor gold"><div class="card-icon">⭐</div><h3>Gold Sponsor</h3><p>Prominent event recognition, branding opportunities and acknowledgement through approved conference communication channels.</p><a href="/contribute.html" class="btn btn-primary">Enquire Now</a></article>
+        <article class="card sponsor silver"><div class="card-icon">🌟</div><h3>Silver Sponsor</h3><p>Recognition on selected event materials, programme communications and approved social media updates.</p><a href="/contribute.html" class="btn btn-outline">Enquire Now</a></article>
+        <article class="card sponsor bronze"><div class="card-icon">✨</div><h3>Bronze / Supporter</h3><p>Support a delegate, parish group, workshop activity or pilgrim kit through a contribution.</p><a href="/contribute.html" class="btn btn-outline">Enquire Now</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-gray" id="announcements">
+    <div class="container">
+      <div class="section-head">
+        <h2>Latest Announcements</h2>
+        <p>Official updates, preparations and important information from the Hoima Diocese Youth Apostolate.</p>
+      </div>
+      <div class="grid" id="announcements-container">
+        <p class="status">Loading announcements…</p>
+      </div>
+    </div>
+  </section>
 </main>
-<footer id="site-footer"></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/assets/site.js"></script>
+<footer>
+  <div class="container">
+    <h2>Take courage. Your place awaits.</h2>
+    <p class="muted">Register to participate, or support another young person to attend.</p>
+    <a href="/register.html" class="btn">Register for HYDC 2027</a>
+    <p class="copyright">© 2027 Hoima Diocese Youth Apostolate. All rights reserved.</p>
+  </div>
+</footer>
+
 <script>
-(async function(){
-  // 1. Initialize basic features
-  HDYC.countdown(document.getElementById("countdown"));
-  document.getElementById("wa").href = HDYC.whatsapp;
+  // Use the Supabase PROJECT URL and the public anon/publishable key.
+  // Never place a service_role or secret key in browser code.
+  const SUPABASE_URL = "https://llzykehvmyigfvyxezkl.supabase.co";
+  const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLIC_ANON_KEY_HERE";
 
-  if (!HDYC.sb) { 
-    document.getElementById("ticker").textContent = "Welcome to DYC 2027!"; 
-    return; 
+  let supabaseClient = null;
+  if (window.supabase && SUPABASE_ANON_KEY !== "PASTE_YOUR_PUBLIC_ANON_KEY_HERE") {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
 
-  // 2. Load Conference Stats (KPIs)
-  var stats = await HDYC.sb.rpc("conference_stats");
-  if (stats.data) {
-    var reg = Number(stats.data.registrations || 0);
-    document.getElementById("k-reg").textContent = reg.toLocaleString();
-    document.getElementById("k-par").textContent = Number(stats.data.parishes_registered || 0).toLocaleString();
-    var pct = Math.min(100, Math.round(reg / 4000 * 100));
-    document.getElementById("prog-bar").style.width = pct + "%";
-    document.getElementById("prog-label").textContent = pct + "% to 4,000";
-    document.getElementById("prog-sub").textContent = reg.toLocaleString() + " of 4,000 target";
-  }
+  // Conference opening: 5 January 2027, 8:00 AM East Africa Time (UTC+3).
+  const conferenceStart = new Date("2027-01-05T08:00:00+03:00").getTime();
+  const conferenceEnd = new Date("2027-01-09T23:59:59+03:00").getTime();
 
-  // 3. Load Leaderboard
-  async function loadLeaderboard() {
-    var r = await HDYC.sb.rpc("get_public_leaderboard");
-    var el = document.getElementById("leaderboard-body");
-    if (r.error || !r.data || r.data.length === 0) {
-      el.innerHTML = '<tr><td colspan="4" class="center muted">No registrations yet.</td></tr>';
+  function updateCountdown() {
+    const now = Date.now();
+    const distance = conferenceStart - now;
+    const countdown = document.getElementById("countdown");
+
+    if (now > conferenceEnd) {
+      countdown.innerHTML = "<p><strong>The 2027 conference has concluded. Thank you for being part of HYDC!</strong></p>";
       return;
     }
-    var medals = ["🥇", "🥈", "🥉"];
-    el.innerHTML = r.data.map(function(x, i){
-      return "<tr><td><b>" + (medals[i] || (i+1)) + "</b></td><td><b>" + HDYC.esc(x.parish) + "</b></td><td>" + HDYC.esc(x.vicariate) + "</td><td><b>" + x.registered + "</b> youth</td></tr>";
-    }).join("");
-  }
-  loadLeaderboard();
-
-  // 3b. Real-time Leaderboard updates
-  HDYC.sb.channel('leaderboard-changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'participants' }, function() {
-      loadLeaderboard();
-    }).subscribe();
-
-  // 4. Load Prep Meetings Timeline
-  async function loadPrepMeetings() {
-    var r = await HDYC.sb.from("prep_meetings").select("*").order("meeting_date", { ascending: true });
-    var el = document.getElementById("prep-meetings-list");
-    if (r.error || !r.data) {
-      el.innerHTML = '<p class="center muted">Could not load timeline.</p>';
+    if (distance <= 0) {
+      countdown.innerHTML = "<p><strong>HYDC 2027 is underway! May Christ guide every delegate.</strong></p>";
       return;
     }
-    
-    var today = new Date();
-    today.setHours(0,0,0,0);
 
-    el.innerHTML = r.data.map(function(x){
-      var d = new Date(x.meeting_date + "T00:00:00");
-      var isPast = d < today;
-      var isToday = d.getTime() === today.getTime();
-      
-      var badge = "";
-      var borderColor = "";
-      
-      if (isPast) {
-        badge = '<span class="badge ok" style="margin-bottom:8px;">Completed ✅</span>';
-        borderColor = 'var(--ok)';
-      } else if (isToday) {
-        badge = '<span class="badge bad" style="margin-bottom:8px; animation: pulse 1.5s infinite;">HAPPENING TODAY 🔴</span>';
-        borderColor = 'var(--bad)';
-      } else {
-        badge = '<span class="badge warn" style="margin-bottom:8px;">Upcoming ⏳</span>';
-        borderColor = 'var(--gold)';
-      }
-
-      var dateStr = d.toLocaleDateString("en-GB", { day: 'numeric', month: 'short', year: 'numeric' });
-
-      return '<div class="card" style="border-left: 4px solid ' + borderColor + ';">'
-        + badge
-        + '<b>' + dateStr + '</b>'
-        + '<p class="small" style="margin:4px 0 0">' + HDYC.esc(x.title) + '</p>'
-        + '</div>';
-    }).join("");
+    document.getElementById("days").textContent = Math.floor(distance / 86400000).toString().padStart(2, "0");
+    document.getElementById("hours").textContent = Math.floor((distance % 86400000) / 3600000).toString().padStart(2, "0");
+    document.getElementById("mins").textContent = Math.floor((distance % 3600000) / 60000).toString().padStart(2, "0");
+    document.getElementById("secs").textContent = Math.floor((distance % 60000) / 1000).toString().padStart(2, "0");
   }
-  loadPrepMeetings();
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
 
-  // 5. Load Announcements
-  function loadAnnouncements() {
-    HDYC.sb.from("announcements").select("title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3).then(function(r){
-      var el = document.getElementById("announcements");
-      if (r.data && r.data.length) {
-        el.innerHTML = r.data.map(function(a){
-          return '<div class="card" style="margin-bottom:10px;text-align:left"><b>' + HDYC.esc(a.title) + '</b><div class="small muted">' + HDYC.esc(new Date(a.created_at).toLocaleDateString("en-GB")) + '</div><p class="small" style="margin:6px 0 0">' + HDYC.esc(a.body || "") + "</p></div>";
-        }).join("");
-      } else {
-        el.innerHTML = '<p class="muted small">No announcements yet.</p>';
-      }
-    });
-  }
-  loadAnnouncements();
-  
-  // 5b. Real-time Announcements
-  HDYC.sb.channel("announcements-rt")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" }, function(){ loadAnnouncements(); })
-    .subscribe();
-
-  // 6. Live Ticker (Recent Registrations)
-  HDYC.sb.from("participants").select("full_name,parish").order("created_at", { ascending: false }).limit(5).then(function(r){
-    if (r.data && r.data.length) {
-      var items = r.data.map(function(p){ return "👋 " + p.full_name.split(" ")[0] + " from " + (p.parish || "somewhere") + " just registered!"; });
-      document.getElementById("ticker").textContent = items.join("  •  ") + "  •  Register today!";
-    } else {
-      document.getElementById("ticker").textContent = "🎉 Welcome to DYC 2027 — Register today to secure your place!";
-    }
+  // Mobile navigation
+  const menuButton = document.getElementById("menu-toggle");
+  const mainNav = document.getElementById("main-nav");
+  menuButton.addEventListener("click", () => {
+    const open = mainNav.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.textContent = open ? "✕" : "☰";
   });
+  mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+    mainNav.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.textContent = "☰";
+  }));
 
-})();
+  function showMessage(container, message) {
+    const p = document.createElement("p");
+    p.className = "status";
+    p.textContent = message;
+    container.replaceChildren(p);
+  }
+
+  async function loadHomepageData() {
+    const announcementsContainer = document.getElementById("announcements-container");
+
+    if (!supabaseClient) {
+      document.getElementById("live-reg-count").textContent = "—";
+      document.getElementById("live-parish-count").textContent = "—";
+      showMessage(announcementsContainer, "Homepage updates will appear here once the Supabase public anon key is configured.");
+      return;
+    }
+
+    try {
+      const [registrationsResult, parishesResult, announcementsResult] = await Promise.all([
+        supabaseClient.from("registrations").select("*", { count: "exact", head: true }),
+        supabaseClient.from("parishes").select("*", { count: "exact", head: true }),
+        supabaseClient.from("announcements")
+          .select("title, content, created_at")
+          .order("created_at", { ascending: false })
+          .limit(4)
+      ]);
+
+      document.getElementById("live-reg-count").textContent =
+        registrationsResult.error ? "—" : (registrationsResult.count ?? 0).toLocaleString();
+      document.getElementById("live-parish-count").textContent =
+        parishesResult.error ? "—" : (parishesResult.count ?? 0).toLocaleString();
+
+      if (announcementsResult.error) {
+        showMessage(announcementsContainer, "Announcements are temporarily unavailable. Please check again later.");
+        console.error("Announcements error:", announcementsResult.error);
+        return;
+      }
+
+      const announcements = announcementsResult.data || [];
+      if (!announcements.length) {
+        showMessage(announcementsContainer, "There are no new announcements at this time.");
+        return;
+      }
+
+      announcementsContainer.replaceChildren();
+      announcements.forEach(item => {
+        const article = document.createElement("article");
+        article.className = "announcement";
+
+        const date = document.createElement("time");
+        if (item.created_at) {
+          const parsedDate = new Date(item.created_at);
+          date.dateTime = parsedDate.toISOString();
+          date.textContent = parsedDate.toLocaleDateString("en-GB", {
+            day: "numeric", month: "short", year: "numeric"
+          });
+        } else {
+          date.textContent = "HYDC Update";
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = item.title || "Conference Update";
+
+        const content = document.createElement("p");
+        content.textContent = item.content || "";
+
+        article.append(date, title, content);
+        announcementsContainer.appendChild(article);
+      });
+    } catch (error) {
+      console.error("Homepage loading error:", error);
+      showMessage(announcementsContainer, "We could not load the latest updates. Please refresh the page.");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", loadHomepageData);
 </script>
 </body>
 </html>

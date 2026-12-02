@@ -4,13 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bible Marathon · HDYC 2027</title>
-<meta name="theme-color" content="#0b1f3a">
-<!-- Confetti Library -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <style>
 .hud { display: flex; justify-content: space-between; align-items: center; background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
 .hud div { font-weight: 700; text-align: center; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;}
-.hud .xp { color: var(--gold-2); font-size: 1.4rem; display: block; margin-top: 2px; letter-spacing: 0;}
+.hud .xp { color: var(--gold-2); font-size: 1.4rem; display: block; margin-top: 2px; letter-spacing:0;}
 .timer-bar { height: 8px; background: #eee; border-radius: 99px; margin-bottom: 20px; overflow: hidden; }
 .timer-fill { height: 100%; background: var(--ok); width: 100%; transition: width 1s linear; }
 .options { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
@@ -25,7 +23,7 @@
 <header id="site-header"></header>
 <main class="section"><div class="container" style="max-width: 600px">
   
-  <div id="loading" class="center"><h3>Syncing your tournament progress...</h3></div>
+  <div id="loading" class="center" style="margin-top:50px;"><h3>Syncing your tournament progress...</h3></div>
 
   <div id="game" class="hidden">
     <div class="hud">
@@ -46,7 +44,6 @@
     </div>
   </div>
 
-  <!-- DAILY LIMIT SCREEN -->
   <div id="limit-screen" class="card hidden center" style="margin-top: 20px; border-top: 4px solid var(--gold);">
     <div style="font-size:4rem; margin-bottom:10px;">🏆</div>
     <h2>Daily Limit Reached!</h2>
@@ -65,7 +62,6 @@
 (async function(){
   var $ = function(i){return document.getElementById(i);};
   
-  // --- SOUND SYNTHESIZER ---
   var audioCtx = null;
   function playSound(type) {
     try {
@@ -89,14 +85,14 @@
     } catch(e){}
   }
 
-  // 1. Securely Identify Participant
   var urlRef = new URLSearchParams(location.search).get("ref");
   var phone = sessionStorage.getItem("hdyc_phone");
-  var r = await HDYC.sb.rpc('get_participant_id', { p_reg: urlRef || null, p_phone: phone || null });
-  if (!r.data) { alert("Please open this from your Portal."); location.href = "/signin.html"; return; }
+  if(!phone) { alert("Please sign in to your Portal first."); location.href = "/pass.html"; return; }
+
+  var r = await HDYC.sb.rpc('get_participant_id', { p_reg: urlRef || null, p_phone: phone });
+  if (!r.data) { alert("We could not find your registration."); location.href = "/pass.html"; return; }
   var pid = r.data;
 
-  // 2. Check/Create Daily Session
   var today = new Date().toISOString().split('T')[0];
   var sessionQuery = await HDYC.sb.from("game_sessions").select("*").eq("participant_id", pid).eq("session_date", today).single();
   var session = sessionQuery.data;
@@ -107,7 +103,6 @@
     session = newSession;
   }
 
-  // 3. Load Progress
   var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
   var prog = progQuery.data;
   if (!prog) { 
@@ -115,12 +110,9 @@
     await HDYC.sb.from("trivia_progress").insert({ participant_id: pid, total_tournament_score: 0 });
   }
 
-  // 4. Enforce Limit & Rewards
   if (session.questions_played >= 15) {
     $("loading").classList.add("hidden");
     $("limit-screen").classList.remove("hidden");
-    
-    // Check for Perfect Score Reward
     if (session.correct_today === 15) {
       var rewardRes = await HDYC.sb.rpc("claim_perfect_score", { p_pid: pid });
       if (rewardRes.data && rewardRes.data.success) {
@@ -138,7 +130,6 @@
   $("hud-q-count").textContent = (session.questions_played + 1) + "/15";
 
   var timerInterval;
-  var currentPoints = 10;
 
   async function loadQuestion() {
     if (session.questions_played >= 15) { location.reload(); return; }
@@ -149,12 +140,10 @@
     $("options-box").innerHTML = "";
     $("hud-q-count").textContent = (session.questions_played + 1) + "/15";
 
-    // Dynamic Difficulty: 0-4 Easy, 5-9 Moderate, 10-14 Hard
     var currentDifficulty = 'easy';
     if (session.questions_played >= 10) currentDifficulty = 'hard';
     else if (session.questions_played >= 5) currentDifficulty = 'moderate';
 
-    // Fetch Anti-Cheat Question using PID
     var qQuery = await HDYC.sb.rpc("get_random_question", { p_difficulty: currentDifficulty, p_pid: pid });
     if (!qQuery.data) { $("q-text").textContent = "No questions available."; return; }
     
@@ -181,7 +170,6 @@
     timerInterval = setInterval(function() {
       timeLeft--;
       $("timer-bar").style.width = (timeLeft / 15 * 100) + "%";
-      
       if (timeLeft === 5) $("timer-bar").style.background = "var(--warn)";
       if (timeLeft === 3) $("timer-bar").style.background = "var(--bad)";
       

@@ -153,6 +153,106 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
+  <!-- Put this at the bottom of your dashboard.html, replacing the old <script> -->
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+var $ = function(i){return document.getElementById(i);};
+if (!window.HDYC || !HDYC.sb) { alert("Database not connected."); return; }
+
+var P = [], PC = [], H = [], G = [];
+var activeReg = null, activeParish = null, modalMode = 'individual';
+var USER_ROLE = "Admin"; // Default
+
+function n(v){return Number(v||0).toLocaleString("en-UG");}
+function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
+
+// 1. INITIALIZE TABS
+$("tabs").onclick = function(e) {
+  var b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
+  ["overview", "regs", "groups", "parish", "lodging", "announce", "push", "hunt", "social", "tickets", "audit", "analytics", "broadcast", "certs", "comms"].forEach(function(t){ 
+    var el = $("t-" + t);
+    if(el) el.classList.toggle("hidden", t !== b.dataset.t);
+  });
+  if (b.dataset.t === "hunt") loadHunt();
+  if (b.dataset.t === "audit") loadAudit();
+  if (b.dataset.t === "social") loadSocial();
+  if (b.dataset.t === "tickets") loadTickets();
+  if (b.dataset.t === "analytics") loadAnalytics();
+};
+
+// 2. AUTH & ROLE CHECK
+async function init() {
+    try {
+        var session = await HDYC.sb.auth.getSession();
+        if (!session.data.session) { location.href = "/signin.html#team"; return; }
+        
+        // Fetch role securely
+        var roleQuery = await HDYC.sb.rpc("get_my_role");
+        if (roleQuery.data) USER_ROLE = roleQuery.data;
+
+        var tm = await HDYC.sb.from("team_members").select("full_name").limit(1);
+        $("who").textContent = (tm.data[0]?.full_name || "") + " · " + USER_ROLE;
+        
+        // Show Treasury button only for Admin/Treasurer
+        if (USER_ROLE === "Admin" || USER_ROLE === "Treasurer") {
+            $("treasuryBtn").style.display = "inline-block";
+        }
+
+        // Apply Role-Based UI Hiding
+        applyRoleRestrictions();
+
+        $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
+        await load();
+    } catch(e) {
+        $("kps").innerHTML = '<div class="alert err">Error loading dashboard: ' + e.message + '</div>';
+    }
+}
+
+function applyRoleRestrictions() {
+    // Hide everything by default for specific roles
+    var tabs = document.querySelectorAll("#tabs button");
+    
+    tabs.forEach(function(tab) {
+        var t = tab.dataset.t;
+        
+        // Treasury only sees financial stuff
+        if (USER_ROLE === "Treasurer") {
+            if (!["overview", "parish", "regs", "comms"].includes(t)) tab.style.display = "none";
+        }
+        
+        // Protocol only sees scanning/audit
+        if (USER_ROLE === "Protocol") {
+            if (!["overview", "regs", "audit", "tickets"].includes(t)) tab.style.display = "none";
+        }
+        
+        // Kitchen only sees lodging/meals (and we hide payment stuff)
+        if (USER_ROLE === "Kitchen") {
+            if (!["overview", "lodging", "tickets"].includes(t)) tab.style.display = "none";
+        }
+    });
+}
+
+// 3. LOAD DATA (Same as before, but respecting roles)
+async function load() {
+  var r1 = await HDYC.sb.rpc("get_dashboard_data");
+  var r2 = await HDYC.sb.from("hostels").select("*").order("name");
+  var r3 = await HDYC.sb.from("parish_contribution_status").select("*").order("parish");
+  var r4 = await HDYC.sb.from("group_status").select("*").order("name");
+  
+  if (r1.error) throw new Error(r1.error.message);
+  P = r1.data || []; H = r2.data || []; PC = r3.data || []; G = r4.data || [];
+
+  renderKPIs(); renderRegs(); renderGroups(); renderParish(); renderLodging();
+  $("upd").textContent = "Updated " + new Date().toLocaleTimeString();
+}
+
+// ... [Keep the rest of your render functions and loaders exactly the same] ...
+// ... [Don't forget to keep the payment modal, hunt loaders, etc.] ...
+
+init();
+});
+</script>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
 var $ = function(i){return document.getElementById(i);};

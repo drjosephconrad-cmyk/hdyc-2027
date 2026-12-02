@@ -9,8 +9,8 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
 /* --- PORTAL LAYOUT --- */
-.portal-grid { display: grid; gap: 20px; grid-template-columns: 1fr; margin-bottom: 40px; }
-@media(min-width: 900px) { .portal-grid { grid-template-columns: 1.8fr 1.2fr; } }
+.portal-grid { display: grid; gap: 24px; grid-template-columns: 1fr; margin-top: 30px; }
+@media(min-width: 900px) { .portal-grid { grid-template-columns: 1.2fr 1fr; } }
 .col-left { display: flex; flex-direction: column; gap: 20px; }
 .col-right { display: flex; flex-direction: column; gap: 20px; }
 
@@ -44,31 +44,36 @@
 .widget h3 { margin: 0 0 15px; font-size: 1.1rem; color: var(--navy); display: flex; align-items: center; gap: 10px; }
 .widget .icon { background: #f0f9ff; color: #0369a1; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
 .widget p { margin: 0; font-size: 0.95rem; }
-.notif-item { border-bottom: 1px solid #eee; padding: 10px 0; }
+.notif-item { border-bottom: 1px solid #eee; padding: 12px 0; }
 .notif-item:last-child { border-bottom: none; }
 .notif-date { font-size: 0.75rem; color: #888; display: block; margin-bottom: 4px; }
 .notif-title { font-weight: bold; color: var(--navy); margin-bottom: 2px; font-size: 0.95rem; }
 </style>
 </head>
 <body data-page="pass">
+
+<!-- site.js automatically injects the Header here -->
 <header id="site-header"></header>
+
 <main class="section"><div class="container" style="max-width:1000px">
   
   <div id="msg"></div>
   
-  <form class="card hidden" id="f-l" autocomplete="off">
-    <h2>My Portal</h2>
-    <p class="small muted">Use the registration number you received and the phone number you registered with.</p>
+  <form class="card hidden" id="f-l" autocomplete="off" style="max-width: 500px; margin: 40px auto;">
+    <h2 class="center">Open My Portal</h2>
+    <p class="small muted center">Use the registration number you received and the phone number you registered with.</p>
     <div class="field"><label>Registration number</label><input id="l-ref" placeholder="HDYC27-I-0001" autocapitalize="characters"></div>
     <div class="field"><label>Phone number</label><input id="l-phone" type="tel" inputmode="tel" placeholder="07XXXXXXXX"></div>
-    <button class="btn btn-gold btn-block" type="submit">Open my portal</button>
+    <button class="btn btn-gold btn-block" type="submit">Sign In</button>
   </form>
 
   <div id="portal" class="hidden">
-    <!-- We will dynamically inject the layout here -->
+    <!-- We will dynamically inject the portal layout here -->
   </div>
 
 </div></main>
+
+<!-- site.js automatically injects the Footer here -->
 <footer id="site-footer"></footer>
 
 <!-- HIDDEN CONTAINER FOR PERFECT DOWNLOADS -->
@@ -77,6 +82,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="/assets/site.js"></script>
+
 <script>
 (function () {
   "use strict";
@@ -88,7 +94,6 @@
 
   function msg(t, type) { $("msg").innerHTML = t ? '<div class="alert ' + (type || "err") + '">' + E(t) + "</div>" : ""; }
   function n(v) { return Number(v || 0).toLocaleString("en-UG"); }
-  function bc(s) { return s === "Paid" || s === "Confirmed" ? "ok" : (s === "Partial" || s === "Pending" ? "warn" : "bad"); }
   
   function showLookup() { 
     $("f-l").classList.remove("hidden"); 
@@ -140,7 +145,7 @@
 
     var qrImgUrl = getQRImage(qrText(d), 400, 2);
     
-    // Build Programme HTML
+    // Build Programme HTML for the back of the card
     var progHtml = PROG_DATA.map(function(p){
       return '<div class="prog-item"><b>Day ' + p.day_no + ' · ' + p.time + '</b>' + E(p.title) + '</div>';
     }).join("");
@@ -179,21 +184,22 @@
               </div>
             </div>
           </div>
-          <p class="small muted text-center" style="margin-top:-10px;">👆 Tap the card to flip and see your programme</p>
+          <p class="small muted text-center" style="margin-top:10px;">👆 Tap the card to flip and see your programme</p>
           
-          <div class="btn-row" style="margin-top:10px;">
-             <button class="btn btn-navy" onclick="downloadCard()">⬇️ Download Pass</button>
-             <a href="/game.html" class="btn btn-gold">🎮 Play Bible Game</a>
+          <div class="btn-row" style="margin-top:15px; flex-direction:column;">
+             <button class="btn btn-navy btn-block" onclick="downloadCard()">⬇️ Download Pass</button>
+             <a href="/game.html" class="btn btn-gold btn-block">🎮 Play Bible Game</a>
           </div>
         </div>
 
         <!-- RIGHT: NYC KEYA WIDGETS -->
         <div class="col-right">
+          
           <div class="widget" style="border-left: 4px solid var(--gold);">
             <h3><span class="icon">💳</span> Payment Status</h3>
             <p id="pay-status-text"></p>
-            <div id="pay-action" style="margin-top: 10px; display: none;">
-              <a href="/donate.html" class="btn btn-gold btn-block" style="padding: 10px;">Pay via Mobile Money</a>
+            <div id="pay-action" style="margin-top: 12px; display: none;">
+              <a href="/donate.html" class="btn btn-gold btn-block" style="padding: 10px;">Pay Registration Fee (Mobile Money)</a>
             </div>
           </div>
           
@@ -208,21 +214,27 @@
               <p class="small muted">Loading updates...</p>
             </div>
           </div>
+
+          <div class="widget" style="text-align:center; background:#f8f9fa;">
+            <p class="small muted" style="margin-bottom:10px;">Are you a Parish Leader?</p>
+            <a href="/contribute.html" class="btn btn-ghost dark btn-block">View Parish Contributions</a>
+          </div>
+
         </div>
       </div>
     `;
 
     // Populate Widget Data
-    if (d.payment_status === "Paid") {
+    if (d.payment_status === "Paid" || d.balance <= 0) {
         $("pay-status-text").innerHTML = "✅ <b>Fully Paid</b>. Your QR pass is active. See you at Mpasaana!";
     } else {
-        $("pay-status-text").innerHTML = "⚠️ <b>Payment Pending</b>. Balance: UGX " + n(d.balance);
+        $("pay-status-text").innerHTML = "⚠️ <b>Payment Pending</b>. Outstanding balance: <b>UGX " + n(d.balance) + "</b>";
         $("pay-action").style.display = "block";
     }
 
     $("lodging-text").innerHTML = d.hostel ? "You are assigned to: <b>" + E(d.hostel) + "</b>" : "No lodging assigned yet. The secretariat will update this soon.";
 
-    // Fetch Notifications
+    // Fetch Notifications from Supabase
     sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(3).then(function(res){
         if(res.data && res.data.length > 0) {
             $("notif-feed").innerHTML = res.data.map(function(a){
@@ -255,7 +267,11 @@
     }, 100);
   };
 
-  load();
+  if (ref && phone) {
+    load();
+  } else {
+    showLookup();
+  }
 })();
 </script>
 </body>

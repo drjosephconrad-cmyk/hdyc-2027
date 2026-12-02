@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Leaderboard · HDYC 2027</title>
+<style>
+    .podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin-top: 30px; }
+    .podium-item { background: #fff; border-radius: 12px 12px 0 0; text-align: center; padding: 15px 10px; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); width: 30%; }
+    .podium-item.gold { height: 200px; background: linear-gradient(to top, #fff, #fff7de); border-top: 4px solid #d4af37; }
+    .podium-item.silver { height: 160px; background: linear-gradient(to top, #fff, #f8f9fa); border-top: 4px solid #a0aec0; }
+    .podium-item.bronze { height: 140px; background: linear-gradient(to top, #fff, #fdf6e3); border-top: 4px solid #b7791f; }
+    .podium-item h3 { margin: 0; font-size: 1.2rem; color: var(--navy); }
+    .podium-item p { margin: 5px 0; font-weight: bold; color: var(--gold); font-size: 1.5rem; }
+    .podium-item small { color: var(--muted); display: block; }
+    .list-item { display: flex; justify-content: space-between; padding: 15px; border-bottom: 1px solid #eee; background: #fff; margin-bottom: 5px; border-radius: 8px; font-weight: 600; }
+</style>
+</head>
+<body data-page="leaderboard">
+<header id="site-header"></header>
+
+<main class="section"><div class="container" style="max-width: 800px">
+    <h1 class="center">🏆 Parish Leaderboard</h1>
+    <p class="center muted">Which parish is leading the way to Mpasaana?</p>
+
+    <div class="podium" id="podium">
+        <!-- Top 3 will go here -->
+    </div>
+
+    <div style="margin-top: 30px;">
+        <div style="display:flex; justify-content:space-between; padding: 10px; font-weight: bold; color: var(--navy); text-transform: uppercase; font-size: 0.8rem; border-bottom: 2px solid var(--navy);">
+            <span>Rank & Parish</span>
+            <span>Game Score</span>
+            <span>Registrations</span>
+        </div>
+        <div id="list">
+            <p class="center muted" style="margin-top:20px;">Loading rankings...</p>
+        </div>
+    </div>
+</div></main>
+
+<footer id="site-footer"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/assets/site.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async function() {
+    if (!window.HDYC || !HDYC.sb) return;
+
+    const { data, error } = await HDYC.sb.from('public_leaderboard').select('*');
+    if (error || !data) return;
+
+    // Render Top 3 Podium
+    const top3 = data.slice(0, 3);
+    const podium = document.getElementById('podium');
+    
+    if (top3.length > 0) {
+        podium.innerHTML = `
+            ${top3[1] ? `<div class="podium-item silver"><h3>2nd</h3><p>${top3[1].total_game_score}</p><small>${top3[1].parish}</small></div>` : ''}
+            ${top3[0] ? `<div class="podium-item gold"><h3>1st</h3><p>${top3[0].total_game_score}</p><small>${top3[0].parish}</small></div>` : ''}
+            ${top3[2] ? `<div class="podium-item bronze"><h3>3rd</h3><p>${top3[2].total_game_score}</p><small>${top3[2].parish}</small></div>` : ''}
+        `;
+    }
+
+    // Render Full List (Starting from 4th)
+    const rest = data.slice(3);
+    if (rest.length > 0) {
+        document.getElementById('list').innerHTML = rest.map((r, i) => `
+            <div class="list-item">
+                <span>${i + 4}. ${r.parish}</span>
+                <span style="color:var(--gold)">${r.total_game_score} pts</span>
+                <span class="muted">${r.total_registrations} youth</span>
+            </div>
+        `).join('');
+    } else {
+        document.getElementById('list').innerHTML = '<p class="center muted">Waiting for more parishes to join...</p>';
+    }
+});
+</script>
+</body>
+</html>

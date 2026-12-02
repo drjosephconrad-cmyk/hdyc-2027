@@ -35,6 +35,9 @@
       <div class="small muted"><span id="who">Loading…</span> · <span id="upd"></span></div>
     </div>
     <div>
+      <!-- NEW TREASURY BUTTON (Hidden by default) -->
+      <a class="sbtn" href="/treasury.html" id="treasuryBtn" style="display:none; background:#0b1f3a; color:#fff; border:2px solid var(--gold);">💰 Treasury</a>
+      
       <a class="sbtn" href="/scan.html">📷 Scanner</a>
       <a class="sbtn" href="/badges.html">🖨️ Badges</a>
       <button class="sbtn g" id="refresh">Refresh</button>
@@ -181,10 +184,18 @@ async function init() {
     try {
         var session = await HDYC.sb.auth.getSession();
         if (!session.data.session) { location.href = "/signin.html#team"; return; }
+        
         var tm = await HDYC.sb.from("team_members").select("full_name,role").limit(1);
         if (!tm.data || !tm.data.length) { location.href = "/signin.html#team"; return; }
         
+        var role = (tm.data[0].role || "").toLowerCase();
         $("who").textContent = (tm.data[0].full_name || "") + " · " + (tm.data[0].role || "Admin");
+        
+        // SHOW TREASURY BUTTON IF ADMIN OR TREASURER
+        if (role === "admin" || role === "treasurer") {
+            $("treasuryBtn").style.display = "inline-block";
+        }
+
         $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
 
         await load();
@@ -206,7 +217,7 @@ async function load() {
   $("upd").textContent = "Updated " + new Date().toLocaleTimeString();
 }
 
-// 3. RENDER FUNCTIONS (Same as before)
+// 3. RENDER FUNCTIONS
 function renderKPIs() {
   var totalReg = P.length;
   var totalFee = P.reduce(function(s,x){ return s + Number(x.fee||0); }, 0);

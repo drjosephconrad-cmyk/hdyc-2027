@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1f3a">
 <style>
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .kps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 @media(min-width:800px){.kps{grid-template-columns:repeat(4,1fr)}}
 .kp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow); text-align:center;}
@@ -15,51 +17,62 @@
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:20px 0 14px;border-bottom:2px solid var(--line);padding-bottom:10px}
 .tabs button{padding:10px 16px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;font-size:.9rem;white-space:nowrap}
 .tabs button.on{background:var(--navy);color:#fff}
+.sbtn{padding:6px 12px;border:0;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;display:inline-block;margin:2px}
+.sbtn.g{background:var(--ok);color:#fff}
+.sbtn.r{background:var(--bad);color:#fff}
 </style>
 </head>
 <body data-page="treasury">
 <header id="site-header"></header>
 <main class="section"><div class="container">
   
-  <div class="top" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+  <div class="top">
     <div>
       <h1 style="margin:0">Treasury Office</h1>
-      <div class="small muted"><span id="who">Loading…</span> · <span id="upd"></span></div>
+      <div class="small muted"><span id="who">Loading…</span> · <span id="role">Checking…</span></div>
     </div>
     <div>
-      <a class="sbtn" href="/dashboard.html" style="background:var(--gold);color:var(--navy);padding:8px 12px;text-decoration:none;border-radius:8px;font-weight:bold">← Back to Command Center</a>
-      <button class="sbtn r" id="out" style="background:var(--bad);color:#fff;padding:8px 12px;border:0;border-radius:8px;cursor:pointer">Sign Out</button>
+      <a class="sbtn" href="/dashboard.html" style="background:var(--gold);color:var(--navy);">← Back to Command Center</a>
+      <button class="sbtn r" id="out">Sign Out</button>
     </div>
   </div>
 
-  <!-- HIGH LEVEL KPIs -->
+  <!-- KPIs -->
   <div class="kps" id="kps">
-    <div class="kp"><b id="t-fees">...</b><span>Fees Collected</span></div>
-    <div class="kp"><b id="t-parish">...</b><span>Parish Contributions</span></div>
-    <div class="kp"><b id="t-donations">...</b><span>Donations Verified</span></div>
-    <div class="kp"><b id="t-prizes">...</b><span>Game Prizes Issued</span></div>
+    <div class="kp"><b id="t-fees" style="color:var(--ok);">...</b><span>Fees Collected</span></div>
+    <div class="kp"><b id="t-parish" style="color:var(--navy);">...</b><span>Parish Contributions</span></div>
+    <div class="kp"><b id="t-donations" style="color:var(--gold);">...</b><span>Donations Verified</span></div>
+    <div class="kp"><b id="t-prizes" style="color:var(--bad);">...</b><span>Game Prizes Issued</span></div>
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="on" data-t="claims">Pending Payment Claims</button>
-    <button data-t="parish">Parish Bank Slips</button>
-    <button data-t="prizes">🎁 Game Prize Claims</button>
+    <button class="on" data-t="individual">👤 Individual Claims</button>
+    <button data-t="parish">⛪ Parish Bank Slips</button>
+    <button data-t="prizes">🎁 Game Prizes</button>
+    <button data-t="history">✅ Verified History</button>
   </div>
 
-  <!-- PAYMENT CLAIMS (Individual & Group) -->
-  <div id="t-claims">
+  <!-- INDIVIDUAL CLAIMS -->
+  <div id="t-individual">
     <div class="card">
-      <h3>Pending Payment Claims</h3>
-      <p class="small muted">These are users who submitted a Mobile Money Transaction ID.</p>
-      <div id="claims-list" style="margin-top:14px"></div>
+      <h3>Pending Individual Claims</h3>
+      <p class="small muted">Verify the MoMo transaction reference against your statement. Approving this will automatically mark the participant as "Paid".</p>
+      <div class="tbl-wrap" style="margin-top:14px"><table>
+        <thead><tr><th>Date</th><th>Name / Phone</th><th>Amount</th><th>Method</th><th>Reference</th><th>Actions</th></tr></thead>
+        <tbody id="individual-tbody"></tbody>
+      </table></div>
     </div>
   </div>
 
-  <!-- PARISH BANK SLIPS -->
+  <!-- PARISH CLAIMS -->
   <div id="t-parish" class="hidden">
     <div class="card">
-      <h3>Parish Bank Slips</h3>
-      <div id="parish-list" style="margin-top:14px"></div>
+      <h3>Pending Parish Bank Slips</h3>
+      <p class="small muted">Verify the bank deposit slip. This updates the Parish Contribution total.</p>
+      <div class="tbl-wrap" style="margin-top:14px"><table>
+        <thead><tr><th>Date</th><th>Parish</th><th>Claimant</th><th>Amount</th><th>Reference</th><th>Actions</th></tr></thead>
+        <tbody id="parish-tbody"></tbody>
+      </table></div>
     </div>
   </div>
 
@@ -67,8 +80,19 @@
   <div id="t-prizes" class="hidden">
     <div class="card">
       <h3>Game Prize Claims</h3>
-      <p class="small muted">Youth who won Bible Millionaire and are claiming their Airtime/Data.</p>
+      <p class="small muted">Youth who won the Bible Game and are claiming their reward.</p>
       <div id="prize-list" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="t-history" class="hidden">
+    <div class="card">
+      <h3>Verified / Rejected History</h3>
+      <div class="tbl-wrap" style="margin-top:14px"><table>
+        <thead><tr><th>Date</th><th>Kind</th><th>Name / Parish</th><th>Amount</th><th>Verified By</th><th>Status</th></tr></thead>
+        <tbody id="history-tbody"></tbody>
+      </table></div>
     </div>
   </div>
 
@@ -78,93 +102,175 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/site.js"></script>
 <script>
-(async function(){
+document.addEventListener("DOMContentLoaded", function(){
 var $ = function(i){return document.getElementById(i);};
-if (!HDYC.sb) return alert("Not connected");
+if (!window.HDYC || !HDYC.sb) { alert("Database not connected."); return; }
 
-var session = await HDYC.sb.auth.getSession();
-if (!session.data.session) { location.href = "/signin.html#team"; return; }
-$("who").textContent = session.data.session.email;
-$("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
+var USER_ROLE = "";
+function n(v){return Number(v||0).toLocaleString("en-UG");}
 
-// Tab Switcher
+// 1. TABS
 $("tabs").onclick = function(e) {
   var b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
-  ["claims", "parish", "prizes"].forEach(function(t){ $("t-" + t).classList.toggle("hidden", t !== b.dataset.t); });
+  ["individual", "parish", "prizes", "history"].forEach(function(t){ 
+    $("t-" + t).classList.toggle("hidden", t !== b.dataset.t);
+  });
   if (b.dataset.t === "prizes") loadPrizes();
+  if (b.dataset.t === "history") loadHistory();
 };
 
-async function load() {
-  // 1. Fetch Stats
-  var r1 = await HDYC.sb.from("payments").select("amount");
-  var r2 = await HDYC.sb.from("claims").select("amount").eq("kind", "parish").eq("status", "Confirmed");
-  var r3 = await HDYC.sb.from("donations").select("amount").eq("status", "Verified");
-  var r4 = await HDYC.sb.from("game_winners").select("id");
+// 2. AUTH CHECK
+async function init() {
+    var session = await HDYC.sb.auth.getSession();
+    if (!session.data.session) { location.href = "/signin.html#team"; return; }
+    
+    var roleQuery = await HDYC.sb.rpc("get_my_role");
+    USER_ROLE = roleQuery.data || "Admin";
+    $("role").textContent = USER_ROLE;
+    $("who").textContent = session.data.session.email;
+    
+    if (USER_ROLE !== "Admin" && USER_ROLE !== "Treasurer") {
+        alert("Access Denied. Only Treasurers and Admins can view this page.");
+        location.href = "/dashboard.html"; return;
+    }
 
-  var fees = (r1.data||[]).reduce((s,x)=>s+Number(x.amount),0);
-  var parish = (r2.data||[]).reduce((s,x)=>s+Number(x.amount),0);
-  var donations = (r3.data||[]).reduce((s,x)=>s+Number(x.amount),0);
-  
-  $("t-fees").textContent = "UGX " + fees.toLocaleString();
-  $("t-parish").textContent = "UGX " + parish.toLocaleString();
-  $("t-donations").textContent = "UGX " + donations.toLocaleString();
-  $("t-prizes").textContent = (r4.data||[]).length + " Issued";
-
-  // 2. Load Pending Claims (Individual)
-  var rc = await HDYC.sb.from("claims").select("*").eq("kind", "participant").eq("status", "Pending").order("created_at");
-  $("claims-list").innerHTML = (rc.data||[]).map(function(c){
-    return '<div style="border-bottom:1px solid var(--line); padding:10px 0; display:flex; justify-content:space-between; align-items:center;">'
-      + '<div><b>UGX ' + Number(c.amount).toLocaleString() + '</b> · ' + HDYC.esc(c.method) + '<br><small class="muted">Ref: ' + HDYC.esc(c.txn_ref) + '</small></div>'
-      + '<button class="sbtn g" onclick="approveClaim(\'' + c.id + '\')">Approve</button>'
-      + '</div>';
-  }).join("") || '<p class="muted small">No pending individual claims.</p>';
-
-  // 3. Load Pending Parish Claims
-  var rp = await HDYC.sb.from("claims").select("*").eq("kind", "parish").eq("status", "Pending").order("created_at");
-  $("parish-list").innerHTML = (rp.data||[]).map(function(c){
-    var slipHtml = c.receipt_url ? '<a href="' + c.receipt_url + '" target="_blank" class="sbtn" style="background:var(--navy);color:#fff;text-decoration:none;padding:4px 8px;border-radius:4px;font-size:0.7rem;">View Slip</a>' : '';
-    return '<div style="border-bottom:1px solid var(--line); padding:10px 0; display:flex; justify-content:space-between; align-items:center;">'
-      + '<div><b>' + HDYC.esc(c.parish_name) + '</b> · UGX ' + Number(c.amount).toLocaleString() + '<br><small class="muted">' + HDYC.esc(c.claimant_name) + '</small></div>'
-      + '<div style="display:flex; gap:6px;">' + slipHtml + '<button class="sbtn g" onclick="approveParish(\'' + c.id + '\')">Approve</button></div>'
-      + '</div>';
-  }).join("") || '<p class="muted small">No pending parish slips.</p>';
+    $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
+    
+    loadKPIs();
+    loadIndividualClaims();
+    loadParishClaims();
 }
 
-window.approveClaim = async function(id) {
-  if (!confirm("Confirm you have seen this money in the account?")) return;
-  var c = await HDYC.sb.from("claims").select("*").eq("id", id).single();
-  await HDYC.sb.rpc("record_payment", { p_reg: c.data.reg_number, p_amount: c.data.amount, p_method: c.data.method, p_reference: c.data.txn_ref, p_note: "Approved via Treasury" });
-  await HDYC.sb.from("claims").update({ status: "Confirmed" }).eq("id", id);
-  HDYC.toast("Payment approved and recorded", "ok");
-  load();
+// 3. LOAD KPIs
+async function loadKPIs() {
+    var r1 = await HDYC.sb.from("payments").select("amount");
+    var r2 = await HDYC.sb.from("claims").select("amount").eq("kind", "parish").eq("status", "Verified");
+    var r3 = await HDYC.sb.from("donations").select("amount").eq("status", "Verified");
+    var r4 = await HDYC.sb.from("game_winners").select("id").eq("status", "Claimed");
+
+    var fees = (r1.data||[]).reduce((s,x)=>s+Number(x.amount),0);
+    var parish = (r2.data||[]).reduce((s,x)=>s+Number(x.amount),0);
+    var donations = (r3.data||[]).reduce((s,x)=>s+Number(x.amount),0);
+    
+    $("t-fees").textContent = "UGX " + n(fees);
+    $("t-parish").textContent = "UGX " + n(parish);
+    $("t-donations").textContent = "UGX " + n(donations);
+    $("t-prizes").textContent = (r4.data||[]).length;
+}
+
+// 4. LOAD INDIVIDUAL CLAIMS
+async function loadIndividualClaims() {
+    var r = await HDYC.sb.from("claims").select("*").eq("kind", "participant").eq("status", "Pending").order("created_at");
+    if (r.error) return;
+
+    $("individual-tbody").innerHTML = r.data.map(function(x){
+        return "<tr>"
+            + "<td>" + new Date(x.created_at).toLocaleDateString() + "</td>"
+            + "<td><b>" + HDYC.esc(x.claimant_name) + "</b><br><small>" + HDYC.esc(x.claimant_phone) + "</small></td>"
+            + "<td><b>UGX " + n(x.amount) + "</b></td>"
+            + "<td>" + HDYC.esc(x.method) + "</td>"
+            + "<td><code>" + HDYC.esc(x.txn_ref) + "</code></td>"
+            + '<td><button class="sbtn g" onclick="approveIndividual(\'' + x.id + '\', \'' + HDYC.esc(x.txn_ref) + '\', \'' + x.amount + '\', \'' + HDYC.esc(x.claimant_phone) + '\')">Approve</button> <button class="sbtn r" onclick="rejectClaim(\'' + x.id + '\')">Reject</button></td>'
+            + "</tr>";
+    }).join("") || '<tr><td colspan="6" class="muted center">No pending individual claims.</td></tr>';
+}
+
+// 5. LOAD PARISH CLAIMS
+async function loadParishClaims() {
+    var r = await HDYC.sb.from("claims").select("*").eq("kind", "parish").eq("status", "Pending").order("created_at");
+    if (r.error) return;
+
+    $("parish-tbody").innerHTML = r.data.map(function(x){
+        var slip = x.receipt_url ? '<a href="' + x.receipt_url + '" target="_blank" class="sbtn" style="background:var(--navy);">View Slip</a>' : '';
+        return "<tr>"
+            + "<td>" + new Date(x.created_at).toLocaleDateString() + "</td>"
+            + "<td><b>" + HDYC.esc(x.parish_name) + "</b></td>"
+            + "<td>" + HDYC.esc(x.claimant_name) + "</td>"
+            + "<td><b>UGX " + n(x.amount) + "</b></td>"
+            + "<td><code>" + HDYC.esc(x.txn_ref) + "</code></td>"
+            + '<td>' + slip + ' <button class="sbtn g" onclick="approveParish(\'' + x.id + '\')">Approve</button> <button class="sbtn r" onclick="rejectClaim(\'' + x.id + '\')">Reject</button></td>'
+            + "</tr>";
+    }).join("") || '<tr><td colspan="6" class="muted center">No pending parish slips.</td></tr>';
+}
+
+// 6. LOAD PRIZES & HISTORY
+async function loadPrizes() {
+    var r = await HDYC.sb.from("game_winners").select("*, participants(full_name, phone)").eq("status", "Unclaimed");
+    $("prize-list").innerHTML = (r.data||[]).map(function(p){
+        return '<div style="border-bottom:1px solid var(--line); padding:10px 0; display:flex; justify-content:space-between; align-items:center;">'
+            + '<div><b>' + HDYC.esc(p.participants.full_name) + '</b> · ' + HDYC.esc(p.participants.phone) + '<br><small class="muted">Prize: ' + HDYC.esc(p.prize_name) + ' | Code: <b>' + p.prize_code + '</b></small></div>'
+            + '<button class="sbtn g" onclick="payPrize(\'' + p.id + '\')">Mark Paid</button>'
+            + '</div>';
+    }).join("") || '<p class="muted small center">No unclaimed game prizes.</p>';
+}
+
+async function loadHistory() {
+    var r = await HDYC.sb.from("claims").select("*").neq("status", "Pending").order("created_at", { ascending: false }).limit(50);
+    if (r.error) return;
+
+    $("history-tbody").innerHTML = r.data.map(function(x){
+        var badge = x.status === 'Verified' ? 'ok' : 'bad';
+        var title = x.kind === 'parish' ? x.parish_name : x.claimant_name;
+        return "<tr>"
+            + "<td>" + new Date(x.created_at).toLocaleDateString() + "</td>"
+            + "<td><span class='badge' style='background:#eee;color:#333;'>" + HDYC.esc(x.kind) + "</span></td>"
+            + "<td><b>" + HDYC.esc(title) + "</b></td>"
+            + "<td>UGX " + n(x.amount) + "</td>"
+            + "<td>" + HDYC.esc(x.verified_by || "Staff") + "</td>"
+            + '<td><span class="badge ' + badge + '">' + x.status + "</span></td>"
+            + "</tr>";
+    }).join("") || '<tr><td colspan="6" class="muted center">No verified history yet.</td></tr>';
+}
+
+// 7. ACTIONS
+window.approveIndividual = async function(id, ref, amount, phone) {
+    if (!confirm("Confirm you have seen UGX " + n(amount) + " in the account with reference " + ref + "?")) return;
+    
+    // 1. Find the participant by phone number
+    var pQuery = await HDYC.sb.from("participants").select("reg_number").eq("phone", phone).single();
+    if (pQuery.error || !pQuery.data) {
+        // Fallback: Try to find by the claimant phone or just mark the claim verified if we can't auto-link.
+        alert("Warning: Could not automatically find a participant with phone " + phone + ". The claim will be marked Verified, but you must update their balance manually.");
+    } else {
+        // 2. Record the payment via RPC (Updates participant's paid/balance)
+        await HDYC.sb.rpc("record_payment", { 
+            p_reg: pQuery.data.reg_number, 
+            p_amount: Number(amount), 
+            p_method: "Mobile Money", 
+            p_reference: ref, 
+            p_note: "Approved via Treasury" 
+        });
+    }
+
+    // 3. Mark claim as Verified
+    await HDYC.sb.from("claims").update({ status: "Verified", verified_by: USER_ROLE }).eq("id", id);
+    HDYC.toast("Payment approved and recorded", "ok");
+    loadKPIs(); loadIndividualClaims(); loadHistory();
 };
 
 window.approveParish = async function(id) {
-  if (!confirm("Confirm you have seen this bank slip and the money in the bank statement?")) return;
-  await HDYC.sb.from("claims").update({ status: "Confirmed" }).eq("id", id);
-  HDYC.toast("Parish slip approved", "ok");
-  load();
+    if (!confirm("Confirm you have seen this bank slip and the money in the bank statement?")) return;
+    await HDYC.sb.from("claims").update({ status: "Verified", verified_by: USER_ROLE }).eq("id", id);
+    HDYC.toast("Parish slip approved", "ok");
+    loadKPIs(); loadParishClaims(); loadHistory();
 };
 
-async function loadPrizes() {
-  var r = await HDYC.sb.from("game_winners").select("*, participants(full_name, phone)").eq("status", "Unclaimed");
-  $("prize-list").innerHTML = (r.data||[]).map(function(p){
-    return '<div style="border-bottom:1px solid var(--line); padding:10px 0; display:flex; justify-content:space-between; align-items:center;">'
-      + '<div><b>' + HDYC.esc(p.participants.full_name) + '</b> · ' + HDYC.esc(p.participants.phone) + '<br><small class="muted">Prize: ' + HDYC.esc(p.prize_name) + ' | Code: <b>' + p.prize_code + '</b></small></div>'
-      + '<button class="sbtn g" onclick="payPrize(\'' + p.id + '\')">Mark Paid</button>'
-      + '</div>';
-  }).join("") || '<p class="muted small">No unclaimed game prizes.</p>';
-}
+window.rejectClaim = async function(id) {
+    if (!confirm("Reject this claim? The user will need to resubmit.")) return;
+    await HDYC.sb.from("claims").update({ status: "Rejected", verified_by: USER_ROLE }).eq("id", id);
+    HDYC.toast("Claim rejected", "bad");
+    loadKPIs(); loadIndividualClaims(); loadParishClaims(); loadHistory();
+};
 
 window.payPrize = async function(id) {
-  await HDYC.sb.from("game_winners").update({ status: "Claimed" }).eq("id", id);
-  HDYC.toast("Prize marked as paid/claimed", "ok");
-  loadPrizes();
+    await HDYC.sb.from("game_winners").update({ status: "Claimed" }).eq("id", id);
+    HDYC.toast("Prize marked as paid/claimed", "ok");
+    loadPrizes(); loadKPIs();
 };
 
-await load();
-})();
+init();
+});
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* =========================================================
-   HDYC 2027 — SHARED SITE FILE (assets/site.js) v4
+   HDYC 2027 — SHARED SITE FILE (assets/site.js) v5
    ========================================================= */
 (function () {
   "use strict";
@@ -159,7 +159,7 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
     }
     tick(); setInterval(tick, 1000);
   };
-    HDYC.getSettings = (function () {
+  HDYC.getSettings = (function () {
     var p = null;
     return function () {
       if (p) return p;
@@ -194,9 +194,10 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
     };
   })();
 
-  // NAVIGATION & FOOTER (ALL LINKS FIXED)
+  // NAVIGATION & FOOTER (LEADERBOARD ADDED)
   var NAV = [
     ["home","/index.html","Home"],
+    ["leaderboard","/leaderboard.html","🏆 Leaderboard"], 
     ["programme","/programme.html","Programme"],
     ["prayer","/prayer.html","Prayer Wall"],
     ["game","/game.html","Bible Game"],
@@ -224,7 +225,7 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
       f.innerHTML = '<div class="container"><div class="cols"><div><div class="ft-logos"><img src="' + LOGO_DYC + '" alt="DYC" onerror="this.style.display=\'none\'"><img src="' + LOGO_YOUTH + '" alt="Youth" onerror="this.style.display=\'none\'"></div>'
         + '<h4>Hoima Diocesan Youth Conference 2027</h4><p id="ft-theme"></p><p id="ft-when"></p></div>'
         + '<div><h4>Quick Links</h4><a href="/register.html">Register</a><a href="/pass.html">My Portal</a><a href="/donate.html">Donate</a><a href="/contribute.html">Parish Contribution</a><a href="/programme.html">Programme</a><a href="/faqs.html">FAQs</a><a href="/privacy.html">Privacy</a><a href="#" id="ft-install">📲 Install the app</a></div>'
-        + '<div><h4>Engagement</h4><a href="/prayer.html">Prayer Wall</a><a href="/game.html">Bible Game</a><a href="/hunt.html">Scavenger Hunt</a><a href="/network.html">Networking</a><a href="/info.html">Essential Info</a></div>'
+        + '<div><h4>Engagement</h4><a href="/leaderboard.html">🏆 Leaderboard</a><a href="/prayer.html">Prayer Wall</a><a href="/game.html">Bible Game</a><a href="/hunt.html">Scavenger Hunt</a><a href="/network.html">Networking</a><a href="/info.html">Essential Info</a></div>'
         + '<div><h4>Contact</h4>' + CONTACTS.map(function (c) { return '<a href="tel:' + c[1] + '">📞 ' + c[0] + ": " + c[1] + "</a>"; }).join("")
         + '<a class="wa" href="' + WHATSAPP + '" target="_blank" rel="noopener">💬 WhatsApp Group</a></div></div>'
         + '<div class="copy">© 2027 Hoima Catholic Diocese Youth Office</div></div>';

@@ -147,7 +147,7 @@
     
     // Build Programme HTML for the back of the card
     var progHtml = PROG_DATA.map(function(p){
-      return '<div class="prog-item"><b>Day ' + p.day_no + ' · ' + p.time + '</b>' + E(p.title) + '</div>';
+      return '<div class="prog-item"><b>Day ' + p.day_no + ' · ' + E(p.start_time || p.time || '') + '</b>' + E(p.title) + '</div>';
     }).join("");
 
     // Build the Layout (ID Card + NYC Widgets)

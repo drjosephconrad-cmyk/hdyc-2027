@@ -1,8 +1,8 @@
 /* HDYC 2027 Service Worker */
-var CACHE = "hdyc27-v7"; // Increased version to force phones to update
+var CACHE = "hdyc27-v8"; // Increased version to force phones to update
 
 var SHELL = [
-  "/", "/index.html", "/offline.html", "/manifest.webmanifest",
+  "/", "/index.html", "/programme.html", "/guide.html", "/speakers.html", "/offline.html", "/manifest.webmanifest",
   "/assets/site.js", "/assets/payments.js",
   "/assets/logo-dyc.jpg", "/assets/logo-youth.jpg",
   "/assets/favicon.png", "/assets/icon-192.png", "/assets/icon-512.png"

@@ -133,6 +133,42 @@
     render(r.data);
   }
 
+
+  // ---- Programme helpers for widgets (Kampala time, UTC+3) ----
+  var EVENT_DAYS = [[2027,1,5],[2027,1,6],[2027,1,7],[2027,1,8],[2027,1,9]];
+  function pMin(str){
+    var m = /(\d{1,2})[:.](\d{2})\s*(am|pm)?/i.exec(str || "");
+    if (!m) { m = /(\d{1,2})\s*(am|pm)/i.exec(str || ""); if (!m) return null; m = [m[0], m[1], "00", m[2]]; }
+    var h = +m[1], mi = +m[2], ap = (m[3] || "").toLowerCase();
+    if (ap === "pm" && h < 12) h += 12; if (ap === "am" && h === 12) h = 0;
+    return h * 60 + mi;
+  }
+  function isMeal(x){ return /breakfast|lunch|supper|dinner|tea break|meal/i.test((x.title || "") + " " + (x.details || "")); }
+  function eventState(){
+    var k = new Date(Date.now() + 3 * 36e5), y = k.getUTCFullYear(), mo = k.getUTCMonth() + 1, dd = k.getUTCDate();
+    for (var i = 0; i < EVENT_DAYS.length; i++) if (EVENT_DAYS[i][0] === y && EVENT_DAYS[i][1] === mo && EVENT_DAYS[i][2] === dd) return { phase: "live", day: i + 1, min: k.getUTCHours() * 60 + k.getUTCMinutes() };
+    var first = Date.UTC(2027, 0, 5) - 3 * 36e5;
+    return { phase: Date.now() < first ? "before" : "after", day: 1, min: 0 };
+  }
+  function widgetNext(){
+    var st = eventState(), day = st.day;
+    var list = PROG_DATA.filter(function(x){ return x.day_no === day && pMin(x.start_time) !== null; });
+    if (st.phase === "after") return '<p class="small muted">The conference has ended. Thank you for being part of DYC 2027. 🙏</p>';
+    var nx = st.phase === "live" ? list.filter(function(x){ return pMin(x.start_time) >= st.min; })[0] : list[0];
+    if (!nx) return '<p class="small muted">No more items today. See the <a href="/programme.html">full programme</a>.</p>';
+    return '<p><b>' + E(nx.title) + '</b></p><p class="small muted">' + E(DAY_LABEL[nx.day_no - 1]) + ' · ' + E(nx.start_time) + (nx.responsible ? ' · ' + E(nx.responsible) : '') + '</p>'
+      + '<p style="margin-top:8px"><a href="/programme.html">Full programme</a></p>';
+  }
+  var DAY_LABEL = ["Tue 5 Jan","Wed 6 Jan","Thu 7 Jan","Fri 8 Jan","Sat 9 Jan"];
+  function widgetMeals(){
+    var st = eventState(), day = st.day;
+    var meals = PROG_DATA.filter(function(x){ return x.day_no === day && isMeal(x); });
+    if (!meals.length) return '<p class="small muted">Meal times will show here once the programme is final.</p>';
+    return '<p class="small muted" style="margin-bottom:6px">' + (st.phase === "live" ? "Today" : DAY_LABEL[day - 1]) + '</p>'
+      + meals.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eee;font-size:.92rem"><span>' + E(x.title) + '</span><b style="white-space:nowrap">' + E(x.start_time || "") + '</b></div>'; }).join("")
+      + '<p class="small muted" style="margin-top:8px">Scan your pass at the gate first, then you are served.</p>';
+  }
+
   function render(d) {
     $("f-l").classList.add("hidden");
     $("portal").classList.remove("hidden");
@@ -209,6 +245,21 @@
           </div>
 
           <div class="widget">
+            <h3><span class="icon">⏭️</span> Next on the programme</h3>
+            <div id="w-next"></div>
+          </div>
+
+          <div class="widget">
+            <h3><span class="icon">🍽️</span> Meal times</h3>
+            <div id="w-meals"></div>
+          </div>
+
+          <div class="widget">
+            <h3><span class="icon">👥</span> My group</h3>
+            <div id="w-group"></div>
+          </div>
+
+          <div class="widget">
             <h3><span class="icon">🔔</span> Announcements</h3>
             <div id="notif-feed">
               <p class="small muted">Loading updates...</p>
@@ -233,6 +284,13 @@
     }
 
     $("lodging-text").innerHTML = d.hostel ? "You are assigned to: <b>" + E(d.hostel) + "</b>" : "No lodging assigned yet. The secretariat will update this soon.";
+
+    $("w-next").innerHTML = widgetNext();
+    $("w-meals").innerHTML = widgetMeals();
+    var gName = d.group_name || d.group || "";
+    $("w-group").innerHTML = (gName ? '<p><b>' + E(gName) + '</b></p>' : '<p><b>Individual registration</b></p>')
+      + '<p class="small muted">' + E(d.parish || "") + (d.reg_number ? ' · ' + E(d.reg_number) : '') + '</p>'
+      + '<p class="small" style="margin-top:8px">Group leader? <a href="/group-portal.html">Open the group portal</a> · <a href="/guide.html">Pilgrim guide</a></p>';
 
     // Fetch Notifications from Supabase
     sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(3).then(function(res){

@@ -234,6 +234,12 @@
           <div class="widget" style="border-left: 4px solid var(--gold);">
             <h3><span class="icon">💳</span> Payment Status</h3>
             <p id="pay-status-text"></p>
+            <div id="momo-box" style="margin-top:12px;display:none">
+              <label class="small" style="font-weight:600">MTN number to charge</label>
+              <input id="momo-phone" type="tel" inputmode="tel" placeholder="07XXXXXXXX" style="margin:6px 0 8px">
+              <button class="btn btn-gold btn-block" id="momo-go" type="button">📲 Pay with MTN MoMo</button>
+              <p class="small muted" id="momo-msg" style="margin:8px 0 0">You will get a prompt on your phone. Enter your MoMo PIN to approve.</p>
+            </div>
             <div id="pay-action" style="margin-top: 12px; display: none;">
               <a href="/donate.html" class="btn btn-gold btn-block" style="padding: 10px;">Pay Registration Fee (Mobile Money)</a>
             </div>
@@ -281,6 +287,11 @@
     } else {
         $("pay-status-text").innerHTML = "⚠️ <b>Payment Pending</b>. Outstanding balance: <b>UGX " + n(d.balance) + "</b>";
         $("pay-action").style.display = "block";
+        $("momo-box").style.display = "block";
+        $("momo-phone").value = phone || "";
+        $("momo-go").onclick = function () { momoPay(); };
+        var pend = ""; try { pend = localStorage.getItem("hdyc_momo_ref") || ""; } catch (x) {}
+        if (pend) { $("momo-msg").textContent = "Checking your earlier MoMo payment…"; pollMomo(pend, 26); }
     }
 
     $("lodging-text").innerHTML = d.hostel ? "You are assigned to: <b>" + E(d.hostel) + "</b>" : "No lodging assigned yet. The secretariat will update this soon.";
@@ -306,6 +317,46 @@
             $("notif-feed").innerHTML = '<p class="small muted">No new updates.</p>';
         }
     });
+  }
+
+  // ---- MTN MoMo online payment ----
+  var MOMO_ERR = {
+    nothing_due: "Nothing is due. Your balance is already clear.",
+    too_many: "Too many attempts. Please wait 10 minutes and try again.",
+    bad_payer: "Enter a valid MTN number, for example 0774 000 000.",
+    not_found: "We could not match your registration. Sign in again.",
+    provider: "MTN could not start the payment. Check the number and try again.",
+    network: "No connection. Check your internet and try again."
+  };
+  async function momoPay() {
+    var m = $("momo-msg"), b = $("momo-go"), payer = $("momo-phone").value.trim();
+    if (payer.replace(/[^0-9]/g, "").length < 9) { m.textContent = MOMO_ERR.bad_payer; return; }
+    b.disabled = true; m.textContent = "Sending the request to MTN…";
+    var j = await HDYC.fn("momo-pay", { action: "start", reg: ref, phone: phone, payer: payer });
+    if (!j.ok) { b.disabled = false; m.textContent = MOMO_ERR[j.error] || "Something went wrong. Please try again, or pay manually."; return; }
+    try { localStorage.setItem("hdyc_momo_ref", j.ref); } catch (x) {}
+    m.textContent = "Approve the MTN prompt on your phone with your PIN…";
+    pollMomo(j.ref, 0);
+  }
+  function pollMomo(refId, n) {
+    setTimeout(async function () {
+      var m = $("momo-msg"), b = $("momo-go");
+      if (!m) return;
+      var j = await HDYC.fn("momo-pay", { action: "status", ref: refId, reg: ref, phone: phone });
+      if (j.ok && j.status === "SUCCESSFUL") {
+        try { localStorage.removeItem("hdyc_momo_ref"); } catch (x) {}
+        HDYC.toast("Payment received. Thank you! 🎉", "ok");
+        HDYC.sms("paid", ref, phone);
+        load(); return;
+      }
+      if (j.ok && j.status === "FAILED") {
+        try { localStorage.removeItem("hdyc_momo_ref"); } catch (x) {}
+        b.disabled = false; m.textContent = "The payment was declined or cancelled. You can try again."; return;
+      }
+      if (!j.ok && j.error === "record_failed") { m.textContent = "Payment received but not yet recorded. Contact the treasurer with your registration number."; b.disabled = false; return; }
+      if (n >= 30) { b.disabled = false; m.textContent = "Still waiting. If you approved, refresh this page in a minute."; return; }
+      pollMomo(refId, n + 1);
+    }, 4000);
   }
 
   // Download functionality

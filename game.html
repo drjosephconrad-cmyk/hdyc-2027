@@ -48,7 +48,7 @@
     <div style="font-size:4rem; margin-bottom:10px;">🏆</div>
     <h2>Daily Limit Reached!</h2>
     <p class="muted">You have successfully answered your 15 questions for today.</p>
-    <p>Come back tomorrow at 6:00 AM to continue climbing the leaderboard!</p>
+    <p>Come back tomorrow to continue climbing the leaderboard!</p>
     <div id="reward-msg" class="alert ok hidden" style="margin-top:15px; text-align:left;"></div>
     <a href="/pass.html" class="btn btn-navy btn-block" style="margin-top:20px;">Back to Portal</a>
   </div>
@@ -93,139 +93,106 @@
   if (!r.data) { alert("We could not find your registration."); location.href = "/pass.html"; return; }
   var pid = r.data;
 
-  var today = new Date().toISOString().split('T')[0];
-  var sessionQuery = await HDYC.sb.from("game_sessions").select("*").eq("participant_id", pid).eq("session_date", today).single();
-  var session = sessionQuery.data;
+  var session = null, score = 0, current = null, timerInterval = null, answered = false;
 
-  if (!session) {
-    var newSession = { participant_id: pid, session_date: today, questions_played: 0, correct_today: 0 };
-    await HDYC.sb.from("game_sessions").insert(newSession);
-    session = newSession;
-  }
+  var st = await HDYC.sb.rpc("game_state", { p_pid: pid });
+  if (st.error || !st.data || st.data.error) { alert("Could not load the game. Please try again."); location.href = "/pass.html"; return; }
+  session = st.data; score = session.score || 0;
 
-  var progQuery = await HDYC.sb.from("trivia_progress").select("*").eq("participant_id", pid).single();
-  var prog = progQuery.data;
-  if (!prog) { 
-    prog = { total_tournament_score: 0 };
-    await HDYC.sb.from("trivia_progress").insert({ participant_id: pid, total_tournament_score: 0 });
-  }
-
-  if (session.questions_played >= 15) {
+  async function showLimit() {
     $("loading").classList.add("hidden");
+    $("game").classList.add("hidden");
     $("limit-screen").classList.remove("hidden");
-    if (session.correct_today === 15) {
-      var rewardRes = await HDYC.sb.rpc("claim_perfect_score", { p_pid: pid });
-      if (rewardRes.data && rewardRes.data.success) {
-        var rw = rewardRes.data;
-        $("reward-msg").innerHTML = "🎉 <b>PERFECT SCORE!</b> You won today's Airtime Draw.<br><br>Reward Code: <b style='font-size:1.2rem;color:var(--navy);'>" + rw.code + "</b><br>Show this code at the Treasury Desk to claim.";
-        $("reward-msg").classList.remove("hidden");
-      }
+    var rewardRes = await HDYC.sb.rpc("claim_perfect_score", { p_pid: pid });
+    if (rewardRes.data && rewardRes.data.success) {
+      $("reward-msg").innerHTML = "🎉 <b>PERFECT SCORE!</b> You won today's Airtime Draw.<br><br>Reward Code: <b style='font-size:1.2rem;color:var(--navy);'>" + HDYC.esc(rewardRes.data.code) + "</b><br>Show this code at the Treasury Desk to claim.";
+      $("reward-msg").classList.remove("hidden");
     }
-    return;
   }
+
+  if (session.finished) { await showLimit(); return; }
 
   $("loading").classList.add("hidden");
   $("game").classList.remove("hidden");
-  $("hud-score").textContent = prog.total_tournament_score;
-  $("hud-q-count").textContent = (session.questions_played + 1) + "/15";
-
-  var timerInterval;
+  $("hud-score").textContent = score;
 
   async function loadQuestion() {
-    if (session.questions_played >= 15) { location.reload(); return; }
-
+    answered = false;
     $("feedback").textContent = "";
     $("teach-box").textContent = "";
     $("next-btn").classList.add("hidden");
     $("options-box").innerHTML = "";
-    $("hud-q-count").textContent = (session.questions_played + 1) + "/15";
+    $("q-text").textContent = "Loading question…";
 
-    var currentDifficulty = 'easy';
-    if (session.questions_played >= 10) currentDifficulty = 'hard';
-    else if (session.questions_played >= 5) currentDifficulty = 'moderate';
+    var qr = await HDYC.sb.rpc("game_question", { p_pid: pid });
+    var q = qr.data;
+    if (qr.error || !q || q.error) { $("q-text").textContent = "Could not load a question. Check your connection and try again."; $("next-btn").textContent = "Retry"; $("next-btn").classList.remove("hidden"); return; }
+    if (q.done) { await showLimit(); return; }
 
-    var qQuery = await HDYC.sb.rpc("get_random_question", { p_difficulty: currentDifficulty, p_pid: pid });
-    if (!qQuery.data) { $("q-text").textContent = "No questions available."; return; }
-    
-    var q = qQuery.data;
+    current = q;
+    $("hud-q-count").textContent = q.number + "/15";
     $("q-text").textContent = q.question;
-    
-    var options = typeof q.options === 'string' ? JSON.parse(q.options) : q.options;
-    var optionObjs = options.map((text, index) => ({ text: text, isCorrect: index === q.correct_index }));
-    optionObjs.sort(() => 0.5 - Math.random());
-
-    $("options-box").innerHTML = optionObjs.map(function(opt, i){
-      return '<button class="option" onclick="checkAnswer(this, ' + opt.isCorrect + ', \'' + HDYC.esc(q.explanation || '') + '\')">' + HDYC.esc(opt.text) + '</button>';
+    var options = typeof q.options === "string" ? JSON.parse(q.options) : q.options;
+    var objs = options.map(function (text, i) { return { text: text, idx: i }; });
+    objs.sort(function () { return 0.5 - Math.random(); });
+    $("options-box").innerHTML = objs.map(function (o) {
+      return '<button class="option" data-idx="' + o.idx + '">' + HDYC.esc(o.text) + "</button>";
     }).join("");
-
-    startTimer();
+    startTimer(q.seconds_left || 15);
   }
 
-  function startTimer() {
+  function startTimer(secs) {
     clearInterval(timerInterval);
-    var timeLeft = 15; 
-    $("timer-bar").style.width = "100%";
+    var timeLeft = secs;
+    $("timer-bar").style.width = (timeLeft / 15 * 100) + "%";
     $("timer-bar").style.background = "var(--ok)";
-    
-    timerInterval = setInterval(function() {
+    timerInterval = setInterval(function () {
       timeLeft--;
-      $("timer-bar").style.width = (timeLeft / 15 * 100) + "%";
-      if (timeLeft === 5) $("timer-bar").style.background = "var(--warn)";
-      if (timeLeft === 3) $("timer-bar").style.background = "var(--bad)";
-      
-      if (timeLeft <= 0) {
-        clearInterval(timerInterval);
-        timeOut();
-      }
+      $("timer-bar").style.width = Math.max(timeLeft, 0) / 15 * 100 + "%";
+      if (timeLeft <= 5) $("timer-bar").style.background = "var(--warn)";
+      if (timeLeft <= 3) $("timer-bar").style.background = "var(--bad)";
+      if (timeLeft <= 0) { clearInterval(timerInterval); submit(-1, null); }
     }, 1000);
   }
 
-  window.timeOut = function() {
-    var buttons = $("options-box").querySelectorAll("button");
-    buttons.forEach(b => b.disabled = true);
-    $("feedback").innerHTML = '<span style="color:var(--bad)">⏰ Time is up!</span>';
-    $("teach-box").textContent = "You must answer within 15 seconds to prevent Googling!";
-    playSound('wrong');
-    advanceGame(false);
-  };
-
-  window.checkAnswer = async function(btn, isCorrect, explanation) {
+  async function submit(choice, btn) {
+    if (answered) return; answered = true;
     clearInterval(timerInterval);
     var buttons = $("options-box").querySelectorAll("button");
-    buttons.forEach(b => b.disabled = true);
-    
-    if (isCorrect) {
-      btn.classList.add("correct");
-      $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct! +10 Points</span>';
-      confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, colors: ['#c9a227', '#1f8f4e', '#ffffff'] });
-      playSound('correct');
-      prog.total_tournament_score += 10;
-      $("hud-score").textContent = prog.total_tournament_score;
-      advanceGame(true);
-    } else {
-      btn.classList.add("wrong");
-      $("feedback").innerHTML = '<span style="color:var(--bad)">❌ Wrong!</span>';
-      $("teach-box").textContent = "Fun Fact: " + explanation;
-      playSound('wrong');
-      advanceGame(false);
-    }
-  };
+    buttons.forEach(function (b) { b.disabled = true; });
 
-  async function advanceGame(isCorrect) {
-    session.questions_played++;
-    if (isCorrect) session.correct_today = (session.correct_today || 0) + 1;
-    
-    await HDYC.sb.from("game_sessions").update({ 
-        questions_played: session.questions_played,
-        correct_today: session.correct_today 
-    }).eq("id", session.id);
-    
-    await HDYC.sb.from("trivia_progress").update({ total_tournament_score: prog.total_tournament_score }).eq("participant_id", pid);
-    
+    var r = await HDYC.sb.rpc("game_answer", { p_pid: pid, p_choice: choice });
+    var d = r.data;
+    if (r.error || !d || d.error) {
+      $("feedback").innerHTML = '<span style="color:var(--bad)">Could not record your answer. Check your connection.</span>';
+      $("next-btn").textContent = "Continue"; $("next-btn").classList.remove("hidden"); return;
+    }
+    score = d.score; $("hud-score").textContent = score;
+    buttons.forEach(function (b) { if (+b.dataset.idx === d.correct_index) b.classList.add("correct"); });
+
+    if (d.correct) {
+      $("feedback").innerHTML = '<span style="color:var(--ok)">✅ Correct! +10 Points</span>';
+      if (window.confetti) confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, colors: ["#c9a227", "#1f8f4e", "#ffffff"] });
+      playSound("correct");
+    } else {
+      if (btn) btn.classList.add("wrong");
+      $("feedback").innerHTML = d.timed_out ? '<span style="color:var(--bad)">⏰ Time is up!</span>' : '<span style="color:var(--bad)">❌ Wrong!</span>';
+      $("teach-box").textContent = "Fun Fact: " + (d.explanation || "");
+      playSound("wrong");
+    }
+    session.questions_played = d.questions_played; session.correct_today = d.correct_today;
+    $("next-btn").textContent = d.questions_played >= 15 ? "See my result →" : "Next Question →";
     $("next-btn").classList.remove("hidden");
   }
 
-  $("next-btn").onclick = loadQuestion;
+  $("options-box").addEventListener("click", function (e) {
+    var b = e.target.closest("button.option"); if (!b || b.disabled) return;
+    submit(+b.dataset.idx, b);
+  });
+  $("next-btn").onclick = function () {
+    if (session.questions_played >= 15) { showLimit(); return; }
+    loadQuestion();
+  };
   loadQuestion();
 
 })();

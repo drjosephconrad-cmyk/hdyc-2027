@@ -104,14 +104,14 @@ function autoDay() {
 function autoMeal() { var h = kampalaNow().getUTCHours(); return h < 10 ? "breakfast" : h < 15 ? "lunch" : "supper"; }
 function currentPeriod() {
   var svc = $("svc").value;
-  if (svc === "gate") return "arrival";
   var day = $("day").value === "auto" ? autoDay() : +$("day").value;
+  if (svc === "gate") return "D" + day + "-gate";
   if (svc === "meal") return "D" + day + "-" + ($("meal").value === "auto" ? autoMeal() : $("meal").value);
   return "D" + day + "-session";
 }
 function refreshControls() {
   var svc = $("svc").value;
-  $("f-day").classList.toggle("hidden", svc === "gate");
+  $("f-day").classList.remove("hidden");
   $("f-meal").classList.toggle("hidden", svc !== "meal");
   $("rec").textContent = "Recording as: " + svc + " · " + currentPeriod();
 }
@@ -190,9 +190,13 @@ async function processCode(raw, ov) {
       show("ok", "<h2>✔ " + (service === "gate" ? "Checked In" : service === "meal" ? "Meal Served" : "Session Logged") + "</h2>" + extra(d) + who(d)
         + "<small>" + E(d.reg_number || code) + " · " + E(period) + (ov ? " · supervisor override" : "") + "</small>");
     } else if (d.result === "ALREADY") {
-      show("warn", "<h2>⚠ Already Scanned</h2>" + who(d) + "<small>Recorded earlier for " + E(period) + ".</small>" + overrideBtn("Allow again (supervisor)", "dup"));
+      show("warn", "<h2>⚠ Already Scanned</h2>" + who(d) + "<small>Already recorded for " + E(period) + ".</small>" + overrideBtn("Allow again (supervisor)", "dup"));
     } else if (d.result === "FLAG") {
       show("bad", "<h2>⚠ Unpaid</h2>" + who(d) + "<small>Balance: " + HDYC.fmtUGX(d.balance) + "</small><small>Send to the Finance desk.</small>" + overrideBtn("Let through (supervisor)", "pay"));
+    } else if (d.result === "NOTE_REQUIRED") {
+      show("bad", "<h2>Reason needed</h2><small>Overrides must have a written reason.</small>");
+    } else if (d.result === "UNAUTHORIZED") {
+      show("bad", "<h2>Signed out</h2><small>Sign in again to scan.</small>");
     } else {
       show("bad", "<h2>❌ Not Found</h2><small>Invalid registration number or QR code.</small>");
     }

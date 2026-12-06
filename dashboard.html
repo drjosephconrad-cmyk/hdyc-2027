@@ -62,6 +62,7 @@
     <button data-t="broadcast" style="color:#c0392b">🚨 Broadcast</button>
     <button data-t="certs" style="color:#7c3aed">🎓 Certificates</button>
     <button data-t="comms" style="color:#0369a1">📱 SMS / WhatsApp</button>
+    <button data-t="exports" style="color:#1f8f4e">⬇ Exports</button>
   </div>
 
   <!-- CONTENT BLOCKS -->
@@ -114,6 +115,25 @@
   <div id="t-audit" class="hidden"><div class="card"><h3>🔍 Live Scan Audit Trail</h3><div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>Time</th><th>Reg No</th><th>Name</th><th>Service</th><th>Gate/Desk</th><th>Scanned By</th></tr></thead><tbody id="audit-tbody"></tbody></table></div></div></div>
   <div id="t-analytics" class="hidden"><div class="card"><h3>📊 Live Service Analytics</h3><div class="tbl-wrap" style="margin-top:14px"><table><thead><tr><th>Service</th><th>Period</th><th>Total Scanned</th></tr></thead><tbody id="analytics-tbody"></tbody></table></div></div></div>
   
+  <div id="t-exports" class="hidden">
+    <div class="card">
+      <h3>⬇ Export to CSV</h3>
+      <p class="small muted">Opens in Excel or Google Sheets. Files contain personal data: keep them private and delete them when finished. QR codes are never included.</p>
+      <div id="exp-msg" class="small" style="margin:8px 0"></div>
+      <div class="grid c2" id="exp-grid">
+        <div data-r="Admin"><b>👤 All registrations</b><p class="small muted">Every participant with parish, role, fee, paid and hostel.</p><button class="sbtn" data-exp="people">Download</button></div>
+        <div data-r="Admin,Treasurer"><b>💰 Unpaid / balances</b><p class="small muted">Everyone with a balance owing, with phone numbers.</p><button class="sbtn" data-exp="unpaid">Download</button></div>
+        <div data-r="Admin,Treasurer"><b>⛪ Parish summary</b><p class="small muted">Per parish: registered, fully paid, expected, collected, outstanding.</p><button class="sbtn" data-exp="parish">Download</button></div>
+        <div data-r="Admin,Treasurer"><b>⛪ Parish contributions</b><p class="small muted">The parish contribution status table.</p><button class="sbtn" data-exp="contrib">Download</button></div>
+        <div data-r="Admin"><b>👥 Groups</b><p class="small muted">Group registrations with member counts and fees.</p><button class="sbtn" data-exp="groups">Download</button></div>
+        <div data-r="Admin"><b>🏠 Lodging list</b><p class="small muted">Who sleeps where, sorted by hostel, including unassigned.</p><button class="sbtn" data-exp="lodging">Download</button></div>
+        <div data-r="Admin,Treasurer"><b>🧾 All payments</b><p class="small muted">Every recorded payment.</p><button class="sbtn" data-exp="payments">Download</button></div>
+        <div data-r="Admin"><b>📷 Scan log</b><p class="small muted">Every gate, meal and session scan.</p><button class="sbtn" data-exp="scans">Download</button></div>
+        <div data-r="Admin"><b>📊 Attendance summary</b><p class="small muted">Scans counted per service and period (e.g. D2-lunch).</p><button class="sbtn" data-exp="attsum">Download</button></div>
+      </div>
+    </div>
+  </div>
+
   <div id="t-broadcast" class="hidden">
     <div class="card" style="border: 2px solid var(--bad);">
       <h3 style="color:var(--bad);">🚨 EMERGENCY BROADCAST</h3>
@@ -161,8 +181,8 @@ var $ = function(i){return document.getElementById(i);};
 if (!window.HDYC || !HDYC.sb) { alert("Database not connected."); return; }
 
 var P = [], PC = [], H = [], G = [];
-var activeReg = null, activeParish = null, modalMode = 'individual';
-var USER_ROLE = "Admin"; // Default
+var activePhone = "", activeReg = null, activeParish = null, modalMode = 'individual';
+var USER_ROLE = "";
 
 function n(v){return Number(v||0).toLocaleString("en-UG");}
 function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
@@ -171,7 +191,7 @@ function bc(s){return s==="Paid"?"ok":(s==="Partial"?"warn":"bad");}
 $("tabs").onclick = function(e) {
   var b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
-  ["overview", "regs", "groups", "parish", "lodging", "announce", "push", "hunt", "social", "tickets", "audit", "analytics", "broadcast", "certs", "comms"].forEach(function(t){ 
+  ["overview", "regs", "groups", "parish", "lodging", "announce", "push", "hunt", "social", "tickets", "audit", "analytics", "broadcast", "certs", "comms", "exports"].forEach(function(t){ 
     var el = $("t-" + t);
     if(el) el.classList.toggle("hidden", t !== b.dataset.t);
   });
@@ -191,8 +211,12 @@ async function init() {
         // Fetch role securely using the new RPC (Fallback to Admin if it fails)
         var roleQuery = await HDYC.sb.rpc("get_my_role");
         if (roleQuery.data) USER_ROLE = roleQuery.data;
+        if (!USER_ROLE) {
+            alert("Your account has no dashboard role yet. Ask the Admin to assign one.");
+            await HDYC.sb.auth.signOut(); location.href = "/signin.html#team"; return;
+        }
 
-        var tm = await HDYC.sb.from("team_members").select("full_name").limit(1);
+        var tm = await HDYC.sb.from("team_members").select("full_name").eq("user_id", session.data.session.user.id).limit(1);
         $("who").textContent = (tm.data && tm.data[0] ? tm.data[0].full_name : "Admin") + " · " + USER_ROLE;
         
         // Show Treasury button only for Admin/Treasurer
@@ -202,6 +226,7 @@ async function init() {
 
         // Apply Role-Based UI Hiding
         applyRoleRestrictions();
+        applyExportRoles();
 
         $("out").onclick = async function(){ await HDYC.sb.auth.signOut(); location.href = "/signin.html"; };
         await load();
@@ -214,11 +239,92 @@ function applyRoleRestrictions() {
     var tabs = document.querySelectorAll("#tabs button");
     tabs.forEach(function(tab) {
         var t = tab.dataset.t;
-        if (USER_ROLE === "Treasurer" && !["overview", "parish", "regs", "comms"].includes(t)) tab.style.display = "none";
+        if (USER_ROLE === "Treasurer" && !["overview", "parish", "regs", "comms", "exports"].includes(t)) tab.style.display = "none";
         if (USER_ROLE === "Protocol" && !["overview", "regs", "audit", "tickets"].includes(t)) tab.style.display = "none";
         if (USER_ROLE === "Kitchen" && !["overview", "lodging", "tickets"].includes(t)) tab.style.display = "none";
     });
 }
+
+// ---------- CSV EXPORTS ----------
+function applyExportRoles() {
+  document.querySelectorAll("#exp-grid [data-r]").forEach(function (el) {
+    el.style.display = el.dataset.r.split(",").indexOf(USER_ROLE) > -1 ? "" : "none";
+  });
+}
+async function fetchAllRows(build) {
+  var out = [], from = 0, step = 1000;
+  for (;;) {
+    var r = await build().range(from, from + step - 1);
+    if (r.error) throw r.error;
+    out = out.concat(r.data || []);
+    if (!r.data || r.data.length < step) break;
+    from += step;
+  }
+  return out;
+}
+var PHONE_COLS = /phone|contact|msisdn/i;
+function csvCell(v, col) {
+  if (v == null) v = ""; else if (typeof v === "object") v = JSON.stringify(v);
+  v = String(v);
+  if (PHONE_COLS.test(col || "") && /^\+?\d{7,}$/.test(v)) return '="' + v + '"';   // keeps the leading 0 in Excel
+  return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function exportCSV(name, rows, cols) {
+  if (!rows.length) { $("exp-msg").innerHTML = '<span style="color:var(--bad)">Nothing to export for that list.</span>'; return; }
+  cols = (cols || Object.keys(rows[0])).filter(function (c) { return !/qr_token|password|token/i.test(c); });
+  var txt = "\ufeff" + cols.join(",") + "\r\n" + rows.map(function (r) { return cols.map(function (c) { return csvCell(r[c], c); }).join(","); }).join("\r\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
+  var day = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
+  a.download = "hdyc-" + name + "-" + day + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  $("exp-msg").innerHTML = '<span style="color:var(--ok)">✔ ' + rows.length + " rows exported.</span>";
+}
+function pick(rows, wanted) {   // keep only columns that exist
+  if (!rows.length) return [];
+  var have = Object.keys(rows[0]);
+  return wanted.filter(function (c) { return have.indexOf(c) > -1; });
+}
+var EXPORTS = {
+  people: async function () { exportCSV("registrations", P); },
+  unpaid: async function () {
+    var rows = P.filter(function (x) { return Number(x.balance || 0) > 0; });
+    exportCSV("unpaid", rows, pick(rows, ["reg_number", "full_name", "phone", "parish", "role", "fee", "paid", "balance", "payment_status"]));
+  },
+  parish: async function () {
+    var m = {};
+    P.forEach(function (x) {
+      var k = x.parish || "(none)"; m[k] = m[k] || { parish: k, registered: 0, fully_paid: 0, expected_ugx: 0, collected_ugx: 0, outstanding_ugx: 0 };
+      m[k].registered++; if (x.payment_status === "Paid") m[k].fully_paid++;
+      m[k].expected_ugx += Number(x.fee || 0); m[k].collected_ugx += Number(x.paid || 0); m[k].outstanding_ugx += Number(x.balance || 0);
+    });
+    exportCSV("parish-summary", Object.keys(m).sort().map(function (k) { return m[k]; }));
+  },
+  contrib: async function () { exportCSV("parish-contributions", PC); },
+  groups: async function () { exportCSV("groups", G); },
+  lodging: async function () {
+    var rows = P.slice().sort(function (a, b) { return String(a.hostel || "~").localeCompare(String(b.hostel || "~")) || String(a.full_name).localeCompare(String(b.full_name)); });
+    exportCSV("lodging", rows, pick(rows, ["hostel", "reg_number", "full_name", "gender", "phone", "parish", "role"]));
+  },
+  payments: async function () { exportCSV("payments", await fetchAllRows(function () { return HDYC.sb.from("payments").select("*"); })); },
+  scans: async function () { exportCSV("scan-log", await fetchAllRows(function () { return HDYC.sb.from("scan_audit").select("*"); })); },
+  attsum: async function () {
+    var rows = await fetchAllRows(function () { return HDYC.sb.from("scan_audit").select("service,period,override"); });
+    var m = {};
+    rows.forEach(function (x) {
+      var k = (x.service || "") + "|" + (x.period || "(none)"); m[k] = m[k] || { service: x.service || "", period: x.period || "(none)", scans: 0, overrides: 0 };
+      m[k].scans++; if (x.override) m[k].overrides++;
+    });
+    exportCSV("attendance-summary", Object.keys(m).sort().map(function (k) { return m[k]; }));
+  }
+};
+$("exp-grid").addEventListener("click", async function (e) {
+  var b = e.target.closest("[data-exp]"); if (!b) return;
+  b.disabled = true; $("exp-msg").textContent = "Preparing…";
+  try { await EXPORTS[b.dataset.exp](); }
+  catch (err) { $("exp-msg").innerHTML = '<span style="color:var(--bad)">Export failed: ' + HDYC.esc(err.message || String(err)) + "</span>"; }
+  b.disabled = false;
+});
 
 // 3. LOAD DATA
 async function load() {
@@ -272,7 +378,7 @@ function renderRegs() {
       + "<td>" + n(x.paid) + " / " + n(x.fee) + "</td>"
       + '<td><span class="badge ' + bc(x.payment_status) + '">' + x.payment_status + "</span></td>"
       + "<td>"
-      + (x.balance > 0 ? '<button class="sbtn g" data-act="pay" data-reg="' + HDYC.esc(x.reg_number) + '" data-name="' + HDYC.esc(x.full_name).replace(/"/g, '&quot;') + '" data-bal="' + x.balance + '">Pay</button> ' : "")
+      + (x.balance > 0 ? '<button class="sbtn g" data-act="pay" data-reg="' + HDYC.esc(x.reg_number) + '" data-name="' + HDYC.esc(x.full_name).replace(/"/g, '&quot;') + '" data-bal="' + x.balance + '" data-phone="' + HDYC.esc(x.phone || "") + '">Pay</button> ' : "")
       + (x.balance > 0 && x.phone ? '<a class="sbtn w" href="' + waLink + '" target="_blank" title="WhatsApp">💬</a>' : "")
       + ' <button class="sbtn r" data-act="del" data-reg="' + HDYC.esc(x.reg_number) + '" data-name="' + HDYC.esc(x.full_name).replace(/"/g, '&quot;') + '" data-paid="' + x.paid + '">🗑️</button>'
       + "</td></tr>";
@@ -393,7 +499,7 @@ document.addEventListener("click", async function(e){
   var b = e.target.closest("[data-act], [data-parish]"); if (!b) return;
   
   if (b.dataset.act === "pay") {
-    modalMode = 'individual'; activeReg = b.dataset.reg;
+    modalMode = 'individual'; activeReg = b.dataset.reg; activePhone = b.dataset.phone || "";
     $("modal-title").textContent = "💵 Record Payment";
     $("m-sub").innerHTML = "For: <b>" + b.dataset.name + "</b> (" + activeReg + ")<br>Outstanding: <b>UGX " + n(b.dataset.bal) + "</b>";
     $("m-amt").value = b.dataset.bal;
@@ -433,7 +539,11 @@ $("m-save").onclick = async function() {
   b.disabled = false; b.textContent = "Save";
   if (r.error) return alert(r.error.message);
   $("payModal").classList.add("hidden");
-  HDYC.toast("Payment recorded", "ok"); load();
+  HDYC.toast("Payment recorded", "ok");
+  if (modalMode === 'individual' && activePhone) {
+    HDYC.sms("paid", activeReg, activePhone).then(function (j) { if (j && j.ok && !j.skipped) HDYC.toast("Confirmation SMS sent", "ok"); });
+  }
+  load();
 };
 
 $("a-go").onclick = async function() {

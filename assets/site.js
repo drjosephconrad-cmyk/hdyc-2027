@@ -103,6 +103,30 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}details[open] summary{m
   HDYC.contacts = CONTACTS;
   HDYC.whatsapp = WHATSAPP;
 
+  // Generic Edge Function caller
+  HDYC.fn = async function (name, body) {
+    try {
+      var r = await fetch(SUPABASE_URL + "/functions/v1/" + name, {
+        method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY }, body: JSON.stringify(body)
+      });
+      var j = {}; try { j = await r.json(); } catch (e) {}
+      return j;
+    } catch (e) { return { ok: false, error: "network" }; }
+  };
+
+  // SMS (Africa's Talking via Supabase Edge Function "send-sms")
+  HDYC.sms = async function (kind, reg, phone) {
+    try {
+      var r = await fetch(SUPABASE_URL + "/functions/v1/send-sms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY },
+        body: JSON.stringify({ kind: kind, reg: reg, phone: phone })
+      });
+      var j = {}; try { j = await r.json(); } catch (e) {}
+      return j;
+    } catch (e) { return { ok: false, error: "network" }; }
+  };
+
   // PWA INSTALL
   var deferredPrompt = null;
   function isStandalone() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }

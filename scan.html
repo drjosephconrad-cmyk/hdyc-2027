@@ -85,8 +85,9 @@ if (!HDYC.sb) return alert("Database not connected");
 
 var session = await HDYC.sb.auth.getSession();
 if (!session.data.session) { location.href = "/signin.html#team"; return; }
-var tm = await HDYC.sb.from("team_members").select("full_name").limit(1);
-var gs = await HDYC.sb.from("gate_staff").select("full_name,gate").limit(1);
+var uid = session.data.session.user.id;
+var tm = await HDYC.sb.from("team_members").select("full_name").eq("user_id", uid).limit(1);
+var gs = await HDYC.sb.from("gate_staff").select("full_name,gate").eq("user_id", uid).limit(1);
 if (!(tm.data && tm.data.length) && !(gs.data && gs.data.length)) { location.href = "/signin.html#team"; return; }
 $("who").textContent = (tm.data && tm.data[0] && tm.data[0].full_name) || (gs.data && gs.data[0] && gs.data[0].full_name) || "Staff";
 $("desk").value = localStorage.getItem("hdyc_desk") || (gs.data && gs.data[0] && gs.data[0].gate) || "";
@@ -193,6 +194,10 @@ async function processCode(raw, ov) {
       show("warn", "<h2>⚠ Already Scanned</h2>" + who(d) + "<small>Already recorded for " + E(period) + ".</small>" + overrideBtn("Allow again (supervisor)", "dup"));
     } else if (d.result === "FLAG") {
       show("bad", "<h2>⚠ Unpaid</h2>" + who(d) + "<small>Balance: " + HDYC.fmtUGX(d.balance) + "</small><small>Send to the Finance desk.</small>" + overrideBtn("Let through (supervisor)", "pay"));
+    } else if (d.result === "UNASSIGNED") {
+      show("bad", "<h2>Card not activated</h2><div class='nm'>" + E(d.card_code || "") + "</div><small>This blank " + E(d.category || "") + " card has not been given to anyone.</small><small>Send the person to the Registration desk.</small>");
+    } else if (d.result === "CARD_VOID") {
+      show("bad", "<h2>⛔ Card cancelled</h2><div class='nm'>" + E(d.card_code || "") + "</div><small>Status: " + E(d.status || "") + ". Keep the card and call the Secretariat.</small>");
     } else if (d.result === "NOTE_REQUIRED") {
       show("bad", "<h2>Reason needed</h2><small>Overrides must have a written reason.</small>");
     } else if (d.result === "UNAUTHORIZED") {

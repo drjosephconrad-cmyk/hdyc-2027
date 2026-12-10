@@ -356,22 +356,44 @@ $("l-go").onclick = async function () {
   msg("l-msg", '<span style="color:var(--ok)">✔ Card ' + E(d.card_code) + " cancelled. You can now give the person a new card.</span>"); $("l-code").value = "";
 };
 
-// ---------- stock ----------
+// ---------- stock & batches ----------
 async function loadStock() {
   var rows = [], from = 0;
   for (;;) {
-    var r = await HDYC.sb.from("cards").select("category,status").range(from, from + 999);
+    var r = await HDYC.sb.from("cards").select("category,status,batch,created_at").range(from, from + 999);
     if (r.error) return msg("s-out", '<div class="warnbox">' + E(r.error.message) + "</div>");
     rows = rows.concat(r.data || []); if (!r.data || r.data.length < 1000) break; from += 1000;
   }
-  var cats = Object.keys(CATS), sts = ["Blank", "Active", "Lost", "Void"], m = {};
-  rows.forEach(function (x) { var k = x.category + "|" + x.status; m[k] = (m[k] || 0) + 1; });
-  msg("s-out", '<table class="t"><thead><tr><th>Category</th>' + sts.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "<th>Total</th></tr></thead><tbody>"
+  var cats = Object.keys(CATS), sts = ["Blank", "Active", "Lost", "Void"], m = {}, bt = {};
+  rows.forEach(function (x) {
+    var k = x.category + "|" + x.status; m[k] = (m[k] || 0) + 1;
+    var b = bt[x.batch] = bt[x.batch] || { batch: x.batch, category: x.category, total: 0, Blank: 0, Active: 0, Lost: 0, Void: 0, at: x.created_at };
+    b.total++; b[x.status]++;
+  });
+  var grand = rows.length;
+  var html = '<table class="t"><thead><tr><th>Category</th>' + sts.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "<th>Total</th></tr></thead><tbody>"
     + cats.map(function (c) {
-      var t = 0; var cells = sts.map(function (x) { var n = m[c + "|" + x] || 0; t += n; return "<td>" + n + "</td>"; }).join("");
+      var t = 0, cells = sts.map(function (x) { var n = m[c + "|" + x] || 0; t += n; return "<td>" + n + "</td>"; }).join("");
       return "<tr><td><b>" + E(CATS[c].label) + "</b></td>" + cells + "<td><b>" + t + "</b></td></tr>";
-    }).join("") + "</tbody></table><p class=\"small muted\" style=\"margin-top:10px\">Blank = printed but not given. Active = given to a person. Lost/Void = cancelled.</p>");
+    }).join("") + "<tr><td><b>ALL</b></td><td></td><td></td><td></td><td></td><td><b>" + grand + "</b></td></tr></tbody></table>"
+    + '<p class="small muted" style="margin:8px 0 14px">Blank = made but not given. Active = given to a person. Lost/Void = cancelled.</p>';
+  var list = Object.keys(bt).map(function (k) { return bt[k]; }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+  html += "<h4 style=\"margin:0 0 6px\">Batches</h4>" + (list.length ? list.map(function (b) {
+    var del = role === "Admin" && b.Blank > 0 ? '<button class="sbtn r" data-del="' + E(b.batch) + '" data-n="' + b.Blank + '">Delete ' + b.Blank + " blank</button>" : "";
+    return '<div class="mrow"><div><b>' + E(b.batch) + '</b> <span class="small muted">' + E(b.category) + " · " + new Date(b.at).toLocaleDateString("en-GB") + "</span><br>"
+      + '<span class="small">' + b.total + " cards: " + b.Blank + " blank, " + b.Active + " given, " + (b.Lost + b.Void) + " cancelled</span></div>" + del + "</div>";
+  }).join("") : '<p class="small muted">No batches yet.</p>');
+  msg("s-out", html);
 }
+$("s-out").addEventListener("click", async function (e) {
+  var b = e.target.closest("[data-del]"); if (!b) return;
+  if (!confirm("Delete the " + b.dataset.n + " BLANK cards of batch " + b.dataset.del + "?\n\nOnly do this if they were never handed out and any printed copies are thrown away. Cards already given to people are never deleted. Card numbers may be used again by the next batch.")) return;
+  b.disabled = true;
+  var r = await HDYC.sb.rpc("delete_card_batch", { p_batch: b.dataset.del });
+  if (r.error || !r.data || r.data.error) { b.disabled = false; return alert("Could not delete: " + ((r.error && r.error.message) || (r.data && r.data.error))); }
+  HDYC.toast("Deleted " + r.data.deleted + " blank cards" + (r.data.kept ? " (kept " + r.data.kept + " given or cancelled)" : ""), "ok");
+  loadStock();
+});
 })();
 </script>
 </body>
